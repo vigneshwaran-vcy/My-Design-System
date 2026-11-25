@@ -1,7 +1,13 @@
+/*
+ * Size scale (tab height / text / side padding), after Polaris and Material for underline tabs and the iOS
+ * segmented control for pills:
+ *   underline  md 40 / 14 / 16     sm 32 / 12 / 12
+ *   pill       md 36 / 14 / 16     sm 32 / 12 / 12   (track height; the segments are 8px shorter, a 4px inset)
+ */
 .ds-tabs {
-  --tabs-tab-height: var(--ds-size-button-md);
+  --tabs-tab-height: var(--ds-size-button-lg);
   --tabs-font-size: var(--ds-font-size-sm);
-  --tabs-padding-x: var(--ds-space-3);
+  --tabs-padding-x: var(--ds-space-4);
   display: flex;
   flex-direction: column;
   gap: var(--ds-space-3);
@@ -9,9 +15,15 @@
   color: var(--ds-tabs-text);
 }
 .ds-tabs--sm {
-  --tabs-tab-height: var(--ds-size-button-sm);
+  --tabs-tab-height: var(--ds-size-button-md);
   --tabs-font-size: var(--ds-font-size-xs);
-  --tabs-padding-x: var(--ds-space-2);
+  --tabs-padding-x: var(--ds-space-3);
+}
+.ds-tabs--pill {
+  --tabs-tab-height: var(--ds-size-control-lg);
+}
+.ds-tabs--pill.ds-tabs--sm {
+  --tabs-tab-height: var(--ds-size-control-md);
 }
 .ds-tabs--vertical {
   flex-direction: row;
@@ -113,9 +125,14 @@
   color: var(--ds-tabs-tab-selected-badge-text);
 }
 
-/* Underline: hairline track, thick accent indicator on the selected tab */
+/*
+ * Underline: a hairline track. The indicator is a 2px bar drawn as ::after, rounded on its outer end and as wide
+ * as the tab's content (the tab padding is left clear), sitting on the track like Material 3 and Polaris.
+ * States: rest = muted text; hover = grey wash plus a grey indicator (a preview); selected = default text plus the
+ * brand indicator, so selected and hover never look alike.
+ */
 .ds-tabs--underline .ds-tabs__list {
-  gap: var(--ds-space-2);
+  gap: var(--ds-space-1);
   border-bottom: var(--ds-border-width-thin) solid var(--ds-tabs-underline-list-border);
 }
 .ds-tabs--underline.ds-tabs--vertical .ds-tabs__list {
@@ -124,34 +141,60 @@
 }
 .ds-tabs--underline .ds-tabs__tab {
   margin-bottom: calc(var(--ds-border-width-thin) * -1);
-  border-radius: var(--ds-radius-sm) var(--ds-radius-sm) 0 0;
-  border-bottom: var(--ds-border-width-thick) solid transparent;
+  border-radius: var(--ds-radius-md) var(--ds-radius-md) 0 0;
 }
-.ds-tabs--underline .ds-tabs__tab:hover:not(:disabled) {
+.ds-tabs--underline .ds-tabs__tab::after {
+  content: '';
+  position: absolute;
+  inset-inline: var(--tabs-padding-x);
+  bottom: 0;
+  height: var(--ds-border-width-thick);
+  border-radius: var(--ds-radius-full) var(--ds-radius-full) 0 0;
+  background-color: transparent;
+  transition: background-color var(--ds-motion-duration-fast) var(--ds-motion-easing-out);
+}
+.ds-tabs--underline .ds-tabs__tab:hover:not(:disabled, .ds-tabs__tab--selected) {
   background-color: var(--ds-tabs-underline-tab-bg-hover);
+}
+.ds-tabs--underline .ds-tabs__tab:hover:not(:disabled, .ds-tabs__tab--selected)::after {
+  background-color: var(--ds-tabs-underline-tab-border-hover);
 }
 .ds-tabs--underline .ds-tabs__tab--selected {
   color: var(--ds-tabs-underline-tab-selected-text);
-  border-bottom-color: var(--ds-tabs-underline-tab-selected-border);
 }
+.ds-tabs--underline .ds-tabs__tab--selected::after {
+  background-color: var(--ds-tabs-underline-tab-selected-border);
+}
+/* Vertical: the indicator moves to the trailing edge, as tall as the label. */
 .ds-tabs--underline.ds-tabs--vertical .ds-tabs__tab {
   margin-bottom: 0;
   margin-inline-end: calc(var(--ds-border-width-thin) * -1);
-  border-bottom: var(--ds-border-width-thin) solid transparent;
-  border-inline-end: var(--ds-border-width-thick) solid transparent;
-  border-radius: var(--ds-radius-sm) 0 0 var(--ds-radius-sm);
+  border-radius: var(--ds-radius-md) 0 0 var(--ds-radius-md);
 }
-.ds-tabs--underline.ds-tabs--vertical .ds-tabs__tab--selected {
-  border-bottom-color: transparent;
-  border-inline-end-color: var(--ds-tabs-underline-vertical-tab-selected-border);
+.ds-tabs--underline.ds-tabs--vertical .ds-tabs__tab::after {
+  inset-block: var(--ds-space-2);
+  inset-inline: auto 0;
+  width: var(--ds-border-width-thick);
+  height: auto;
+  border-radius: var(--ds-radius-full) 0 0 var(--ds-radius-full);
+}
+.ds-tabs--underline.ds-tabs--vertical .ds-tabs__tab:hover:not(:disabled, .ds-tabs__tab--selected)::after {
+  background-color: var(--ds-tabs-underline-vertical-tab-border-hover);
+}
+.ds-tabs--underline.ds-tabs--vertical .ds-tabs__tab--selected::after {
+  background-color: var(--ds-tabs-underline-vertical-tab-selected-border);
 }
 
-/* Pill: a flat neutral track with a raised, surface-coloured selected pill */
+/*
+ * Pill: a sunken grey track holding a raised selected pill. States: rest = muted text on the track;
+ * hover = a darker grey wash; selected = surface fill with a ring and a layered drop shadow (shadow-lifted),
+ * deepening a step on hover (shadow-liftedHover). The shadow is what makes the active tab read as lifted.
+ */
 .ds-tabs--pill .ds-tabs__list {
   --tabs-track-padding: var(--ds-space-1);
   gap: var(--ds-space-1);
   padding: var(--tabs-track-padding);
-  border-radius: var(--ds-radius-md);
+  border-radius: var(--ds-radius-control);
   background-color: var(--ds-tabs-pill-list-bg);
   width: fit-content;
 }
@@ -167,10 +210,106 @@
   color: var(--ds-tabs-pill-tab-selected-text);
   box-shadow: var(--ds-tabs-pill-tab-selected-shadow);
 }
+.ds-tabs--pill .ds-tabs__tab--selected:hover:not(:disabled) {
+  box-shadow: var(--ds-tabs-pill-tab-selected-shadow-hover);
+}
 .ds-tabs--pill .ds-tabs__tab--selected:focus-visible {
   box-shadow:
     inset 0 0 0 var(--ds-border-width-thick) var(--ds-tabs-pill-tab-selected-ring-focus),
     var(--ds-tabs-pill-tab-selected-shadow-focus);
+}
+
+/*
+ * Folder tabs: the selected tab is a surface that joins the panel below it. A strip under the tab covers the
+ * panel's 1px ring so the two read as one shape. The panel is an inset surface (shadow-surface ring) at radius
+ * xl - space-3 inside an optional tinted frame (framed: bg-frame, padding space-3, radius xl), so the corners
+ * stay concentric. Same API and keyboard model as the other Tabs variants; always horizontal.
+ */
+.ds-tabs--folder {
+  --tabs-folder-panel-radius: calc(var(--ds-radius-xl) - var(--ds-space-3));
+  --tabs-folder-panel-padding: var(--ds-space-3);
+  gap: 0;
+}
+.ds-tabs--folder.ds-tabs--sm {
+  --tabs-folder-panel-padding: var(--ds-space-2);
+}
+.ds-tabs--folder.ds-tabs--framed {
+  padding: var(--ds-space-2) var(--ds-space-3) var(--ds-space-3);
+  border: var(--ds-border-width-thin) solid transparent;
+  border-radius: var(--ds-radius-xl);
+  background-color: var(--ds-tabs-folder-framed-bg);
+}
+
+/* Tab row: tabs start after the panel's corner radius; the bottom padding holds the joining strip. */
+.ds-tabs--folder .ds-tabs__list {
+  position: relative;
+  z-index: 1;
+  gap: var(--ds-space-1);
+  padding: 0 var(--tabs-folder-panel-radius) var(--ds-border-width-thin);
+  border-bottom: 0;
+}
+
+.ds-tabs--folder .ds-tabs__tab {
+  margin-bottom: 0;
+  border: var(--ds-border-width-thin) solid transparent;
+  border-radius: var(--ds-radius-md) var(--ds-radius-md) 0 0;
+}
+.ds-tabs--folder .ds-tabs__tab:hover:not(:disabled, .ds-tabs__tab--selected) {
+  background-color: var(--ds-tabs-folder-tab-bg-hover);
+}
+.ds-tabs--folder.ds-tabs--framed .ds-tabs__tab:hover:not(:disabled, .ds-tabs__tab--selected) {
+  background-color: var(--ds-tabs-folder-framed-tab-bg-hover);
+}
+.ds-tabs--folder .ds-tabs__tab:active:not(:disabled, .ds-tabs__tab--selected) {
+  background-color: var(--ds-tabs-folder-tab-bg-active);
+}
+.ds-tabs--folder .ds-tabs__tab--selected {
+  border-color: transparent;
+  background-color: var(--ds-tabs-folder-tab-selected-bg);
+  color: var(--ds-tabs-folder-tab-selected-text);
+}
+/* Joining strip: covers the tab's bottom border and the panel ring right under the tab. */
+.ds-tabs--folder .ds-tabs__tab--selected::after {
+  content: '';
+  position: absolute;
+  inset-inline: calc(var(--ds-border-width-thin) * -1);
+  bottom: calc(var(--ds-border-width-thin) * -2);
+  height: calc(var(--ds-border-width-thin) * 2);
+  background-color: var(--ds-tabs-folder-tab-selected-after-bg);
+}
+.ds-tabs--folder.ds-tabs--plain .ds-tabs__tab--selected {
+  box-shadow: 0 0 0 var(--ds-border-width-thin) var(--ds-tabs-folder-plain-tab-selected-ring);
+}
+.ds-tabs--folder .ds-tabs__tab--selected:focus-visible {
+  box-shadow: inset 0 0 0 var(--ds-border-width-thick) var(--ds-tabs-folder-tab-selected-ring-focus);
+}
+
+/* Panel: the inset surface the selected tab sits on. */
+.ds-tabs--folder .ds-tabs__panel {
+  position: relative;
+  padding: var(--tabs-folder-panel-padding);
+  border: var(--ds-border-width-thin) solid transparent;
+  border-radius: var(--tabs-folder-panel-radius);
+  background-color: var(--ds-tabs-folder-panel-bg);
+  box-shadow: var(--ds-tabs-folder-panel-shadow);
+  color: var(--ds-tabs-folder-panel-text);
+  transition: box-shadow var(--ds-motion-duration-base) var(--ds-motion-easing-out);
+}
+.ds-tabs--folder .ds-tabs__panel:focus-visible {
+  outline: var(--ds-border-width-thick) solid transparent;
+  border-radius: var(--tabs-folder-panel-radius);
+  box-shadow:
+    0 0 0 var(--ds-border-width-thin) var(--ds-tabs-folder-panel-ring-focus),
+    var(--ds-tabs-folder-panel-halo-focus);
+}
+.ds-tabs--folder.ds-tabs--sm .ds-tabs__panel {
+  font-size: var(--ds-font-size-xs);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ds-tabs--folder .ds-tabs__panel {
+    transition: none;
+  }
 }
 
 .ds-tabs__panel {

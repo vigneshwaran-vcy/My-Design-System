@@ -59,49 +59,56 @@
   --modal-max-width: var(--ds-size-panel-2xl);
 }
 
-/* Sections: header, body, then a footer under a divider. Each pads itself so the divider runs edge to edge. */
+/* Sections: header, body, footer, all inset space-6 from the panel edge. Header gets space-6 above it and the
+   body or footer follows after a space-4 / space-6 gap; there is no divider above the actions. */
 .ds-modal__header {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: var(--ds-space-3);
-  padding: var(--ds-space-4) var(--ds-space-4) 0;
+  gap: var(--ds-space-4);
+  padding: var(--ds-space-6) var(--ds-space-6) 0;
 }
 .ds-modal__header:last-child {
-  padding-block-end: var(--ds-space-4);
+  padding-block-end: var(--ds-space-6);
 }
 .ds-modal__heading {
   display: flex;
   flex-direction: column;
-  gap: var(--ds-space-1);
+  gap: var(--ds-space-2);
   min-width: 0;
 }
 .ds-modal__title {
   margin: 0;
   font-size: var(--ds-font-size-lg);
   font-weight: var(--ds-font-weight-semibold);
-  line-height: var(--ds-font-line-height-tight);
+  line-height: var(--ds-font-line-height-heading);
   letter-spacing: var(--ds-font-tracking-tight);
   color: var(--ds-modal-title-text);
 }
 .ds-modal__description {
   margin: 0;
   font-size: var(--ds-font-size-sm);
+  line-height: var(--ds-font-line-height-normal);
   color: var(--ds-modal-description-text);
 }
 
-/* Close ×: a filled (container) icon button in the top-right corner, nudged up to sit level with the title. */
+/* Close ×: centred on the title's first line, with its hit area tucked into the corner padding. */
 .ds-modal__close {
   flex-shrink: 0;
-  margin-block-start: calc(var(--ds-space-1) * -1);
+  margin-block-start: calc((var(--ds-font-size-lg) * var(--ds-font-line-height-heading) - var(--ds-size-button-sm)) / 2);
+  margin-inline-end: calc(var(--ds-space-2) * -1);
 }
 
 .ds-modal__body {
   min-height: 0;
-  padding: var(--ds-space-4);
+  padding: var(--ds-space-4) var(--ds-space-6) 0;
   overflow-y: auto;
   overscroll-behavior: contain;
   color: var(--ds-modal-body-text);
+  line-height: var(--ds-font-line-height-normal);
+}
+.ds-modal__body:last-child {
+  padding-block-end: var(--ds-space-6);
 }
 
 .ds-modal__footer {
@@ -109,13 +116,8 @@
   justify-content: flex-end;
   align-items: center;
   flex-wrap: wrap;
-  gap: var(--ds-space-2);
-  padding: var(--ds-space-3) var(--ds-space-4);
-  border-block-start: var(--ds-border-width-thin) solid var(--ds-modal-footer-border);
-}
-/* Without a body the header is followed straight by the footer. */
-.ds-modal__header + .ds-modal__footer {
-  margin-block-start: var(--ds-space-4);
+  gap: var(--ds-space-3);
+  padding: var(--ds-space-6);
 }
 
 @keyframes ds-modal-fade-in {

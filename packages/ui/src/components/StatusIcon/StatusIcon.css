@@ -1,0 +1,48 @@
+/* A flat solid disc in the status colour with an on-colour glyph. Sizes follow the icon-button scale. */
+.ds-status-icon {
+  --status-icon-size: var(--ds-size-button-sm);
+  --status-icon-glyph: var(--ds-size-icon-sm);
+  --status-icon-bg: var(--ds-status-icon-info-bg);
+  --status-icon-fg: var(--ds-status-icon-info-fg);
+
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: var(--status-icon-size);
+  height: var(--status-icon-size);
+  border-radius: var(--ds-radius-full);
+  background-color: var(--status-icon-bg);
+  color: var(--status-icon-fg);
+}
+.ds-status-icon > svg {
+  width: var(--status-icon-glyph);
+  height: var(--status-icon-glyph);
+}
+
+.ds-status-icon--neutral {
+  --status-icon-bg: var(--ds-status-icon-neutral-bg);
+  --status-icon-fg: var(--ds-status-icon-neutral-fg);
+}
+.ds-status-icon--success {
+  --status-icon-bg: var(--ds-status-icon-success-bg);
+  --status-icon-fg: var(--ds-status-icon-success-fg);
+}
+.ds-status-icon--warn {
+  --status-icon-bg: var(--ds-status-icon-warn-bg);
+  --status-icon-fg: var(--ds-status-icon-warn-fg);
+}
+.ds-status-icon--danger {
+  --status-icon-bg: var(--ds-status-icon-danger-bg);
+  --status-icon-fg: var(--ds-status-icon-danger-fg);
+}
+
+.ds-status-icon--sm {
+  --status-icon-size: var(--ds-size-icon-lg);
+  --status-icon-glyph: var(--ds-size-icon-xs);
+}
+.ds-status-icon--lg {
+  --status-icon-size: var(--ds-size-button-md);
+  --status-icon-glyph: var(--ds-size-icon-md);
+}

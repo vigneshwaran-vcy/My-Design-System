@@ -1,6 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react';
 import { Icon } from '../Icon';
-import { useState } from 'react';
 import { Badge } from './Badge';
 
 const variants = ['neutral', 'accent', 'success', 'warn', 'danger', 'outline'] as const;
@@ -69,19 +68,4 @@ export const WithDot: Story = {
 
 export const WithIcon: Story = {
   args: { icon: <Icon name="star" />, variant: 'accent', children: 'Featured' },
-};
-
-export const Removable: Story = {
-  render: (args) => {
-    const [tags, setTags] = useState(['Design', 'Engineering', 'Marketing']);
-    return (
-      <div style={{ display: 'flex', gap: 'var(--ds-space-2)', flexWrap: 'wrap' }}>
-        {tags.map((tag) => (
-          <Badge key={tag} {...args} variant="accent" removable onRemove={() => setTags((t) => t.filter((x) => x !== tag))}>
-            {tag}
-          </Badge>
-        ))}
-      </div>
-    );
-  },
 };

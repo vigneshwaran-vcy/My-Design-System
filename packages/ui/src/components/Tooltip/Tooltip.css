@@ -155,7 +155,7 @@
   color: var(--ds-tooltip-rich-title-text);
   font-size: var(--ds-font-size-sm);
   font-weight: var(--ds-font-weight-semibold);
-  line-height: var(--ds-font-line-height-tight);
+  line-height: var(--ds-font-line-height-heading);
 }
 .ds-tooltip__body {
   color: var(--ds-tooltip-rich-text);

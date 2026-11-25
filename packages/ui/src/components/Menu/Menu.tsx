@@ -16,7 +16,7 @@ import {
 import { cx } from '../../utils/cx';
 import { useControllableState } from '../../utils/useControllableState';
 import { Icon } from '../Icon';
-import { Kbd } from '../Kbd';
+import { resolveKey } from '../Kbd';
 import './Menu.css';
 
 export type MenuPlacement = 'bottom-start' | 'bottom-end' | 'top-start' | 'top-end';
@@ -29,7 +29,7 @@ export interface MenuActionItem {
   textValue?: string;
   icon?: ReactNode;
   /**
-   * Keyboard shortcut shown as small keycaps, e.g. "⌘K", "⌘⇧D", "Ctrl+S" or ['⌘', 'K'].
+   * Keyboard shortcut shown as subtle text at the row end (no keycaps), e.g. "⌘K", "⌘⇧D", "Ctrl+S" or ['⌘', 'K'].
    * Display only; wire the shortcut yourself.
    */
   shortcut?: string | string[];
@@ -73,7 +73,7 @@ const hasSubmenu = (item: MenuItem | undefined): item is MenuActionItem & { item
   !!item && isAction(item) && !!item.items && item.items.length > 0;
 const enabledIn = (list: MenuItem[]) => list.flatMap((item, i) => (isAction(item) && !item.disabled ? [i] : []));
 
-/** "⌘⇧D" → ⌘ ⇧ D, "Ctrl+S" → Ctrl S; arrays pass through. */
+/** "⌘⇧D" → [⌘, ⇧, D], "Ctrl+S" → [Ctrl, S]; arrays pass through. */
 const MODIFIERS = '⌘⇧⌥⌃';
 function shortcutKeys(shortcut: string | string[]): string[] {
   if (Array.isArray(shortcut)) return shortcut;
@@ -390,7 +390,9 @@ export const Menu = forwardRef<HTMLDivElement, MenuProps>(function Menu(
           )}
           <span className="ds-menu__item-label">{item.label}</span>
           {item.shortcut && !isParent && (
-            <Kbd size="sm" keys={shortcutKeys(item.shortcut)} className="ds-menu__shortcut" aria-hidden="true" />
+            <span className="ds-menu__shortcut" aria-hidden="true">
+              {shortcutKeys(item.shortcut).map((key) => resolveKey(key).symbol).join('')}
+            </span>
           )}
           {isParent && <Icon name="alt-arrow-right" className="ds-menu__chevron" />}
         </div>

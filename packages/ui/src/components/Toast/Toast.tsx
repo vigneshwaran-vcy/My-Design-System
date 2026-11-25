@@ -10,7 +10,8 @@ import {
   type ReactNode,
 } from 'react';
 import { cx } from '../../utils/cx';
-import { Icon, type IconName } from '../Icon';
+import { Icon } from '../Icon';
+import { StatusIcon } from '../StatusIcon';
 import './Toast.css';
 
 export type ToastVariant = 'neutral' | 'success' | 'warn' | 'danger' | 'info';
@@ -99,21 +100,14 @@ export function useToast(): ToastContextValue {
   return ctx;
 }
 
-// Plain Solar glyphs: the coloured circle behind them comes from .ds-toast__icon.
-const icons: Record<ToastVariant, IconName | null> = {
-  neutral: null,
-  info: 'info',
-  success: 'check',
-  warn: 'alert',
-  danger: 'close',
-};
-
 function ToastItem({ toast, onDismiss }: { toast: ToastData; onDismiss: (id: string) => void }) {
   const { id, title, description, variant, duration, action } = toast;
   const timer = useRef<number>();
   const startedAt = useRef(0);
   const remaining = useRef(duration);
   const dismiss = useCallback(() => onDismiss(id), [onDismiss, id]);
+  // The icon grows with the content: title only → sm, plus a description → md, plus an action → lg.
+  const iconSize = action ? 'lg' : description ? 'md' : 'sm';
 
   const pause = useCallback(() => {
     if (timer.current === undefined) return;
@@ -136,12 +130,10 @@ function ToastItem({ toast, onDismiss }: { toast: ToastData; onDismiss: (id: str
     };
   }, [duration, resume]);
 
-  const icon = icons[variant];
-
   return (
     <div
       role={variant === 'danger' ? 'alert' : 'status'}
-      className={cx('ds-toast', `ds-toast--${variant}`, !icon && 'ds-toast--plain')}
+      className={cx('ds-toast', `ds-toast--${variant}`, variant === 'neutral' ? 'ds-toast--plain' : `ds-toast--icon-${iconSize}`)}
       onMouseEnter={pause}
       onMouseLeave={resume}
       onFocus={pause}
@@ -149,11 +141,7 @@ function ToastItem({ toast, onDismiss }: { toast: ToastData; onDismiss: (id: str
         if (!event.currentTarget.contains(event.relatedTarget as Node)) resume();
       }}
     >
-      {icon && (
-        <span className="ds-toast__icon" aria-hidden="true">
-          <Icon name={icon} />
-        </span>
-      )}
+      {variant !== 'neutral' && <StatusIcon variant={variant} size={iconSize} className="ds-toast__icon" />}
       <div className="ds-toast__content">
         <div className="ds-toast__title">{title}</div>
         {description && <div className="ds-toast__description">{description}</div>}

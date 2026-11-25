@@ -50,12 +50,12 @@
 .ds-dropdown__trigger:hover:not(:disabled, :focus-visible, [aria-expanded='true'], .ds-dropdown__trigger--filled) {
   box-shadow: var(--ds-dropdown-trigger-shadow-hover);
 }
-/* Soft glow ring; the transparent outline keeps focus visible in forced-colors mode. */
+/* Active: 2px brand edge (1px border + 1px ring); the transparent outline keeps focus visible in forced-colors mode. */
 .ds-dropdown__trigger:focus-visible,
 .ds-dropdown__trigger[aria-expanded='true'] {
   outline: var(--ds-border-width-thick) solid transparent;
   border-color: var(--ds-dropdown-trigger-border-focus);
-  box-shadow: var(--ds-dropdown-trigger-shadow-focus);
+  box-shadow: 0 0 0 var(--ds-border-width-thin) var(--ds-dropdown-trigger-border-focus);
 }
 
 .ds-dropdown__trigger--invalid,
@@ -65,7 +65,7 @@
 .ds-dropdown__trigger--invalid:focus-visible,
 .ds-dropdown__trigger--invalid[aria-expanded='true'] {
   border-color: var(--ds-dropdown-trigger-invalid-border-focus);
-  box-shadow: var(--ds-dropdown-trigger-invalid-shadow-focus);
+  box-shadow: 0 0 0 var(--ds-border-width-thin) var(--ds-dropdown-trigger-invalid-border-focus);
 }
 
 .ds-dropdown__trigger:disabled {

@@ -57,7 +57,7 @@
   gap: var(--ds-space-2);
 }
 
-/* Square icon buttons (previous / next / rotation). */
+/* Square icon buttons (previous / next / rotation): flat soft fills with no ring or shadow, since a direction arrow needs no depth. */
 .ds-carousel .ds-carousel__control {
   min-width: var(--ds-size-button-sm);
   padding-inline: 0;

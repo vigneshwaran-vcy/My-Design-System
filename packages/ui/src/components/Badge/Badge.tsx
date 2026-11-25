@@ -1,6 +1,5 @@
-import { forwardRef, type HTMLAttributes, type MouseEvent, type ReactNode } from 'react';
+import { forwardRef, type HTMLAttributes, type ReactNode } from 'react';
 import { cx } from '../../utils/cx';
-import { Icon } from '../Icon';
 import './Badge.css';
 
 export type BadgeVariant = 'neutral' | 'accent' | 'success' | 'warn' | 'danger' | 'outline';
@@ -17,20 +16,9 @@ export interface BadgeProps extends HTMLAttributes<HTMLSpanElement> {
   dot?: boolean;
   /** Decorative leading icon (hidden from assistive tech). */
   icon?: ReactNode;
-  /** Adds a remove ("×") button labelled `Remove <label>`. */
-  removable?: boolean;
-  onRemove?: (event: MouseEvent<HTMLButtonElement>) => void;
-  /**
-   * Plain-text label used for the remove button's aria-label when `children` is not a string.
-   */
-  removeLabel?: string;
 }
 
-const textOf = (node: ReactNode): string => {
-  if (typeof node === 'string' || typeof node === 'number') return String(node);
-  if (Array.isArray(node)) return node.map(textOf).join('');
-  return '';
-};
+/** A static status or count label. For a removable value (a filter, tag or recipient) use Pill. */
 
 export const Badge = forwardRef<HTMLSpanElement, BadgeProps>(function Badge(
   {
@@ -39,16 +27,12 @@ export const Badge = forwardRef<HTMLSpanElement, BadgeProps>(function Badge(
     size = 'md',
     dot = false,
     icon,
-    removable = false,
-    onRemove,
-    removeLabel,
     className,
     children,
     ...rest
   },
   ref,
 ) {
-  const label = removeLabel ?? textOf(children);
   return (
     <span
       ref={ref}
@@ -57,7 +41,6 @@ export const Badge = forwardRef<HTMLSpanElement, BadgeProps>(function Badge(
         `ds-badge--${variant}`,
         `ds-badge--${appearance}`,
         `ds-badge--${size}`,
-        removable && 'ds-badge--removable',
         className,
       )}
       {...rest}
@@ -69,16 +52,6 @@ export const Badge = forwardRef<HTMLSpanElement, BadgeProps>(function Badge(
         </span>
       )}
       <span className="ds-badge__label">{children}</span>
-      {removable && (
-        <button
-          type="button"
-          className="ds-badge__remove"
-          aria-label={label ? `Remove ${label}` : 'Remove'}
-          onClick={onRemove}
-        >
-          <Icon name="close" />
-        </button>
-      )}
     </span>
   );
 });

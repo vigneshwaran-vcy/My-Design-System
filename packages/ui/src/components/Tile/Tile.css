@@ -75,11 +75,11 @@
   color: var(--ds-tile-title-text);
   font-size: var(--ds-font-size-sm);
   font-weight: var(--ds-font-weight-semibold);
-  line-height: var(--ds-font-line-height-tight);
+  line-height: var(--ds-font-line-height-heading);
   text-overflow: ellipsis;
   white-space: nowrap;
   /* Lines the title up with the centre of an xs action button. */
-  padding-block: calc((var(--ds-size-button-xs) - var(--ds-font-size-sm)) / 2 - var(--ds-border-width-thin));
+  padding-block: calc((var(--ds-size-button-xs) - var(--ds-font-size-sm) * var(--ds-font-line-height-heading)) / 2 - var(--ds-border-width-thin));
 }
 .ds-tile--sm .ds-tile__title {
   font-size: var(--ds-font-size-xs);

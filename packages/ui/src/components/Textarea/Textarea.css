@@ -62,12 +62,12 @@
 .ds-textarea:hover:not(:disabled, :focus-visible, .ds-textarea--filled) {
   box-shadow: var(--ds-textarea-shadow-hover);
 }
-/* Soft glow ring; the transparent outline keeps focus visible in forced-colors mode. */
+/* Active: 2px brand edge (1px border + 1px ring); the transparent outline keeps focus visible in forced-colors mode. */
 .ds-textarea:focus-visible {
   outline: var(--ds-border-width-thick) solid transparent;
   border-color: var(--ds-textarea-border-focus);
   background-color: var(--ds-textarea-bg-focus);
-  box-shadow: var(--ds-textarea-shadow-focus);
+  box-shadow: 0 0 0 var(--ds-border-width-thin) var(--ds-textarea-border-focus);
 }
 
 .ds-textarea--invalid,
@@ -76,7 +76,7 @@
 }
 .ds-textarea--invalid:focus-visible {
   border-color: var(--ds-textarea-invalid-border-focus);
-  box-shadow: var(--ds-textarea-invalid-shadow-focus);
+  box-shadow: 0 0 0 var(--ds-border-width-thin) var(--ds-textarea-invalid-border-focus);
 }
 
 .ds-textarea:disabled {

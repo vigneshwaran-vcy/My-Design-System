@@ -1,7 +1,7 @@
 import { forwardRef, useEffect, useRef, type ReactNode } from 'react';
 import { cx } from '../../utils/cx';
 import { Button } from '../Button';
-import { Icon, type IconName } from '../Icon';
+import { StatusIcon } from '../StatusIcon';
 import { Modal, type ModalProps } from '../Modal';
 import './Prompt.css';
 
@@ -34,13 +34,6 @@ export interface PromptProps extends Omit<ModalProps, 'size' | 'title' | 'onClos
   children?: ReactNode;
 }
 
-const ICONS: Record<PromptVariant, IconName> = {
-  info: 'info-circle',
-  warn: 'danger-triangle',
-  danger: 'danger-circle',
-  success: 'check-circle',
-};
-
 /**
  * A system message that interrupts the user and needs a response (SLDS prompt). Built on Modal with
  * `role="alertdialog"`, a coloured header band and a status icon. Focus starts on the first footer button
@@ -67,6 +60,8 @@ export const Prompt = forwardRef<HTMLDivElement, PromptProps>(function Prompt(
   ref,
 ) {
   const close = onClose ?? onCancel;
+  // The icon grows with the content: a bare title → md, any description or body → lg.
+  const iconSize = description || (children !== undefined && children !== null) ? 'lg' : 'md';
   const latest = useRef(close);
   latest.current = close;
 
@@ -109,15 +104,13 @@ export const Prompt = forwardRef<HTMLDivElement, PromptProps>(function Prompt(
       size={size}
       title={
         <span className="ds-prompt__heading">
-          <span className="ds-prompt__icon" aria-hidden="true">
-            <Icon name={ICONS[variant]} />
-          </span>
+          <StatusIcon variant={variant} size={iconSize} className="ds-prompt__icon" />
           <span className="ds-prompt__title">{title}</span>
         </span>
       }
       description={description}
       footer={actions}
-      className={cx('ds-prompt', `ds-prompt--${variant}`, `ds-prompt--${size}`, className)}
+      className={cx('ds-prompt', `ds-prompt--${variant}`, `ds-prompt--${size}`, `ds-prompt--icon-${iconSize}`, className)}
       {...rest}
     >
       {children}

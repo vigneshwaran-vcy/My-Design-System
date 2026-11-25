@@ -58,3 +58,19 @@ export const Dismissible: Story = {
 export const NoIcon: Story = {
   args: { icon: null, variant: 'neutral', title: undefined, children: 'A quiet note without an icon.' },
 };
+
+export const Banner: Story = {
+  render: () => (
+    <div style={{ display: 'grid', gap: 'var(--ds-space-3)' }}>
+      <Alert banner variant="info" title="New: saved views" action={<Button variant="secondary" size="sm">See what's new</Button>} dismissible>
+        Pin your favourite filters to the sidebar.
+      </Alert>
+      <Alert banner variant="warn" title="Scheduled maintenance" dismissible>
+        Saturday 02:00 UTC, about 20 minutes.
+      </Alert>
+      <Alert banner variant="danger" title="Payment failed" action={<Button variant="secondary" size="sm">Update card</Button>}>
+        Your workspace becomes read-only on Friday.
+      </Alert>
+    </div>
+  ),
+};

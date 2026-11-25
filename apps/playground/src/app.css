@@ -1573,7 +1573,8 @@ ul.ly-stack li {
 }
 .demo-app {
   display: flex;
-  width: 100%;
+  width: fit-content;
+  max-width: 100%;
   height: calc(var(--ds-size-panel-xl) + var(--ds-size-panel-xs));
   border: var(--ds-border-width-thin) solid transparent;
   border-radius: var(--ds-radius-lg);
@@ -1581,92 +1582,11 @@ ul.ly-stack li {
   box-shadow: var(--ds-shadow-surface);
 }
 .demo-app > .ds-sidebar--default {
-  border-start-start-radius: var(--ds-radius-lg);
-  border-end-start-radius: var(--ds-radius-lg);
+  border-radius: var(--ds-radius-lg);
 }
 .demo-app[data-variant='floating'] {
   gap: var(--ds-space-2);
   padding: var(--ds-space-2);
-}
-.demo-app__main {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  min-width: 0;
-}
-.demo-app__bar {
-  display: flex;
-  align-items: center;
-  gap: var(--ds-space-2);
-  min-height: var(--ds-size-control-lg);
-  padding-inline: var(--ds-space-3);
-  border-bottom: var(--ds-border-width-thin) solid var(--ds-color-border);
-}
-.demo-app__crumbs {
-  flex: 1;
-  min-width: 0;
-}
-.demo-app__body {
-  display: flex;
-  flex-direction: column;
-  gap: var(--ds-space-1);
-  padding: var(--ds-space-6);
-  overflow-y: auto;
-}
-.demo-app__title {
-  display: flex;
-  align-items: center;
-  gap: var(--ds-space-2);
-}
-.demo-app__title h4 {
-  margin: 0;
-  color: var(--ds-color-text);
-  font-size: var(--ds-font-size-xl);
-  font-weight: var(--ds-font-weight-semibold);
-}
-.demo-app__title-icon {
-  width: var(--ds-size-icon-md);
-  height: var(--ds-size-icon-md);
-  color: var(--ds-color-text-accent);
-}
-.demo-app__meta {
-  margin: 0;
-  color: var(--ds-color-text-muted);
-  font-size: var(--ds-font-size-sm);
-}
-.demo-app__stats {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(var(--ds-size-panel-xs), 1fr));
-  gap: var(--ds-space-3);
-  margin-top: var(--ds-space-4);
-}
-.demo-app__stat {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  align-items: center;
-  column-gap: var(--ds-space-2);
-  padding: var(--ds-space-3);
-  border: var(--ds-border-width-thin) solid transparent;
-  border-radius: var(--ds-radius-control);
-  background: var(--ds-color-bg-surface);
-  box-shadow: var(--ds-shadow-surface);
-}
-.demo-app__stat-icon {
-  grid-row: span 2;
-  width: var(--ds-size-icon-md);
-  height: var(--ds-size-icon-md);
-  color: var(--ds-color-text-accent);
-}
-.demo-app__stat-value {
-  color: var(--ds-color-text);
-  font-size: var(--ds-font-size-xl);
-  font-weight: var(--ds-font-weight-semibold);
-  font-variant-numeric: tabular-nums;
-  line-height: var(--ds-font-line-height-tight);
-}
-.demo-app__stat-label {
-  color: var(--ds-color-text-muted);
-  font-size: var(--ds-font-size-xs);
 }
 .sb-usage {
   display: flex;
@@ -1693,63 +1613,7 @@ ul.ly-stack li {
   height: auto;
   padding: var(--ds-space-3) var(--ds-space-2);
 }
-/* A standalone sidebar panel holding a VerticalNavigation */
-.demo-panel {
-  display: flex;
-  flex-direction: column;
-  gap: var(--ds-space-3);
-  box-sizing: border-box;
-  flex-shrink: 0;
-  width: var(--ds-size-panel-sm);
-  max-width: 100%;
-  padding: var(--ds-space-3);
-  border: var(--ds-border-width-thin) solid transparent;
-  border-radius: var(--ds-radius-lg);
-  background: var(--ds-color-bg-sidebar);
-  box-shadow: var(--ds-shadow-surface);
-}
-.demo-panel__brand {
-  display: flex;
-  align-items: center;
-  gap: var(--ds-space-2);
-  min-height: var(--ds-size-button-sm);
-  /* Row padding + row edge, so the logo lines up with the item icons below. */
-  padding-inline: calc(var(--ds-space-2) + var(--ds-border-width-thin));
-}
-.demo-panel__logo {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: var(--ds-size-button-sm);
-  height: var(--ds-size-button-sm);
-  border-radius: var(--ds-radius-md);
-  background: var(--ds-color-bg-success);
-  color: var(--ds-color-text-on-success);
-  font-size: var(--ds-font-size-sm);
-  font-weight: var(--ds-font-weight-semibold);
-}
-.demo-panel__name {
-  color: var(--ds-color-text);
-  font-size: var(--ds-font-size-md);
-  font-weight: var(--ds-font-weight-semibold);
-}
-/* The header follows the nav's density. */
-.demo-panel:has(.ds-vertical-navigation--sm) .demo-panel__brand {
-  min-height: var(--ds-size-button-xs);
-}
-.demo-panel:has(.ds-vertical-navigation--sm) .demo-panel__logo {
-  width: var(--ds-size-button-xs);
-  height: var(--ds-size-button-xs);
-  border-radius: var(--ds-radius-sm);
-  font-size: var(--ds-font-size-xs);
-}
-.demo-panel:has(.ds-vertical-navigation--sm) .demo-panel__name {
-  font-size: var(--ds-font-size-sm);
-}
 @media (max-width: 640px) {
-  .demo-app:not(:has(.ds-sidebar--collapsed)) .demo-app__main {
-    display: none;
-  }
   .demo-app > .ds-sidebar:not(.ds-sidebar--collapsed) {
     flex: 1;
   }
@@ -1790,4 +1654,18 @@ ul.ly-stack li {
 .doc-tip-media__bar > span {
   flex: 1;
   white-space: nowrap;
+}
+
+/* Banner demo: the ribbon runs edge to edge across a miniature app frame. */
+.doc-banner-frame {
+  width: 100%;
+  overflow: hidden;
+  border: var(--ds-border-width-thin) solid var(--ds-color-border);
+  border-radius: var(--ds-radius-lg);
+  background: var(--ds-color-bg-page);
+}
+.doc-banner-frame__page {
+  padding: var(--ds-space-6) var(--ds-space-4);
+  color: var(--ds-color-text-muted);
+  font-size: var(--ds-font-size-sm);
 }

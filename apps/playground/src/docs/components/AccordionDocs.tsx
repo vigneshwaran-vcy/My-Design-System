@@ -72,7 +72,7 @@ export function AccordionDocs() {
             { name: 'onValueChange', type: '(value: string[]) => void', description: 'Called with the new open values.' },
             { name: 'collapsible', type: 'boolean', default: 'true', description: 'Single mode: whether the open item can be closed, leaving none open.' },
             { name: 'variant', type: "'default' | 'framed'", default: "'default'", description: 'Hairline dividers, or inset surfaces in a tinted frame.' },
-            { name: 'size', type: "'sm' | 'md'", default: "'md'", description: 'Header height 32 / 40 and text size.' },
+            { name: 'size', type: "'sm' | 'md'", default: "'md'", description: 'Density only, both at the 14px base text: trigger 36 default, 26 compact (rows 44 / 34 with the item inset).' },
             { name: 'headingLevel', type: '2 | 3 | 4 | 5 | 6', default: '3', description: 'Heading element wrapping each trigger; match the page outline.' },
             { name: 'disabled', type: 'boolean', default: 'false', description: 'Disables every item.' },
           ]}

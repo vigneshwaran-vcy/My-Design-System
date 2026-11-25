@@ -79,7 +79,7 @@ export function TreeDocs() {
             { name: 'defaultExpandedIds', type: 'string[]', default: '[]', description: 'Initially expanded branches.' },
             { name: 'onExpandedChange', type: '(ids: string[]) => void', description: 'Called when a branch opens or closes.' },
             { name: 'variant', type: "'default' | 'framed'", default: "'default'", description: 'Bare, or in a tinted frame.' },
-            { name: 'size', type: "'sm' | 'md'", default: "'md'", description: 'Row height 26 / 32.' },
+            { name: 'size', type: "'sm' | 'md'", default: "'md'", description: 'Density only, both at the 14px base text: row height 32 default, 26 compact, with a 2px gap between rows.' },
             { name: 'items[].textValue', type: 'string', description: 'Type-ahead text when the label is not plain text.' },
           ]}
         />

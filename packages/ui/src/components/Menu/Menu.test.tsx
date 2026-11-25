@@ -179,7 +179,7 @@ describe('Menu', () => {
     expect(menu.parentElement).toHaveClass('ds-menu', 'ds-menu--bottom-end');
   });
 
-  it('renders shortcuts as keycaps', async () => {
+  it('renders shortcuts as subtle plain text, without keycaps', async () => {
     const user = userEvent.setup();
     render(
       <Menu
@@ -192,7 +192,8 @@ describe('Menu', () => {
     );
     await user.click(screen.getByRole('button', { name: 'Edit' }));
     const dup = screen.getByRole('menuitem', { name: 'Duplicate' });
-    expect(dup.querySelectorAll('.ds-kbd__key, kbd kbd, .ds-kbd').length).toBeGreaterThan(0);
+    expect(dup.querySelector('kbd, .ds-kbd')).toBeNull();
+    expect(dup.querySelector('.ds-menu__shortcut')).toHaveTextContent('⌘⇧D');
     expect(dup.textContent).toContain('⇧');
     expect(screen.getByRole('menuitem', { name: 'Save' }).textContent).toContain('⌃');
   });

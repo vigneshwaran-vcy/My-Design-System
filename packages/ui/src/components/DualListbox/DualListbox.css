@@ -74,7 +74,7 @@
 .ds-dual-listbox__list:focus-visible {
   outline: var(--ds-border-width-thick) solid transparent;
   border-color: var(--ds-dual-listbox-list-border-focus);
-  box-shadow: var(--ds-dual-listbox-list-shadow-focus);
+  box-shadow: 0 0 0 var(--ds-border-width-thin) var(--ds-dual-listbox-list-border-focus);
 }
 
 .ds-dual-listbox__list--invalid,
@@ -83,7 +83,7 @@
 }
 .ds-dual-listbox__list--invalid:focus-visible {
   border-color: var(--ds-dual-listbox-list-invalid-border-focus);
-  box-shadow: var(--ds-dual-listbox-list-invalid-shadow-focus);
+  box-shadow: 0 0 0 var(--ds-border-width-thin) var(--ds-dual-listbox-list-invalid-border-focus);
 }
 
 .ds-dual-listbox__list[aria-disabled='true'] {

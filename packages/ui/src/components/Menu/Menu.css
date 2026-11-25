@@ -5,7 +5,7 @@
   --menu-sub-gap: var(--ds-space-1);
 }
 
-/* The list matches .ds-dropdown__list: solid surface, ring edge in the shadow, space-2 padding. */
+/* Solid surface, ring edge in the shadow. Rows and separators sit inside a space-1 inset, rows space-1 apart. */
 .ds-menu__list {
   position: absolute;
   z-index: var(--ds-layer-dropdown);
@@ -64,8 +64,8 @@
   align-items: center;
   gap: var(--ds-space-2);
   box-sizing: border-box;
-  min-height: var(--ds-size-control-sm);
-  padding: calc(var(--ds-space-1) + var(--ds-border-width-thick)) var(--ds-space-3);
+  min-height: var(--ds-size-control-md);
+  padding: var(--ds-space-1) var(--ds-space-3);
   border-radius: var(--ds-radius-md);
   color: var(--ds-menu-item-text);
   font-size: var(--ds-font-size-sm);
@@ -97,7 +97,8 @@
   background-color: var(--ds-menu-item-danger-active-bg);
 }
 .ds-menu__item--danger .ds-menu__shortcut {
-  opacity: var(--ds-opacity-80);
+  color: inherit;
+  opacity: var(--ds-opacity-70);
 }
 
 .ds-menu__icon {
@@ -122,29 +123,37 @@
   white-space: nowrap;
 }
 
-/* Shortcut: small Kbd keycaps (size sm, 20px) pushed to the end of the row. */
+/* Shortcut: subtle plain text (no keycaps) at row-label size, medium weight so the glyphs don't look thin. */
 .ds-menu__shortcut {
   flex-shrink: 0;
   margin-inline-start: var(--ds-space-4);
+  color: var(--ds-menu-shortcut-text);
+  font-size: var(--ds-font-size-sm);
+  font-weight: var(--ds-font-weight-medium);
+  line-height: var(--ds-font-line-height-tight);
+  letter-spacing: var(--ds-font-tracking-normal);
+  white-space: nowrap;
+  opacity: var(--ds-opacity-80);
 }
 
 /* Submenu parent: a small chevron at the row end. */
 .ds-menu__chevron {
   flex-shrink: 0;
-  width: var(--ds-size-icon-xs);
-  height: var(--ds-size-icon-xs);
+  width: var(--ds-size-icon-sm);
+  height: var(--ds-size-icon-sm);
   margin-inline-start: var(--ds-space-4);
   color: var(--ds-menu-shortcut-text);
+  opacity: var(--ds-opacity-80);
 }
 
 /*
- * Separator: the list already gaps rows by space-1, so the line only adds a hairline and pulls the
- * gaps in by 2px on each side; it spans the panel edge to edge.
+ * Separator: a hairline inside the list inset, so it lines up with the rows' edges. The list gap (space-1)
+ * plus this margin leaves space-2 of air above and below the line.
  */
 .ds-menu__separator {
   flex-shrink: 0;
   height: var(--ds-border-width-thin);
-  margin: calc(var(--ds-border-width-thick) * -1) calc(var(--ds-space-1) * -1);
+  margin-block: var(--ds-space-1);
   background-color: var(--ds-menu-separator-bg);
 }
 
@@ -159,6 +168,11 @@
   font-size: var(--ds-font-size-xs);
   font-weight: var(--ds-font-weight-medium);
   line-height: var(--ds-font-line-height-tight);
+}
+
+/* A label opening the list needs no extra air above it. */
+.ds-menu__label:first-child {
+  padding-block-start: var(--ds-space-1);
 }
 
 @keyframes ds-menu-in {

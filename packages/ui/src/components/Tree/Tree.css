@@ -1,17 +1,19 @@
 /*
- * Tree view. Flat rows indented per level; hover tints the row, the selected row takes the
+ * Tree view. Rows are 32px (compact 26px) with a 2px gap, so neighbouring hover and selected fills never touch;
+ * text is the 14px base at both densities. Flat rows indented per level; hover tints the row, the selected row takes the
  * accent tint with an accent icon. The focus ring is drawn on the row (the treeitem <li>
  * also holds its children, so it never draws its own outline).
  *   default  bare       framed  tinted frame (bg-frame, padding space-3, radius xl)
  */
 .ds-tree {
-  --tree-row-height: var(--ds-size-button-sm);
+  --tree-row-height: var(--ds-size-button-md);
   --tree-font-size: var(--ds-font-size-sm);
   --tree-icon-size: var(--ds-size-icon-sm);
-  --tree-indent: calc(var(--ds-size-icon-sm) + var(--ds-space-1));
+  --tree-indent: calc(var(--ds-size-icon-sm) + var(--ds-space-2));
+  --tree-gap: var(--ds-border-width-thick);
   display: flex;
   flex-direction: column;
-  gap: var(--ds-border-width-thin);
+  gap: var(--tree-gap);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -19,10 +21,7 @@
   color: var(--ds-tree-text);
 }
 .ds-tree--sm {
-  --tree-row-height: var(--ds-size-button-xs);
-  --tree-font-size: var(--ds-font-size-xs);
-  --tree-icon-size: var(--ds-size-icon-xs);
-  --tree-indent: calc(var(--ds-size-icon-xs) + var(--ds-space-2));
+  --tree-row-height: var(--ds-size-button-sm);
 }
 .ds-tree--framed {
   padding: var(--ds-space-2);
@@ -34,9 +33,9 @@
 .ds-tree__group {
   display: flex;
   flex-direction: column;
-  gap: var(--ds-border-width-thin);
+  gap: var(--tree-gap);
   margin: 0;
-  padding: var(--ds-border-width-thin) 0 0;
+  padding: var(--tree-gap) 0 0;
   list-style: none;
 }
 .ds-tree__group[hidden] {

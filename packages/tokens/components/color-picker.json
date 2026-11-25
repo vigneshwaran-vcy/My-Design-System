@@ -17,7 +17,6 @@
   "code-shadow": "{shadow.control}",
   "code-shadow-hover": "{shadow.controlHover}",
   "code-border-focus": "{color.border.focus}",
-  "code-halo-focus": "{shadow.focus}",
   "code-border-invalid": "{color.border.danger}",
   "code-text": "{color.text.default}",
   "hash-text": "{color.text.muted}",

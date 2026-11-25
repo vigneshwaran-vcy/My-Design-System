@@ -27,7 +27,6 @@
   "search-placeholder-text": "{color.text.muted}",
   "search-icon-text": "{color.text.muted}",
   "search-border-focus": "{color.border.focus}",
-  "search-halo-focus": "{shadow.focus}",
   "heading-text": "{color.text.muted}",
   "heading-text-hover": "{color.text.default}",
   "heading-action-text": "{color.text.muted}",

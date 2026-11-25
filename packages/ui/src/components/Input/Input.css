@@ -72,12 +72,12 @@
 .ds-input:hover:not(:disabled, :focus-visible, .ds-input--filled) {
   box-shadow: var(--ds-input-shadow-hover);
 }
-/* Soft glow ring; the transparent outline keeps focus visible in forced-colors mode. */
+/* Active: 2px brand edge (1px border + 1px ring); the transparent outline keeps focus visible in forced-colors mode. */
 .ds-input:focus-visible {
   outline: var(--ds-border-width-thick) solid transparent;
   border-color: var(--ds-input-border-focus);
   background-color: var(--ds-input-bg-focus);
-  box-shadow: var(--ds-input-shadow-focus);
+  box-shadow: 0 0 0 var(--ds-border-width-thin) var(--ds-input-border-focus);
 }
 
 .ds-input--invalid,
@@ -86,7 +86,7 @@
 }
 .ds-input--invalid:focus-visible {
   border-color: var(--ds-input-invalid-border-focus);
-  box-shadow: var(--ds-input-invalid-shadow-focus);
+  box-shadow: 0 0 0 var(--ds-border-width-thin) var(--ds-input-invalid-border-focus);
 }
 
 .ds-input:disabled {

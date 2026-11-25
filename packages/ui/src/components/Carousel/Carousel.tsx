@@ -199,7 +199,7 @@ export const Carousel = forwardRef<HTMLElement, CarouselProps>(function Carousel
             </Button>
           )}
           <Button
-            variant="secondary"
+            variant="soft"
             size={buttonSize}
             className="ds-carousel__control"
             aria-label="Previous slide"
@@ -225,7 +225,7 @@ export const Carousel = forwardRef<HTMLElement, CarouselProps>(function Carousel
             ))}
           </div>
           <Button
-            variant="secondary"
+            variant="soft"
             size={buttonSize}
             className="ds-carousel__control"
             aria-label="Next slide"

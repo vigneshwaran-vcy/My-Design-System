@@ -19,15 +19,24 @@ describe('Prompt', () => {
   });
 
   it.each([
-    ['info', 'info-circle'],
-    ['warn', 'danger-triangle'],
-    ['danger', 'danger-circle'],
-    ['success', 'check-circle'],
-  ] as const)('applies the %s variant with its status icon', (variant, icon) => {
-    render(<Prompt open variant={variant} title="Heads up" />);
+    ['info', 'info'],
+    ['warn', 'alert'],
+    ['danger', 'close'],
+    ['success', 'check'],
+  ] as const)('applies the %s variant with the shared StatusIcon', (variant, icon) => {
+    render(<Prompt open variant={variant} title="Heads up" description="Details" />);
     const dialog = screen.getByRole('alertdialog');
     expect(dialog).toHaveClass(`ds-prompt--${variant}`);
-    expect(dialog.querySelector(`.ds-prompt__icon [data-icon="${icon}"]`)).not.toBeNull();
+    const mark = dialog.querySelector('.ds-prompt__icon');
+    expect(mark).toHaveClass('ds-status-icon', `ds-status-icon--${variant}`, 'ds-status-icon--lg');
+    expect(mark?.querySelector(`[data-icon="${icon}"]`)).not.toBeNull();
+  });
+
+  it('sizes the icon from the content: bare title md, with a description lg', () => {
+    const { rerender } = render(<Prompt open title="Heads up" />);
+    expect(screen.getByRole('alertdialog').querySelector('.ds-prompt__icon')).toHaveClass('ds-status-icon--md');
+    rerender(<Prompt open title="Heads up" description="Details" />);
+    expect(screen.getByRole('alertdialog').querySelector('.ds-prompt__icon')).toHaveClass('ds-status-icon--lg');
   });
 
   it('applies the md size', () => {

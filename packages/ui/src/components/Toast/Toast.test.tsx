@@ -49,6 +49,28 @@ describe('Toast', () => {
     expect(screen.getByRole('button', { name: 'Dismiss' })).toBeInTheDocument();
   });
 
+  it('sizes the status icon from the content: title sm, plus description md, plus action lg', async () => {
+    const user = setup();
+    const { unmount } = renderWithProvider({ title: 'Saved', variant: 'success' });
+    await user.click(screen.getByRole('button', { name: 'Notify' }));
+    expect(screen.getByRole('status')).toHaveClass('ds-toast--icon-sm');
+    expect(document.querySelector('.ds-toast__icon')).toHaveClass('ds-status-icon--sm');
+    unmount();
+
+    renderWithProvider({ title: 'Saved', description: 'All changes stored.', variant: 'success' });
+    await user.click(screen.getByRole('button', { name: 'Notify' }));
+    expect(screen.getByRole('status')).toHaveClass('ds-toast--icon-md');
+    expect(document.querySelector('.ds-toast__icon')).toHaveClass('ds-status-icon--md');
+  });
+
+  it('uses the large icon when the toast has an action', async () => {
+    const user = setup();
+    renderWithProvider({ title: 'Deleted', description: 'Item removed.', variant: 'info', action: { label: 'Undo', onClick: () => {} } });
+    await user.click(screen.getByRole('button', { name: 'Notify' }));
+    expect(screen.getByRole('status')).toHaveClass('ds-toast--icon-lg');
+    expect(document.querySelector('.ds-toast__icon')).toHaveClass('ds-status-icon--lg');
+  });
+
   it('uses role="alert" for the danger variant', async () => {
     const user = setup();
     renderWithProvider({ title: 'Failed', variant: 'danger' });
