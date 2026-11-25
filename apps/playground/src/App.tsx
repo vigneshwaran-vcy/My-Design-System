@@ -1,6 +1,7 @@
 import { ButtonIcon, Icon, Kbd, Menu, type IconName, type MenuItem } from '@my-ds/ui';
 import { useEffect, useMemo, useRef, useState, type ComponentType, type KeyboardEvent } from 'react';
 import { AlertDocs } from './docs/components/AlertDocs';
+import { StatusIconDocs } from './docs/components/StatusIconDocs';
 import { AvatarDocs } from './docs/components/AvatarDocs';
 import { BadgeDocs } from './docs/components/BadgeDocs';
 import { BreadcrumbDocs } from './docs/components/BreadcrumbDocs';
@@ -43,13 +44,11 @@ import { PillDocs } from './docs/components/PillDocs';
 import { ProgressIndicatorDocs } from './docs/components/ProgressIndicatorDocs';
 import { PromptDocs } from './docs/components/PromptDocs';
 import { SegmentedControlDocs } from './docs/components/SegmentedControlDocs';
-import { ScopedTabsDocs } from './docs/components/ScopedTabsDocs';
 import { SliderDocs } from './docs/components/SliderDocs';
 import { TileDocs } from './docs/components/TileDocs';
 import { TimepickerDocs } from './docs/components/TimepickerDocs';
 import { TreeDocs } from './docs/components/TreeDocs';
 import { SidebarDocs } from './docs/components/SidebarDocs';
-import { VerticalNavigationDocs } from './docs/components/VerticalNavigationDocs';
 import { Foundations, foundationsNav } from './docs/Foundations';
 import { Overview } from './docs/Overview';
 
@@ -62,8 +61,8 @@ const NAV = [
   { title: 'Date & time', items: [['calendar', 'Calendar'], ['datepicker', 'Datepicker'], ['timepicker', 'Timepicker'], ['datetime-picker', 'Datetime picker']] },
   { title: 'Overlays', items: [['modal', 'Modal'], ['popover', 'Popover'], ['menu', 'Menu'], ['tooltip', 'Tooltip'], ['toast', 'Toast'], ['prompt', 'Prompt']] },
   { title: 'Data display', items: [['card', 'Card'], ['table', 'Table'], ['badge', 'Badge'], ['avatar', 'Avatar'], ['tabs', 'Tabs'], ['kbd', 'Kbd'], ['separator', 'Separator'], ['pill', 'Pills'], ['tile', 'Tiles'], ['dynamic-icon', 'Dynamic icons'], ['accordion', 'Accordion'], ['tree', 'Tree'], ['carousel', 'Carousel']] },
-  { title: 'Feedback', items: [['alert', 'Alert'], ['progress', 'Progress'], ['spinner', 'Spinner'], ['skeleton', 'Skeleton'], ['empty-state', 'Empty state']] },
-  { title: 'Navigation', items: [['breadcrumb', 'Breadcrumb'], ['pagination', 'Pagination'], ['sidebar', 'Sidebar'], ['vertical-navigation', 'Vertical navigation'], ['scoped-tabs', 'Scoped tabs'], ['progress-indicator', 'Progress indicator']] },
+  { title: 'Feedback', items: [['alert', 'Alert'], ['progress', 'Progress'], ['spinner', 'Spinner'], ['status-icon', 'Status icon'], ['skeleton', 'Skeleton'], ['empty-state', 'Empty state']] },
+  { title: 'Navigation', items: [['breadcrumb', 'Breadcrumb'], ['pagination', 'Pagination'], ['sidebar', 'Sidebar'], ['progress-indicator', 'Progress indicator']] },
 ] as const;
 
 /** Component pages by id; Overview and the Foundations pages are rendered separately. */
@@ -108,6 +107,7 @@ const COMPONENT_PAGES: Record<string, ComponentType> = {
   'tree': TreeDocs,
   'carousel': CarouselDocs,
   'alert': AlertDocs,
+  'status-icon': StatusIconDocs,
   'progress': ProgressDocs,
   'spinner': SpinnerDocs,
   'skeleton': SkeletonDocs,
@@ -115,8 +115,6 @@ const COMPONENT_PAGES: Record<string, ComponentType> = {
   'breadcrumb': BreadcrumbDocs,
   'pagination': PaginationDocs,
   sidebar: SidebarDocs,
-  'vertical-navigation': VerticalNavigationDocs,
-  'scoped-tabs': ScopedTabsDocs,
   'progress-indicator': ProgressIndicatorDocs,
 };
 

@@ -2,12 +2,11 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createRef, type Ref } from 'react';
 import { describe, expect, it, vi } from 'vitest';
-import { Tab, TabList, TabPanel } from '../Tabs';
-import { ScopedTabs, type ScopedTabsProps } from './ScopedTabs';
+import { Tab, TabList, TabPanel, Tabs, type TabsProps } from './Tabs';
 
-const renderScoped = (props: Partial<ScopedTabsProps> & { ref?: Ref<HTMLDivElement> } = {}) =>
+const renderFolder = (props: Partial<TabsProps> & { ref?: Ref<HTMLDivElement> } = {}) =>
   render(
-    <ScopedTabs defaultValue="details" data-testid="scoped" {...props}>
+    <Tabs variant="folder" defaultValue="details" data-testid="scoped" {...props}>
       <TabList aria-label="Record">
         <Tab value="details">Details</Tab>
         <Tab value="activity" badge={2}>Activity</Tab>
@@ -18,12 +17,12 @@ const renderScoped = (props: Partial<ScopedTabsProps> & { ref?: Ref<HTMLDivEleme
       <TabPanel value="activity">Activity panel</TabPanel>
       <TabPanel value="files">Files panel</TabPanel>
       <TabPanel value="notes">Notes panel</TabPanel>
-    </ScopedTabs>,
+    </Tabs>,
   );
 
-describe('ScopedTabs', () => {
+describe('Tabs folder variant', () => {
   it('renders the tabs pattern with a linked panel', () => {
-    renderScoped();
+    renderFolder();
     expect(screen.getByRole('tablist', { name: 'Record' })).toHaveAttribute('aria-orientation', 'horizontal');
     const tab = screen.getByRole('tab', { name: 'Details' });
     const panel = screen.getByRole('tabpanel', { name: 'Details' });
@@ -35,7 +34,7 @@ describe('ScopedTabs', () => {
   it('selects on click and reports the value', async () => {
     const user = userEvent.setup();
     const onValueChange = vi.fn();
-    renderScoped({ onValueChange });
+    renderFolder({ onValueChange });
     await user.click(screen.getByRole('tab', { name: 'Activity 2' }));
     expect(onValueChange).toHaveBeenCalledWith('activity');
     expect(screen.getByRole('tabpanel')).toHaveTextContent('Activity panel');
@@ -43,7 +42,7 @@ describe('ScopedTabs', () => {
 
   it('supports the arrow/Home/End keyboard model and skips disabled tabs', async () => {
     const user = userEvent.setup();
-    renderScoped();
+    renderFolder();
     await user.tab();
     expect(screen.getByRole('tab', { name: 'Details' })).toHaveFocus();
     await user.keyboard('{ArrowRight}{ArrowRight}');
@@ -60,20 +59,26 @@ describe('ScopedTabs', () => {
   it('does not select disabled tabs', async () => {
     const user = userEvent.setup();
     const onValueChange = vi.fn();
-    renderScoped({ onValueChange });
+    renderFolder({ onValueChange });
     await user.click(screen.getByRole('tab', { name: 'Files' }));
     expect(onValueChange).not.toHaveBeenCalled();
   });
 
-  it('applies scoped classes, variant and size, and forwards refs', () => {
+  it('applies folder classes, framed and size, and forwards refs', () => {
     const ref = createRef<HTMLDivElement>();
-    renderScoped({ ref, variant: 'plain', size: 'sm', className: 'extra' });
+    renderFolder({ ref, framed: false, size: 'sm', className: 'extra' });
     expect(ref.current).toBe(screen.getByTestId('scoped'));
-    expect(ref.current).toHaveClass('ds-tabs', 'ds-scoped-tabs', 'ds-scoped-tabs--plain', 'ds-scoped-tabs--sm', 'ds-tabs--sm', 'extra');
+    expect(ref.current).toHaveClass('ds-tabs', 'ds-tabs--folder', 'ds-tabs--plain', 'ds-tabs--sm', 'extra');
   });
 
   it('defaults to the framed variant', () => {
-    renderScoped();
-    expect(screen.getByTestId('scoped')).toHaveClass('ds-scoped-tabs--framed', 'ds-scoped-tabs--md');
+    renderFolder();
+    expect(screen.getByTestId('scoped')).toHaveClass('ds-tabs--folder', 'ds-tabs--framed', 'ds-tabs--md');
+  });
+
+  it('is always horizontal, even when asked for vertical', () => {
+    renderFolder({ orientation: 'vertical' });
+    expect(screen.getByRole('tablist')).toHaveAttribute('aria-orientation', 'horizontal');
+    expect(screen.getByTestId('scoped')).toHaveClass('ds-tabs--horizontal');
   });
 });

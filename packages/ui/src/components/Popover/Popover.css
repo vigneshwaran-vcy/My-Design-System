@@ -56,11 +56,12 @@
   margin-block-end: var(--ds-space-2);
   font-size: var(--ds-font-size-sm);
   font-weight: var(--ds-font-weight-semibold);
-  line-height: var(--ds-font-line-height-tight);
+  line-height: var(--ds-font-line-height-heading);
   color: var(--ds-popover-title-text);
 }
 
 .ds-popover__body {
+  line-height: var(--ds-font-line-height-normal);
   color: var(--ds-popover-body-text);
 }
 

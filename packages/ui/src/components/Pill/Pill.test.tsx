@@ -42,6 +42,23 @@ describe('Pill', () => {
     expect(onRemove).toHaveBeenCalledTimes(2);
   });
 
+  it('supports every tone and the dashed empty style', () => {
+    const tones = ['neutral', 'gray', 'accent', 'success', 'warn', 'danger', 'purple', 'pink', 'sky', 'dashed'] as const;
+    tones.forEach((variant) => {
+      const { unmount } = render(<Pill label={variant} variant={variant} data-testid="p" />);
+      expect(screen.getByTestId('p')).toHaveClass(`ds-pill--${variant}`);
+      unmount();
+    });
+  });
+
+  it('renders a decorative status dot, but not alongside an icon or avatar', () => {
+    const { container, rerender } = render(<Pill label="Online" variant="success" dot />);
+    expect(container.querySelector('.ds-pill__dot')).toHaveAttribute('aria-hidden', 'true');
+    expect(screen.getByText('Online')).toBeInTheDocument();
+    rerender(<Pill label="Online" dot icon="user" />);
+    expect(container.querySelector('.ds-pill__dot')).toBeNull();
+  });
+
   it('renders a leading icon or avatar as decoration', () => {
     const { rerender, container } = render(<Pill label="Acme" icon="user" />);
     expect(container.querySelector('.ds-pill__icon svg')).toHaveAttribute('aria-hidden', 'true');
@@ -125,5 +142,51 @@ describe('PillContainer', () => {
     );
     expect(ref.current).toBe(screen.getByRole('listbox'));
     expect(screen.getByRole('option')).toHaveClass('ds-pill--sm');
+  });
+
+  describe('clickable and linked', () => {
+    it('renders the label as a button when onClick is set, and keeps the remove button separate', async () => {
+      const user = userEvent.setup();
+      const onClick = vi.fn();
+      const onRemove = vi.fn();
+      render(<Pill label="Status: Open" onClick={onClick} onRemove={onRemove} data-testid="p" />);
+      expect(screen.getByTestId('p')).toHaveClass('ds-pill--interactive');
+      await user.click(screen.getByRole('button', { name: 'Status: Open' }));
+      expect(onClick).toHaveBeenCalledOnce();
+      expect(onRemove).not.toHaveBeenCalled();
+      await user.click(screen.getByRole('button', { name: 'Remove Status: Open' }));
+      expect(onRemove).toHaveBeenCalledOnce();
+      expect(onClick).toHaveBeenCalledOnce();
+    });
+
+    it('renders an anchor when href is set, with link props', () => {
+      render(<Pill label="Design" href="/tags/design" linkProps={{ target: '_blank', rel: 'noreferrer' }} />);
+      const link = screen.getByRole('link', { name: 'Design' });
+      expect(link).toHaveAttribute('href', '/tags/design');
+      expect(link).toHaveAttribute('target', '_blank');
+    });
+
+    it('drops unsafe link schemes', () => {
+      render(<Pill label="Bad" href="javascript:alert(1)" />);
+      expect(screen.getByText('Bad')).not.toHaveAttribute('href');
+    });
+
+    it('is inert when disabled, and plain text without onClick or href', () => {
+      const { rerender } = render(<Pill label="Closed" onClick={() => {}} disabled />);
+      expect(screen.queryByRole('button')).toBeNull();
+      rerender(<Pill label="Plain" />);
+      expect(screen.queryByRole('button')).toBeNull();
+      expect(screen.queryByRole('link')).toBeNull();
+    });
+
+    it('stays a selected value inside a PillContainer (no click target)', () => {
+      render(
+        <PillContainer label="Selected">
+          <Pill label="Acme" onClick={() => {}} />
+        </PillContainer>,
+      );
+      expect(screen.getByRole('option')).not.toHaveClass('ds-pill--interactive');
+      expect(screen.queryByRole('button', { name: 'Acme' })).toBeNull();
+    });
   });
 });

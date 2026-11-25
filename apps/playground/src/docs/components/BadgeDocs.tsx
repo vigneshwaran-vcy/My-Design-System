@@ -1,14 +1,12 @@
 import { Badge, Icon } from '@my-ds/ui';
-import { useState } from 'react';
 import { Checklist, CodeBlock, DocSection, Example, PropsTable, SubSection } from '../DocBlocks';
 
 const variants = ['neutral', 'accent', 'success', 'warn', 'danger', 'outline'] as const;
 
 export function BadgeDocs() {
-  const [tags, setTags] = useState(['Design', 'Engineering', 'Marketing']);
 
   return (
-    <DocSection id="badge" eyebrow="Components" title="Badge" description="A small label for status, counts and categories. Subtle by default; solid for high-emphasis states; outline for neutral metadata.">
+    <DocSection id="badge" eyebrow="Components" title="Badge" description="A small label for status, counts and categories. Subtle by default; solid for high-emphasis states; outline for neutral metadata. It is never interactive: for a removable value (a filter, tag or recipient) use Pill.">
       <CodeBlock label="Badge import" code={`import { Badge } from '@my-ds/ui';`} />
 
       <SubSection title="Examples">
@@ -60,18 +58,6 @@ export function BadgeDocs() {
           <Badge icon={<Icon name="star" />} variant="accent">Featured</Badge>
           <Badge icon={<Icon name="flag" />} variant="warn" appearance="solid">Flagged</Badge>
         </Example>
-
-        <Example
-          title="Removable (filter chips)"
-          code={`<Badge removable onRemove={() => remove('Design')}>Design</Badge>`}
-        >
-          {tags.map((tag) => (
-            <Badge key={tag} variant="accent" removable onRemove={() => setTags((t) => t.filter((x) => x !== tag))}>
-              {tag}
-            </Badge>
-          ))}
-          {tags.length === 0 && <Badge variant="outline">No filters</Badge>}
-        </Example>
       </SubSection>
 
       <SubSection title="Props">
@@ -83,9 +69,6 @@ export function BadgeDocs() {
             { name: 'size', type: "'sm' | 'md'", default: "'md'", description: 'Height 16 / 20; font-size-2xs / xs.' },
             { name: 'dot', type: 'boolean', default: 'false', description: 'Leading status dot in the variant colour.' },
             { name: 'icon', type: 'ReactNode', description: 'Decorative leading icon (aria-hidden).' },
-            { name: 'removable', type: 'boolean', default: 'false', description: 'Adds an "×" button labelled "Remove <label>".' },
-            { name: 'onRemove', type: '(event) => void', description: 'Called when the remove button is pressed.' },
-            { name: 'removeLabel', type: 'string', description: 'Plain-text label for the remove button when children is not a string.' },
           ]}
         />
       </SubSection>
@@ -95,8 +78,7 @@ export function BadgeDocs() {
           items={[
             'Renders as an inline <span>; the text is the accessible content. Never rely on colour alone — the dot and label carry meaning together.',
             'Subtle and solid pairs are AA-contrast text/background tokens in both themes.',
-            'Removable badges expose a real <button> named "Remove <label>", focusable with Tab and activated with Enter/Space.',
-            'Icons and dots are aria-hidden; pass removeLabel when the badge content is not plain text.',
+            'Icons and dots are aria-hidden. A Badge is never interactive; for a removable value (a filter, tag or recipient) use Pill.',
           ]}
         />
       </SubSection>

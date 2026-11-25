@@ -13,6 +13,7 @@ soft focus rings, solid popovers. No gloss anywhere (no white top highlights, sh
 - Spacing: 4px base scale (4, 8, 12, 16, 24, 32, 48, 64)
 - Radius: sm 4px, md 8px, control 12px (default for controls), lg 16px, xl 24px (large surfaces), full
 - Typography: Inter; sizes xs–4xl; weights 400/500/600 (buttons use 500)
+- Line heights (`--ds-font-line-height-*`): heading 1.15 for titles/headers, tight 1.25 for single-line UI labels, normal 1.5 for descriptions and body copy
 - Sizes: button xs 22 / sm 26 / md 32 / lg 40 (`size.button`); inputs & dropdowns sm 26 / md 32 / lg 36 (`size.control`; sm and md match buttons, lg fields are 36 while lg buttons stay 40);
   icons xs 12 / sm 16 / md 20 / lg 24; avatar xs 24 … xl 64; checkbox 16 (sm 14); switch 36×20 (sm 28×16);
   badge sm 16 / md 20; kbd sm 20 / md 22; tile sm 40 / md 48 (empty-state icon tile);
@@ -131,3 +132,11 @@ pnpm test         # vitest in all packages
 pnpm typecheck
 pnpm build
 ```
+
+## Decisions to keep (one component per job)
+- Base text is 14px (`font-size-sm`). Size props (`sm`/`md`) change density, not the type size; only dense metadata drops to 12px.
+- Tabs is the only tab component: `variant` underline | pill | folder (folder = the selected tab joins its panel; `framed` toggles the tinted frame). No separate ScopedTabs.
+- Sidebar is the only app-navigation component (sections, nested items, badges, search, icon rail). No separate VerticalNavigation.
+- Alert, Toast and Prompt share one message style: status tint, soft status-coloured edge, the shared `StatusIcon` disc, semibold title over muted 14px text, quiet × close. Alert's `banner` prop is the full-bleed ribbon for the top of a product.
+- Removable chips are `Pill` (which can also be clickable or a link); `Badge` is a static status/count label.
+- Direction arrows (Carousel) are flat: no ring or shadow.

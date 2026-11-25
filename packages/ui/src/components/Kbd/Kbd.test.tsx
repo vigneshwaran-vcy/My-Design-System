@@ -5,9 +5,10 @@ import { Kbd, resolveKey } from './Kbd';
 
 describe('resolveKey', () => {
   it('maps common names case-insensitively and passes others through', () => {
-    expect(resolveKey('cmd')).toEqual({ symbol: '⌘', label: 'Command' });
-    expect(resolveKey('SHIFT')).toEqual({ symbol: '⇧', label: 'Shift' });
-    expect(resolveKey('Enter')).toEqual({ symbol: '↵', label: 'Enter' });
+    expect(resolveKey('cmd')).toEqual({ symbol: '⌘', label: 'Command', icon: 'key-command' });
+    expect(resolveKey('SHIFT')).toEqual({ symbol: '⇧', label: 'Shift', icon: 'key-shift' });
+    expect(resolveKey('Enter')).toEqual({ symbol: '↵', label: 'Enter', icon: 'key-return' });
+    expect(resolveKey('Esc')).toEqual({ symbol: 'Esc', label: 'Escape' });
     expect(resolveKey('K')).toEqual({ symbol: 'K' });
   });
 });
@@ -25,13 +26,33 @@ describe('Kbd', () => {
     const { container } = render(<Kbd keys={['cmd', 'shift', 'K']} />);
     const caps = container.querySelectorAll('kbd');
     expect(caps).toHaveLength(3);
-    expect(caps[0]).toHaveTextContent('⌘');
+    expect(caps[0].querySelector('.ds-kbd__icon')).toHaveAttribute('data-icon', 'key-command');
     expect(caps[0]).toHaveAttribute('aria-label', 'Command');
-    expect(caps[1]).toHaveTextContent('⇧');
+    expect(caps[1].querySelector('.ds-kbd__icon')).toHaveAttribute('data-icon', 'key-shift');
     expect(caps[1]).toHaveAttribute('aria-label', 'Shift');
     expect(caps[2]).toHaveTextContent('K');
     expect(caps[2]).not.toHaveAttribute('aria-label');
     expect(container.firstElementChild).toHaveClass('ds-kbd-group', 'ds-kbd-group--md');
+  });
+
+  it('draws modifier keys as icons and letters as text, so one keycap row stays even', () => {
+    const { container } = render(<Kbd keys={['cmd', 'alt', 'ctrl', 'enter', 'tab', 'space', 'up', 'backspace', 'esc', 'delete', 'K']} />);
+    const icons = [...container.querySelectorAll('.ds-kbd__icon')].map((el) => el.getAttribute('data-icon'));
+    expect(icons).toEqual([
+      'key-command', 'key-option', 'key-control', 'key-return', 'key-tab', 'key-space', 'key-arrow-up', 'key-backspace',
+    ]);
+    const caps = container.querySelectorAll('kbd');
+    expect(caps[8]).toHaveTextContent('Esc');
+    expect(caps[8].querySelector('svg')).toBeNull();
+    expect(caps[9]).toHaveTextContent('Del');
+    expect(caps[10]).toHaveTextContent('K');
+  });
+
+  it('swaps symbol characters typed as children for the same icons and keeps a spoken label', () => {
+    render(<Kbd>⌘K</Kbd>);
+    const kbd = screen.getByLabelText('Command K');
+    expect(kbd.querySelector('.ds-kbd__icon')).toHaveAttribute('data-icon', 'key-command');
+    expect(kbd).toHaveTextContent('K');
   });
 
   it('omits the separator by default and renders it aria-hidden when given', () => {

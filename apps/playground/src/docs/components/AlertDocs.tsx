@@ -8,7 +8,7 @@ export function AlertDocs() {
   const [open, setOpen] = useState(true);
 
   return (
-    <DocSection id="alert" eyebrow="Components" title="Alert" description="An inline message tied to a page or section: a tinted flat surface with an icon, optional title, message, action and dismiss button. For transient feedback use a toast instead.">
+    <DocSection id="alert" eyebrow="Components" title="Alert" description="An inline message tied to a page or section: a status-tinted surface with a soft edge, the shared status icon, an optional title, message, action and dismiss button. Alert, Toast and Prompt share one message style; use a toast for transient feedback and a prompt when the user must answer.">
       <CodeBlock label="Alert import" code={`import { Alert } from '@my-ds/ui';`} />
 
       <SubSection title="Examples">
@@ -68,6 +68,32 @@ export function AlertDocs() {
           </div>
         </Example>
 
+        <Example
+          title="Banner — a full-width ribbon for the top of the product"
+          code={`<Alert banner variant="info" title="New: saved views" action={<Button variant="secondary" size="sm">See what's new</Button>} dismissible>
+  Pin your favourite filters to the sidebar.
+</Alert>`}
+        >
+          <div className="doc-banner-frame">
+            <Alert banner variant="warn" title="Scheduled maintenance" action={<Button variant="secondary" size="sm">Details</Button>} dismissible>
+              Saturday 02:00 UTC, about 20 minutes.
+            </Alert>
+            <div className="doc-banner-frame__page">The app starts below the ribbon.</div>
+          </div>
+          <div className="doc-banner-frame">
+            <Alert banner variant="info" title="New: saved views" dismissible>
+              Pin your favourite filters to the sidebar.
+            </Alert>
+            <div className="doc-banner-frame__page">The app starts below the ribbon.</div>
+          </div>
+          <div className="doc-banner-frame">
+            <Alert banner variant="danger" title="Payment failed" action={<Button variant="secondary" size="sm">Update card</Button>}>
+              Your workspace becomes read-only on Friday.
+            </Alert>
+            <div className="doc-banner-frame__page">The app starts below the ribbon.</div>
+          </div>
+        </Example>
+
         <Example title="Without icon" code={`<Alert variant="neutral" icon={null}>A quiet note without an icon.</Alert>`}>
           <div style={stack}>
             <Alert variant="neutral" icon={null}>A quiet note without an icon.</Alert>
@@ -82,7 +108,8 @@ export function AlertDocs() {
             { name: 'variant', type: "'info' | 'success' | 'warn' | 'danger' | 'neutral'", default: "'info'", description: 'Intent. Sets the tint (bg-*-subtle; info uses bg-accent-subtle) and the icon colour.' },
             { name: 'title', type: 'ReactNode', description: 'Medium-weight heading above the message.' },
             { name: 'children', type: 'ReactNode', description: 'The message body.' },
-            { name: 'icon', type: 'ReactNode', description: 'Leading icon. Each variant has a default inline SVG; pass null to hide it.' },
+            { name: 'banner', type: 'boolean', default: 'false', description: 'Ribbon style for the top of a product: full width, edge to edge, no radius, a bottom edge only, title and message on one line.' },
+            { name: 'icon', type: 'ReactNode', description: 'Replaces the status icon. Leave it out for the shared status icon of the variant; null hides it; a custom node is drawn bare in the status colour.' },
             { name: 'dismissible', type: 'boolean', default: 'false', description: 'Shows a × button labelled "Dismiss".' },
             { name: 'onDismiss', type: '() => void', description: 'Called when the dismiss button is activated. The parent controls visibility.' },
             { name: 'action', type: 'ReactNode', description: 'Trailing slot, e.g. a secondary or ghost Button.' },

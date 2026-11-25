@@ -20,7 +20,6 @@
   "file-size-text": "{color.text.muted}",
   "zone-bg-hover": "{color.bg.neutral.hover}",
   "zone-border-focus": "{color.border.focus}",
-  "zone-halo-focus": "{shadow.focus}",
   "zone-icon-text": "{color.text.disabled}",
   "zone-action-text": "{color.text.accent}"
 }

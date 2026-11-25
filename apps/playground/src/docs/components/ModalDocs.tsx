@@ -117,10 +117,13 @@ export function ModalDocs() {
         >
           <Button variant="secondary" onClick={() => setInfo(true)}>Show shortcuts</Button>
           <Modal open={info} onClose={() => setInfo(false)} size="sm" title="Keyboard shortcuts" description="Work faster in Acme.">
-            <ul style={{ margin: 0, paddingInlineStart: 'var(--ds-space-4)', display: 'grid', gap: 'var(--ds-space-2)' }}>
-              <li>⌘K — search</li>
-              <li>⌘\ — collapse the sidebar</li>
-              <li>/ — focus search</li>
+            <ul style={{ margin: 0, padding: 0, listStyle: 'none', display: 'grid', gap: 'var(--ds-space-3)' }}>
+              {[['Search', '⌘K'], ['Collapse the sidebar', '⌘\\'], ['Focus search', '/']].map(([action, keys]) => (
+                <li key={action} style={{ display: 'flex', justifyContent: 'space-between', gap: 'var(--ds-space-4)' }}>
+                  <span>{action}</span>
+                  <span style={{ color: 'var(--ds-color-text-muted)', fontSize: 'var(--ds-font-size-xs)' }}>{keys}</span>
+                </li>
+              ))}
             </ul>
           </Modal>
         </Example>

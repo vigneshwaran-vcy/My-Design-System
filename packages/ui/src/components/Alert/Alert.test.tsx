@@ -78,4 +78,36 @@ describe('Alert', () => {
     expect(ref.current).toBe(screen.getByTestId('a'));
     expect(ref.current).toHaveClass('ds-alert', 'custom');
   });
+
+  it('draws the shared StatusIcon, sized from the content', () => {
+    const { container, rerender } = render(<Alert variant="success" title="Saved">All changes stored.</Alert>);
+    expect(container.querySelector('.ds-alert__icon')).toHaveClass('ds-status-icon', 'ds-status-icon--success', 'ds-status-icon--md');
+    rerender(<Alert variant="success">All changes stored.</Alert>);
+    expect(container.querySelector('.ds-alert__icon')).toHaveClass('ds-status-icon--sm');
+  });
+
+  it('draws a custom icon bare, and none when icon is null', () => {
+    const { container, rerender } = render(<Alert icon={<svg data-testid="mine" />}>Hi</Alert>);
+    expect(container.querySelector('.ds-alert__icon--custom [data-testid="mine"]')).not.toBeNull();
+    expect(container.querySelector('.ds-status-icon')).toBeNull();
+    rerender(<Alert icon={null}>Hi</Alert>);
+    expect(container.querySelector('.ds-alert__icon')).toBeNull();
+  });
+
+  it('renders the banner ribbon variant with its action and dismiss', async () => {
+    const user = userEvent.setup();
+    const onDismiss = vi.fn();
+    render(
+      <Alert banner variant="warn" title="Scheduled maintenance" action={<button type="button">Details</button>} dismissible onDismiss={onDismiss} data-testid="b">
+        Saturday 02:00 UTC.
+      </Alert>,
+    );
+    const banner = screen.getByTestId('b');
+    expect(banner).toHaveClass('ds-alert--banner', 'ds-alert--warn');
+    expect(banner).not.toHaveClass('ds-alert--titled');
+    expect(banner).toHaveAttribute('role', 'alert');
+    expect(banner.querySelector('.ds-alert__icon')).toHaveClass('ds-status-icon--sm');
+    await user.click(screen.getByRole('button', { name: 'Dismiss' }));
+    expect(onDismiss).toHaveBeenCalledOnce();
+  });
 });

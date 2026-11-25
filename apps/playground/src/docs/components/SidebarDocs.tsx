@@ -1,8 +1,5 @@
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import {
-  Breadcrumb,
-  Button,
-  ButtonIcon,
   Icon,
   Kbd,
   Menu,
@@ -12,7 +9,6 @@ import {
   SidebarUser,
   SidebarWorkspace,
   Switch,
-  type SidebarItem,
   type SidebarSection,
   type SidebarSize,
   type SidebarVariant,
@@ -123,30 +119,6 @@ const WORKSPACE: SidebarSection[] = [
   },
 ];
 
-/** Section title + item labels from the root to the item, for the breadcrumb. */
-function pathTo(id: string): { section?: string; items: SidebarItem[] } {
-  const walk = (items: SidebarItem[], trail: SidebarItem[]): SidebarItem[] | null => {
-    for (const item of items) {
-      const next = [...trail, item];
-      if (item.id === id) return next;
-      const found = item.items && walk(item.items, next);
-      if (found) return found;
-    }
-    return null;
-  };
-  for (const section of WORKSPACE) {
-    const found = walk(section.items, []);
-    if (found) return { section: section.title, items: found };
-  }
-  return { items: [] };
-}
-
-const STATS = [
-  { label: 'Open', value: 12, icon: 'list' },
-  { label: 'In review', value: 4, icon: 'eye' },
-  { label: 'Done this week', value: 18, icon: 'check-circle' },
-] as const;
-
 const workspaceMenu = (
   <Menu
     trigger={<SidebarWorkspace name="Acme Inc." meta="Business · 24 members" />}
@@ -187,8 +159,6 @@ function AppDemo() {
   const [collapsed, setCollapsed] = useState(false);
   const [variant, setVariant] = useState<SidebarVariant>('default');
   const [size, setSize] = useState<SidebarSize>('md');
-  const path = useMemo(() => pathTo(current), [current]);
-  const page = path.items[path.items.length - 1];
 
   return (
     <div className="demo">
@@ -237,44 +207,6 @@ function AppDemo() {
             </>
           }
         />
-        <div className="demo-app__main">
-          <div className="demo-app__bar">
-            <ButtonIcon
-              icon="sidebar-minimalistic"
-              label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-              variant="bare"
-              size="sm"
-              selected={collapsed}
-              onClick={() => setCollapsed(!collapsed)}
-            />
-            <Breadcrumb
-              className="demo-app__crumbs"
-              maxItems={4}
-              items={[
-                { label: 'Acme Inc.' },
-                ...(path.section ? [{ label: path.section }] : []),
-                ...path.items.map((item) => ({ label: item.label })),
-              ]}
-            />
-            <Button size="sm" variant="secondary">Share</Button>
-          </div>
-          <div className="demo-app__body">
-            <div className="demo-app__title">
-              {page?.icon && <Icon name={page.icon} className="demo-app__title-icon" />}
-              <h4>{page?.label}</h4>
-            </div>
-            <p className="demo-app__meta">Updated 2 hours ago by Maya Chen</p>
-            <div className="demo-app__stats">
-              {STATS.map((stat) => (
-                <div key={stat.label} className="demo-app__stat">
-                  <Icon name={stat.icon} className="demo-app__stat-icon" />
-                  <span className="demo-app__stat-value">{stat.value}</span>
-                  <span className="demo-app__stat-label">{stat.label}</span>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
       </div>
     </div>
   );

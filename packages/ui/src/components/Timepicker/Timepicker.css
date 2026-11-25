@@ -80,15 +80,15 @@
   cursor: not-allowed;
 }
 
-/* Open state keeps the soft focus ring, like the Dropdown trigger. */
+/* Open state keeps the 2px brand edge, like the Dropdown trigger. */
 .ds-timepicker__input[aria-expanded='true'] {
   outline: var(--ds-border-width-thick) solid transparent;
   border-color: var(--ds-timepicker-input-border-open);
-  box-shadow: var(--ds-timepicker-input-shadow-open);
+  box-shadow: 0 0 0 var(--ds-border-width-thin) var(--ds-timepicker-input-border-open);
 }
 .ds-timepicker__input.ds-input--invalid[aria-expanded='true'] {
   border-color: var(--ds-timepicker-input-invalid-border-open);
-  box-shadow: var(--ds-timepicker-input-invalid-shadow-open);
+  box-shadow: 0 0 0 var(--ds-border-width-thin) var(--ds-timepicker-input-invalid-border-open);
 }
 
 /* Floating listbox: solid surface, 1px ring edge inside the overlay shadow. */

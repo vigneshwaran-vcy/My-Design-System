@@ -9,15 +9,28 @@ import {
   useRef,
   useState,
   type FocusEvent,
+  type AnchorHTMLAttributes,
   type HTMLAttributes,
   type KeyboardEvent,
+  type MouseEvent,
   type ReactNode,
 } from 'react';
 import { cx } from '../../utils/cx';
+import { safeHref } from '../../utils/safeHref';
 import { Icon, type IconName } from '../Icon';
 import './Pill.css';
 
-export type PillVariant = 'neutral' | 'accent' | 'danger';
+export type PillVariant =
+  | 'neutral'
+  | 'gray'
+  | 'accent'
+  | 'success'
+  | 'warn'
+  | 'danger'
+  | 'purple'
+  | 'pink'
+  | 'sky'
+  | 'dashed';
 export type PillSize = 'sm' | 'md';
 
 interface PillItemContextValue {
@@ -31,17 +44,32 @@ interface PillItemContextValue {
 
 const PillItemContext = createContext<PillItemContextValue | null>(null);
 
-export interface PillProps extends Omit<HTMLAttributes<HTMLSpanElement>, 'children'> {
+export interface PillProps extends Omit<HTMLAttributes<HTMLSpanElement>, 'children' | 'onClick'> {
   /** Visible text; also the accessible name. */
   label: ReactNode;
   /** Leading Solar icon name or icon node (decorative). */
   icon?: IconName | ReactNode;
-  /** Leading avatar, e.g. `<Avatar size="xs" name="…" />`. Takes the place of `icon`. */
+  /** Leading avatar or round flag, e.g. `<Avatar size="xs" name="…" />`. Takes the place of `icon`. */
   avatar?: ReactNode;
-  /** neutral: surface + ring edge · accent: blue tint · danger: an invalid/error value. */
+  /** Leading status dot in the text colour (Online, Offline). Used when there is no `avatar` or `icon`. */
+  dot?: boolean;
+  /**
+   * neutral: surface + grey edge (people, countries) · gray: archived / inactive · accent: submitted, info ·
+   * success · warn: in progress, pending · danger: failed, invalid · purple, pink, sky: categories and labels ·
+   * dashed: empty or not applicable. Every tone is a soft tint, a same-hue edge and text in that hue.
+   */
   variant?: PillVariant;
   /** sm 22 · md 26 (Button xs / sm heights). Inside a PillContainer, defaults to the container's size. */
   size?: PillSize;
+  /**
+   * Makes the pill clickable (a filter to edit, a view to open): the label becomes a button. With `href` it is
+   * the link's click handler. Not available inside a PillContainer, where pills are selected values.
+   */
+  onClick?: (event: MouseEvent<HTMLElement>) => void;
+  /** Makes the pill a link (a tag that opens its list): the label becomes an anchor. Unsafe schemes are dropped. */
+  href?: string;
+  /** Extra props for the link (target, rel…). */
+  linkProps?: Omit<AnchorHTMLAttributes<HTMLAnchorElement>, 'href' | 'onClick'>;
   /** Makes the pill removable: shows a remove button and Backspace/Delete remove it. */
   onRemove?: () => void;
   /** Accessible name of the remove button. Defaults to "Remove <label>" for string labels. */
@@ -50,7 +78,7 @@ export interface PillProps extends Omit<HTMLAttributes<HTMLSpanElement>, 'childr
 }
 
 /**
- * A compact value token (a selected record, filter or recipient), optionally removable.
+ * A compact, fully rounded token for a status, tag or selected value (record, filter, recipient), optionally removable.
  * Standalone it is a plain element whose remove button takes focus; inside a PillContainer it becomes
  * a `role="option"` with a roving tab stop. Rest props, `className` and the ref go to the root.
  */
@@ -59,8 +87,12 @@ export const Pill = forwardRef<HTMLSpanElement, PillProps>(function Pill(
     label,
     icon,
     avatar,
+    dot = false,
     variant = 'neutral',
     size: sizeProp,
+    onClick,
+    href,
+    linkProps,
     onRemove,
     removeLabel,
     disabled = false,
@@ -75,6 +107,8 @@ export const Pill = forwardRef<HTMLSpanElement, PillProps>(function Pill(
   const labelId = useId();
   const size = sizeProp ?? item?.size ?? 'md';
   const removable = Boolean(onRemove) && !disabled;
+  // Clickable and linked pills are standalone: inside a PillContainer (a listbox) a pill is a selected value.
+  const interactive = !item && !disabled && (href !== undefined || onClick !== undefined);
   const removeName = removeLabel ?? (typeof label === 'string' ? `Remove ${label}` : 'Remove');
 
   const remove = () => {
@@ -105,6 +139,8 @@ export const Pill = forwardRef<HTMLSpanElement, PillProps>(function Pill(
     <span className="ds-pill__icon" aria-hidden="true">
       {typeof icon === 'string' ? <Icon name={icon as IconName} /> : icon}
     </span>
+  ) : dot ? (
+    <span className="ds-pill__dot" aria-hidden="true" />
   ) : null;
 
   return (
@@ -115,6 +151,7 @@ export const Pill = forwardRef<HTMLSpanElement, PillProps>(function Pill(
         `ds-pill--${variant}`,
         `ds-pill--${size}`,
         removable && 'ds-pill--removable',
+        interactive && 'ds-pill--interactive',
         disabled && 'ds-pill--disabled',
         className,
       )}
@@ -130,9 +167,19 @@ export const Pill = forwardRef<HTMLSpanElement, PillProps>(function Pill(
       {...rest}
     >
       {media}
-      <span id={labelId} className="ds-pill__label">
-        {label}
-      </span>
+      {interactive && href !== undefined ? (
+        <a {...linkProps} id={labelId} href={safeHref(href)} onClick={onClick} className={cx('ds-pill__label', 'ds-pill__action', linkProps?.className)}>
+          {label}
+        </a>
+      ) : interactive ? (
+        <button type="button" id={labelId} onClick={onClick} className="ds-pill__label ds-pill__action">
+          {label}
+        </button>
+      ) : (
+        <span id={labelId} className="ds-pill__label">
+          {label}
+        </span>
+      )}
       {removable && (
         <button
           type="button"

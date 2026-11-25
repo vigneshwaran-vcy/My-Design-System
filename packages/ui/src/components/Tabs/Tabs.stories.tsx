@@ -10,7 +10,7 @@ const meta = {
   args: { defaultValue: 'overview', orientation: 'horizontal', variant: 'underline', size: 'md' },
   argTypes: {
     orientation: { control: 'inline-radio', options: ['horizontal', 'vertical'] },
-    variant: { control: 'inline-radio', options: ['underline', 'pill'] },
+    variant: { control: 'inline-radio', options: ['underline', 'pill', 'folder'] },
     size: { control: 'inline-radio', options: ['sm', 'md'] },
   },
 } satisfies Meta<typeof Tabs>;
@@ -42,6 +42,8 @@ export const Playground: Story = {
 };
 
 export const Pill: Story = { ...Playground, args: { variant: 'pill' } };
+export const Folder: Story = { ...Playground, args: { variant: 'folder' } };
+export const FolderPlain: Story = { ...Playground, args: { variant: 'folder', framed: false } };
 export const Small: Story = { ...Playground, args: { size: 'sm' } };
 export const Vertical: Story = { ...Playground, args: { orientation: 'vertical' } };
 

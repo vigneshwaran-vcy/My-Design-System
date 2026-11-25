@@ -153,11 +153,14 @@
 }
 .ds-color-picker__code:has(.ds-color-picker__code-input:focus) {
   border-color: var(--ds-color-picker-code-border-focus);
-  box-shadow: var(--ds-color-picker-code-halo-focus);
+  box-shadow: 0 0 0 var(--ds-border-width-thin) var(--ds-color-picker-code-border-focus);
 }
 .ds-color-picker__code--invalid,
 .ds-color-picker__code--invalid:has(.ds-color-picker__code-input:focus) {
   border-color: var(--ds-color-picker-code-border-invalid);
+}
+.ds-color-picker__code--invalid:has(.ds-color-picker__code-input:focus) {
+  box-shadow: 0 0 0 var(--ds-border-width-thin) var(--ds-color-picker-code-border-invalid);
 }
 .ds-color-picker__preview {
   width: var(--ds-size-button-xs);
@@ -230,7 +233,7 @@
 .ds-color-picker__eyedropper:focus-visible {
   outline: var(--ds-border-width-thick) solid transparent;
   border-color: var(--ds-color-picker-code-border-focus);
-  box-shadow: var(--ds-color-picker-code-halo-focus);
+  box-shadow: 0 0 0 var(--ds-border-width-thin) var(--ds-color-picker-code-border-focus);
 }
 .ds-color-picker__code-error {
   margin: 0;

@@ -22,6 +22,20 @@ export function CardDocs() {
           {demo('filled')}
         </Example>
 
+        <Example
+          title="Interactive — hover to see each variant respond (outlined washes to the grey ramp)"
+          code={`<Card variant="elevated" interactive>…</Card>
+<Card variant="outlined" interactive>…</Card>
+<Card variant="filled" interactive>…</Card>`}
+        >
+          {(['elevated', 'outlined', 'filled'] as const).map((variant) => (
+            <Card key={variant} variant={variant} interactive className="doc-card-demo">
+              <CardHeader title={variant} description="Hover me" />
+              <CardBody>Clickable cards deepen their edge, shadow or fill.</CardBody>
+            </Card>
+          ))}
+        </Example>
+
         <Example title="Padding" code={`<Card padding="sm">…</Card>
 <Card padding="md">…</Card>
 <Card padding="lg">…</Card>`}>

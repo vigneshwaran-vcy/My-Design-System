@@ -9,7 +9,7 @@ const meta = {
   tags: ['autodocs'],
   args: { label: 'Acme Corporation', variant: 'neutral', size: 'md' },
   argTypes: {
-    variant: { control: 'inline-radio', options: ['neutral', 'accent', 'danger'] },
+    variant: { control: 'inline-radio', options: ['neutral', 'gray', 'accent', 'success', 'warn', 'danger', 'purple', 'pink', 'sky', 'dashed'] },
     size: { control: 'inline-radio', options: ['sm', 'md'] },
   },
 } satisfies Meta<typeof Pill>;
@@ -21,12 +21,54 @@ const row = { display: 'flex', gap: 'var(--ds-space-2)', alignItems: 'center', f
 
 export const Playground: Story = { args: { onRemove: () => {} } };
 
-export const Variants: Story = {
+/** Status pills: each tone pairs a soft tint, a same-hue edge and an icon. */
+export const Status: Story = {
   render: (args) => (
     <div style={row}>
-      <Pill {...args} variant="neutral" label="Neutral" onRemove={() => {}} />
-      <Pill {...args} variant="accent" label="Accent" onRemove={() => {}} />
-      <Pill {...args} variant="danger" label="Invalid value" icon="danger-circle" onRemove={() => {}} />
+      <Pill {...args} variant="success" icon="check-circle" label="Approved" />
+      <Pill {...args} variant="warn" icon="pie-chart-2" label="In progress" />
+      <Pill {...args} variant="dashed" label="Not applicable" />
+      <Pill {...args} variant="danger" icon="close-circle" label="Failed" />
+      <Pill {...args} variant="purple" icon="eye" label="Waiting for approval" />
+      <Pill {...args} variant="accent" icon="round-arrow-right-up" label="Submitted" />
+      <Pill {...args} variant="warn" icon="clock-circle" label="Pending" />
+      <Pill {...args} variant="gray" icon="archive" label="Archived" />
+    </div>
+  ),
+};
+
+/** Removable tags and categories. */
+export const Tags: Story = {
+  render: (args) => (
+    <div style={{ display: 'grid', gap: 'var(--ds-space-3)' }}>
+      <div style={row}>
+        <Pill {...args} variant="sky" icon="folder" label="Folders" onRemove={() => {}} />
+        <Pill {...args} variant="sky" icon="file" label="Files" onRemove={() => {}} />
+        <Pill {...args} variant="sky" icon="gallery" label="Images" onRemove={() => {}} />
+      </div>
+      <div style={row}>
+        <Pill {...args} variant="pink" label="VIP" onRemove={() => {}} />
+        <Pill {...args} variant="danger" label="Emergency" onRemove={() => {}} />
+        <Pill {...args} variant="purple" label="High balance" onRemove={() => {}} />
+        <Pill {...args} variant="accent" label="First visit" onRemove={() => {}} />
+      </div>
+    </div>
+  ),
+};
+
+/** People and countries on the neutral pill; online status as a dot. */
+export const PeopleAndPresence: Story = {
+  render: (args) => (
+    <div style={{ display: 'grid', gap: 'var(--ds-space-3)' }}>
+      <div style={row}>
+        <Pill {...args} label="Blake Daniels" avatar={<Avatar size="xs" name="Blake Daniels" />} />
+        <Pill {...args} label="Liam Smith" avatar={<Avatar size="xs" name="Liam Smith" />} />
+        <Pill {...args} label="Sophia Brown" avatar={<Avatar size="xs" name="Sophia Brown" />} />
+      </div>
+      <div style={row}>
+        <Pill {...args} variant="success" dot label="Online" />
+        <Pill {...args} variant="danger" dot label="Offline" />
+      </div>
     </div>
   ),
 };
@@ -78,4 +120,14 @@ export const Container: Story = {
       </div>
     );
   },
+};
+
+export const Interactive: Story = {
+  render: (args) => (
+    <div style={row}>
+      <Pill {...args} label="Status: Open" onClick={() => {}} onRemove={() => {}} />
+      <Pill {...args} variant="accent" label="Design" href="#design" />
+      <Pill {...args} variant="danger" label="Overdue" icon="danger-circle" onClick={() => {}} />
+    </div>
+  ),
 };

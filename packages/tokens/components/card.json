@@ -9,6 +9,7 @@
   "ai-shadow": "{shadow.surface}",
   "interactive-elevated-shadow-hover": "{shadow.surfaceHover}",
   "interactive-outlined-ring-hover": "{color.border.strong}",
+  "interactive-outlined-bg-hover": "{color.bg.neutral.hover}",
   "interactive-filled-bg-hover": "{color.bg.neutral.hover}",
   "ring-focus": "{color.border.focus}",
   "halo-focus": "{shadow.focus}",

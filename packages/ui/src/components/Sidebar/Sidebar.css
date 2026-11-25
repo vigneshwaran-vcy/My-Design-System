@@ -204,7 +204,7 @@
 .ds-sidebar__search-input:focus {
   outline: var(--ds-border-width-thick) solid transparent;
   border-color: var(--ds-sidebar-search-border-focus);
-  box-shadow: var(--ds-sidebar-search-halo-focus);
+  box-shadow: 0 0 0 var(--ds-border-width-thin) var(--ds-sidebar-search-border-focus);
 }
 .ds-sidebar__search-input::-webkit-search-cancel-button {
   cursor: pointer;

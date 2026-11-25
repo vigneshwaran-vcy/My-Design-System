@@ -16,7 +16,7 @@ import { cx } from '../../utils/cx';
 import './Tabs.css';
 
 export type TabsOrientation = 'horizontal' | 'vertical';
-export type TabsVariant = 'underline' | 'pill';
+export type TabsVariant = 'underline' | 'pill' | 'folder';
 export type TabsSize = 'sm' | 'md';
 
 interface TabsContextValue {
@@ -47,16 +47,24 @@ export interface TabsProps extends Omit<HTMLAttributes<HTMLDivElement>, 'default
   defaultValue?: string;
   onValueChange?: (value: string) => void;
   orientation?: TabsOrientation;
-  /** `underline` = accent bottom border; `pill` = segmented track with a raised selected pill. */
+  /**
+   * `underline` = accent bar under the selected tab · `pill` = segmented track with a raised selected pill ·
+   * `folder` = the selected tab joins the panel surface below it, so the content reads as scoped to that tab
+   * (use inside a section or card; always horizontal).
+   */
   variant?: TabsVariant;
+  /** `folder` only: sit the tabs and panel in a tinted frame (default). Off = the panel surface stands alone. */
+  framed?: boolean;
   size?: TabsSize;
 }
 
 export const Tabs = forwardRef<HTMLDivElement, TabsProps>(function Tabs(
-  { value, defaultValue, onValueChange, orientation = 'horizontal', variant = 'underline', size = 'md', className, children, ...rest },
+  { value, defaultValue, onValueChange, orientation: orientationProp = 'horizontal', variant = 'underline', framed = true, size = 'md', className, children, ...rest },
   ref,
 ) {
   const baseId = useId();
+  // Folder tabs only make sense along the top edge.
+  const orientation = variant === 'folder' ? 'horizontal' : orientationProp;
   const [internal, setInternal] = useState(defaultValue);
   const selected = value !== undefined ? value : internal;
 
@@ -86,7 +94,14 @@ export const Tabs = forwardRef<HTMLDivElement, TabsProps>(function Tabs(
     <TabsContext.Provider value={ctx}>
       <div
         ref={ref}
-        className={cx('ds-tabs', `ds-tabs--${orientation}`, `ds-tabs--${variant}`, `ds-tabs--${size}`, className)}
+        className={cx(
+          'ds-tabs',
+          `ds-tabs--${orientation}`,
+          `ds-tabs--${variant}`,
+          variant === 'folder' && `ds-tabs--${framed ? 'framed' : 'plain'}`,
+          `ds-tabs--${size}`,
+          className,
+        )}
         data-orientation={orientation}
         {...rest}
       >

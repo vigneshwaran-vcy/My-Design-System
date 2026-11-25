@@ -1,15 +1,24 @@
 /*
- * Flat tinted surface: a solid subtle fill per intent, no gradient or shadow.
- * The transparent border keeps an edge in forced-colors mode.
+ * Alert, Toast and Prompt share one message language: a status tint, a soft status-coloured edge, the StatusIcon
+ * disc, a semibold title over muted 14px text, and a quiet close that lifts to a surface square on hover.
+ * Alert sits in the page (flat, no shadow); Toast floats; Prompt interrupts. The icon, title and close share
+ * the top row, whose height is the icon's size, so they stay at the top however tall the text grows.
+ *
+ * Banner: the same message as a full-bleed ribbon for the top of a product, edge to edge with a bottom edge only.
  */
 .ds-alert {
   --alert-bg: var(--ds-alert-bg);
+  --alert-border: var(--ds-alert-border);
   --alert-icon: var(--ds-alert-icon);
+  /* Height of the top row: the icon's size. */
+  --alert-row: var(--ds-size-icon-lg);
+
   display: flex;
   align-items: flex-start;
   gap: var(--ds-space-3);
-  padding: var(--ds-space-3);
-  border: var(--ds-border-width-thin) solid transparent;
+  box-sizing: border-box;
+  padding: var(--ds-space-4);
+  border: var(--ds-border-width-thick) solid var(--alert-border);
   border-radius: var(--ds-radius-lg);
   background-color: var(--alert-bg);
   color: var(--ds-alert-text);
@@ -17,38 +26,49 @@
   font-size: var(--ds-font-size-sm);
   line-height: var(--ds-font-line-height-normal);
 }
+.ds-alert--titled {
+  --alert-row: var(--ds-size-button-sm);
+}
 
 .ds-alert--info {
   --alert-bg: var(--ds-alert-info-bg);
+  --alert-border: var(--ds-alert-info-border);
   --alert-icon: var(--ds-alert-info-icon);
 }
 .ds-alert--success {
   --alert-bg: var(--ds-alert-success-bg);
+  --alert-border: var(--ds-alert-success-border);
   --alert-icon: var(--ds-alert-success-icon);
 }
 .ds-alert--warn {
   --alert-bg: var(--ds-alert-warn-bg);
+  --alert-border: var(--ds-alert-warn-border);
   --alert-icon: var(--ds-alert-warn-icon);
 }
 .ds-alert--danger {
   --alert-bg: var(--ds-alert-danger-bg);
+  --alert-border: var(--ds-alert-danger-border);
   --alert-icon: var(--ds-alert-danger-icon);
 }
 .ds-alert--neutral {
   --alert-bg: var(--ds-alert-neutral-bg);
+  --alert-border: var(--ds-alert-neutral-border);
   --alert-icon: var(--ds-alert-neutral-icon);
 }
 
-.ds-alert__icon {
+/* A custom icon node is drawn bare, in the status colour. */
+.ds-alert__icon--custom {
   display: inline-flex;
   flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
   width: var(--ds-size-icon-md);
-  height: var(--ds-size-icon-md);
+  height: var(--alert-row);
   color: var(--alert-icon);
 }
-.ds-alert__icon > svg {
+.ds-alert__icon--custom > svg {
   width: 100%;
-  height: 100%;
+  height: var(--ds-size-icon-md);
 }
 
 .ds-alert__body {
@@ -59,29 +79,42 @@
   min-width: 0;
 }
 .ds-alert__title {
-  font-weight: var(--ds-font-weight-medium);
-  line-height: var(--ds-font-line-height-normal);
+  display: flex;
+  align-items: center;
+  min-height: var(--alert-row);
+  color: var(--ds-alert-title-text);
+  font-weight: var(--ds-font-weight-semibold);
+  line-height: var(--ds-font-line-height-heading);
 }
 .ds-alert__message {
+  color: var(--ds-alert-description-text);
   overflow-wrap: anywhere;
+}
+/* With no title, the message is the top row: centre its first line on the icon. */
+.ds-alert:not(.ds-alert--titled) .ds-alert__message {
+  display: flex;
+  align-items: center;
+  min-height: var(--alert-row);
 }
 
 .ds-alert__action {
   flex-shrink: 0;
   align-self: flex-start;
+  margin-block-start: calc((var(--alert-row) - var(--ds-size-button-sm)) / 2);
 }
 
-/* Icon-only close button: flat, no edge; hover only tints the fill. */
+/* Close: a quiet ×, lifting to a surface square on hover (26px, ButtonIcon sm). */
 .ds-alert__dismiss {
   display: inline-flex;
   flex-shrink: 0;
   align-items: center;
   justify-content: center;
-  width: var(--ds-size-button-xs);
-  height: var(--ds-size-button-xs);
+  width: var(--ds-size-button-sm);
+  height: var(--ds-size-button-sm);
+  margin: calc((var(--alert-row) - var(--ds-size-button-sm)) / 2) 0 0;
   padding: 0;
   border: var(--ds-border-width-thin) solid transparent;
-  border-radius: var(--ds-radius-sm);
+  border-radius: var(--ds-radius-md);
   background: transparent;
   color: var(--ds-alert-dismiss-text);
   cursor: pointer;
@@ -96,6 +129,7 @@
 }
 .ds-alert__dismiss:hover {
   background-color: var(--ds-alert-dismiss-bg-hover);
+  box-shadow: var(--ds-alert-dismiss-shadow-hover);
   color: var(--ds-alert-dismiss-text-hover);
 }
 .ds-alert__dismiss:active {
@@ -104,6 +138,36 @@
 .ds-alert__dismiss:focus-visible {
   outline: var(--ds-border-width-thick) solid transparent;
   box-shadow: 0 0 0 var(--ds-border-width-thick) var(--ds-alert-dismiss-ring-focus);
+}
+
+/*
+ * Banner: a ribbon, edge to edge. No radius and no side or top edge, only a 1px bottom edge in the soft status
+ * colour; compact padding; the title and message share one line (wrapping when narrow); action and close at the end.
+ */
+.ds-alert--banner {
+  --alert-row: var(--ds-size-icon-lg);
+
+  align-items: center;
+  width: 100%;
+  padding: var(--ds-space-2) var(--ds-space-4);
+  border-width: 0 0 var(--ds-border-width-thin);
+  border-radius: 0;
+}
+.ds-alert--banner .ds-alert__body {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: var(--ds-space-2);
+  row-gap: 0;
+}
+.ds-alert--banner .ds-alert__message {
+  display: block;
+  min-height: 0;
+}
+.ds-alert--banner .ds-alert__action,
+.ds-alert--banner .ds-alert__dismiss {
+  align-self: center;
+  margin-block-start: 0;
 }
 
 @media (prefers-reduced-motion: reduce) {

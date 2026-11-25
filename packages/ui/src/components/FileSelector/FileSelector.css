@@ -102,7 +102,7 @@
   outline: var(--ds-border-width-thick) solid transparent;
   border-style: solid;
   border-color: var(--ds-file-selector-zone-border-focus);
-  box-shadow: var(--ds-file-selector-zone-halo-focus);
+  box-shadow: 0 0 0 var(--ds-border-width-thin) var(--ds-file-selector-zone-border-focus);
 }
 .ds-file-selector__zone--button:disabled {
   cursor: not-allowed;

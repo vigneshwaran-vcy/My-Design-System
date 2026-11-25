@@ -1,0 +1,12 @@
+{
+  "neutral-bg": "{color.text.muted}",
+  "neutral-fg": "{color.bg.surface}",
+  "info-bg": "{color.bg.accent.default}",
+  "info-fg": "{color.text.onAccent}",
+  "success-bg": "{color.bg.success.default}",
+  "success-fg": "{color.text.onSuccess}",
+  "warn-bg": "{color.bg.warn.default}",
+  "warn-fg": "{color.text.onWarn}",
+  "danger-bg": "{color.bg.danger.default}",
+  "danger-fg": "{color.text.onDanger}"
+}

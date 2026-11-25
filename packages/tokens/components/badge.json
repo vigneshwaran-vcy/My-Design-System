@@ -29,7 +29,5 @@
   "solid-danger-color": "{color.text.onDanger}",
   "outline-color": "{color.text.default}",
   "outline-dot": "{color.text.muted}",
-  "outline-edge": "{color.border.default}",
-  "remove-bg-hover": "{color.bg.neutral.hover}",
-  "remove-ring-focus": "{color.border.focus}"
+  "outline-edge": "{color.border.default}"
 }

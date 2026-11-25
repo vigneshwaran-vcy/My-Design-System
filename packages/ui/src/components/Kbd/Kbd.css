@@ -1,4 +1,7 @@
-/* Keycap: solid subtle fill, 1px ring edge from the flat shadow, mono type. */
+/*
+ * Keycap: solid subtle fill, 1px ring edge from the flat shadow, mono type. Icon glyphs and letters share one
+ * box: both are centred on the cap's middle, the icon sized to the letters' cap height (icon-xs, 12px).
+ */
 .ds-kbd {
   display: inline-flex;
   align-items: center;
@@ -6,7 +9,8 @@
   box-sizing: border-box;
   min-width: var(--ds-size-kbd-md);
   height: var(--ds-size-kbd-md);
-  padding-inline: var(--ds-space-2);
+  /* Narrow padding: a single letter or an icon fills the min-width, so every one-key cap is the same square. */
+  padding-inline: var(--ds-space-1);
   border: var(--ds-border-width-thin) solid transparent;
   border-radius: var(--ds-radius-sm);
   background-color: var(--ds-kbd-bg);
@@ -20,12 +24,22 @@
   white-space: nowrap;
   vertical-align: middle;
   user-select: none;
+  gap: var(--ds-space-1);
+}
+.ds-kbd__icon {
+  flex-shrink: 0;
+  width: var(--ds-size-icon-xs);
+  height: var(--ds-size-icon-xs);
 }
 .ds-kbd--sm {
   min-width: var(--ds-size-kbd-sm);
   height: var(--ds-size-kbd-sm);
   padding-inline: var(--ds-space-1);
   font-size: var(--ds-font-size-2xs);
+}
+/* At 20px the 12px icon plus padding would outgrow the square, so an icon-only cap drops its side padding. */
+.ds-kbd--sm:has(> .ds-kbd__icon:only-child) {
+  padding-inline: 0;
 }
 
 /* A shortcut: keycaps in a row with a small gap, optional separator between them. */

@@ -38,25 +38,32 @@
 }
 
 /*
- * Toast, after Linear / Vercel: a dark inverse card (light in dark mode, like Tooltip) so it stands
- * apart from the page. A solid status disc, a bright title, softer description, a light pill action,
- * and a thin countdown line in the status colour that pauses while the toast is hovered or focused.
+ * Toast: a status-tinted card with a soft 2px tinted edge, the shared StatusIcon disc, a bold title over a muted
+ * description, and a quiet close that lifts to a surface square on hover (26px, ButtonIcon sm). The icon sits at
+ * the top and sizes with the content (sm / md / lg); the title row matches its height. The card sits on a soft
+ * shadow, the edge doing most of the work.
+ * Neutral toasts stay on the plain surface. A thin countdown line in the status colour pauses on hover/focus.
  */
 .ds-toast {
   --toast-accent: var(--ds-toast-accent);
+  --toast-bg: var(--ds-toast-bg);
+  --toast-border: var(--ds-toast-border);
+
+  /* Height of the title row: the icon's size, so the title centres on the icon and the text hangs below it. */
+  --toast-row: var(--ds-size-button-sm);
 
   position: relative;
   display: flex;
   align-items: flex-start;
   gap: var(--ds-space-3);
   box-sizing: border-box;
-  width: calc(var(--ds-size-panel-md) + var(--ds-space-8));
+  width: var(--ds-size-panel-lg);
   max-width: 100%;
-  padding: var(--ds-space-3);
+  padding: var(--ds-space-4);
   overflow: hidden;
-  border: var(--ds-border-width-thin) solid transparent;
-  border-radius: var(--ds-radius-control);
-  background-color: var(--ds-toast-bg);
+  border: var(--ds-border-width-thick) solid var(--toast-border);
+  border-radius: var(--ds-radius-lg);
+  background-color: var(--toast-bg);
   box-shadow: var(--ds-toast-shadow);
   color: var(--ds-toast-text);
   font-family: var(--ds-font-family-sans);
@@ -65,8 +72,12 @@
   pointer-events: auto;
   animation: ds-toast-in var(--ds-motion-duration-base) var(--ds-motion-easing-out);
 }
-.ds-toast--plain {
-  padding-inline-start: var(--ds-space-4);
+/* Icon, title and close share the top row; they stay at the top however tall the text below grows. */
+.ds-toast--icon-sm {
+  --toast-row: var(--ds-size-icon-lg);
+}
+.ds-toast--icon-lg {
+  --toast-row: var(--ds-size-button-md);
 }
 
 .ds-toast--neutral {
@@ -74,43 +85,23 @@
 }
 .ds-toast--info {
   --toast-accent: var(--ds-toast-info-accent);
+  --toast-bg: var(--ds-toast-info-bg);
+  --toast-border: var(--ds-toast-info-border);
 }
 .ds-toast--success {
   --toast-accent: var(--ds-toast-success-accent);
+  --toast-bg: var(--ds-toast-success-bg);
+  --toast-border: var(--ds-toast-success-border);
 }
 .ds-toast--warn {
   --toast-accent: var(--ds-toast-warn-accent);
+  --toast-bg: var(--ds-toast-warn-bg);
+  --toast-border: var(--ds-toast-warn-border);
 }
 .ds-toast--danger {
   --toast-accent: var(--ds-toast-danger-accent);
-}
-
-/* Status disc: solid status colour with its on-colour glyph. */
-.ds-toast__icon {
-  display: inline-flex;
-  flex-shrink: 0;
-  align-items: center;
-  justify-content: center;
-  width: var(--ds-size-icon-md);
-  height: var(--ds-size-icon-md);
-  border-radius: var(--ds-radius-full);
-  background-color: var(--toast-accent);
-}
-.ds-toast__icon svg {
-  width: var(--ds-size-icon-xs);
-  height: var(--ds-size-icon-xs);
-}
-.ds-toast--info .ds-toast__icon {
-  color: var(--ds-toast-info-icon-text);
-}
-.ds-toast--success .ds-toast__icon {
-  color: var(--ds-toast-success-icon-text);
-}
-.ds-toast--warn .ds-toast__icon {
-  color: var(--ds-toast-warn-icon-text);
-}
-.ds-toast--danger .ds-toast__icon {
-  color: var(--ds-toast-danger-icon-text);
+  --toast-bg: var(--ds-toast-danger-bg);
+  --toast-border: var(--ds-toast-danger-border);
 }
 
 .ds-toast__content {
@@ -121,17 +112,18 @@
   min-width: 0;
 }
 .ds-toast__title {
-  min-height: var(--ds-size-icon-md);
   display: flex;
   align-items: center;
+  min-height: var(--toast-row);
   color: var(--ds-toast-title-text);
-  font-weight: var(--ds-font-weight-medium);
-  line-height: var(--ds-font-line-height-tight);
+  font-weight: var(--ds-font-weight-semibold);
+  line-height: var(--ds-font-line-height-heading);
   overflow-wrap: anywhere;
 }
 .ds-toast__description {
   color: var(--ds-toast-description-text);
   font-size: var(--ds-font-size-sm);
+  line-height: var(--ds-font-line-height-normal);
   overflow-wrap: anywhere;
 }
 .ds-toast__actions {
@@ -140,7 +132,7 @@
   margin-block-start: var(--ds-space-2);
 }
 
-/* Action: a light pill on the dark card. */
+/* Action: a small flat pill on the tinted card. */
 .ds-toast__action {
   display: inline-flex;
   align-items: center;
@@ -150,6 +142,7 @@
   border: var(--ds-border-width-thin) solid transparent;
   border-radius: var(--ds-radius-full);
   background-color: var(--ds-toast-action-bg);
+  box-shadow: var(--ds-toast-action-shadow);
   color: var(--ds-toast-action-text);
   font: inherit;
   font-size: var(--ds-font-size-xs);
@@ -161,27 +154,29 @@
   background-color: var(--ds-toast-action-bg-hover);
 }
 
-/* Close: quiet on the card, a soft lighter fill on hover. */
+/* Close: a quiet ×, lifting to a surface-coloured square on hover. */
 .ds-toast__close {
   display: inline-flex;
   flex-shrink: 0;
   align-items: center;
   justify-content: center;
-  width: var(--ds-size-button-xs);
-  height: var(--ds-size-button-xs);
-  margin: 0;
+  width: var(--ds-size-button-sm);
+  height: var(--ds-size-button-sm);
+  margin: calc((var(--toast-row) - var(--ds-size-button-sm)) / 2) 0 0;
   padding: 0;
   border: var(--ds-border-width-thin) solid transparent;
-  border-radius: var(--ds-radius-sm);
+  border-radius: var(--ds-radius-md);
   background-color: transparent;
   color: var(--ds-toast-close-text);
   cursor: pointer;
   transition:
     background-color var(--ds-motion-duration-fast) var(--ds-motion-easing-out),
-    color var(--ds-motion-duration-fast) var(--ds-motion-easing-out);
+    color var(--ds-motion-duration-fast) var(--ds-motion-easing-out),
+    box-shadow var(--ds-motion-duration-base) var(--ds-motion-easing-out);
 }
 .ds-toast__close:hover {
   background-color: var(--ds-toast-close-bg-hover);
+  box-shadow: var(--ds-toast-close-shadow-hover);
   color: var(--ds-toast-close-text-hover);
 }
 .ds-toast__close-icon {
@@ -195,13 +190,12 @@
   outline-offset: var(--ds-border-width-thin);
 }
 
-/* Countdown: a 2px line along the bottom that drains over the toast's duration. */
+/* Countdown: a 2px line along the bottom edge that drains over the toast's duration. */
 .ds-toast__timer {
   position: absolute;
   inset-inline: 0;
   bottom: 0;
   height: var(--ds-border-width-thick);
-  background-color: var(--ds-toast-timer-track);
 }
 .ds-toast__timer::after {
   content: '';
