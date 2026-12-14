@@ -73,7 +73,8 @@ export const Pagination = forwardRef<HTMLElement, PaginationProps>(function Pagi
         size={buttonSize}
         className="ds-pagination__control"
         aria-label={label}
-        disabled={disabled}
+        // aria-disabled, not disabled: a control that reaches the end while focused keeps focus.
+        aria-disabled={disabled || undefined}
         onClick={() => go(target)}
       >
         {glyph}

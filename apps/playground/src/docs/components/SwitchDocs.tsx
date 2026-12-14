@@ -6,7 +6,7 @@ export function SwitchDocs() {
   const [notifications, setNotifications] = useState(true);
 
   return (
-    <DocSection id="switch" eyebrow="Components" title="Switch" description="Turn a setting on or off with immediate effect. Use a checkbox instead when the change only applies after a save.">
+    <DocSection id="switch" title="Switch" description="Turn a setting on or off with immediate effect. Use a checkbox instead when the change only applies after a save.">
       <CodeBlock label="Switch import" code={`import { Switch } from '@my-ds/ui';`} />
 
       <SubSection title="Examples">

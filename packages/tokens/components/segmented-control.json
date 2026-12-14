@@ -8,10 +8,10 @@
   "track-shadow": "{shadow.track}",
   "option-text": "{color.text.muted}",
   "option-text-hover": "{color.text.default}",
-  "option-border-focus": "{color.border.focus}",
-  "option-shadow-focus": "{shadow.focus}",
+  "option-border-focus": "{color.border.ring}",
+  "option-shadow-focus": "{shadow.ring}",
   "invalid-track-border": "{color.border.danger}",
   "invalid-option-border-focus": "{color.border.danger}",
-  "invalid-option-shadow-focus": "{shadow.focusDanger}",
+  "invalid-option-shadow-focus": "{shadow.ringDanger}",
   "option-text-disabled": "{color.text.disabled}"
 }

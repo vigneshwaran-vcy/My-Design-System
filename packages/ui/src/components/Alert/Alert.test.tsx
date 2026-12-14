@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { createRef } from 'react';
+import { createRef, useRef, useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { Alert } from './Alert';
 
@@ -12,12 +12,12 @@ describe('Alert', () => {
     expect(alert).toHaveTextContent('Changes saved.');
   });
 
-  it.each(['danger', 'warn'] as const)('uses role="alert" for the %s variant', (variant) => {
+  it.each(['danger'] as const)('uses role="alert" for the %s variant', (variant) => {
     render(<Alert variant={variant}>Heads up</Alert>);
     expect(screen.getByRole('alert')).toHaveClass(`ds-alert--${variant}`);
   });
 
-  it.each(['info', 'success', 'neutral'] as const)('uses role="status" for the %s variant', (variant) => {
+  it.each(['info', 'success', 'warn', 'neutral'] as const)('uses role="status" for the %s variant', (variant) => {
     render(<Alert variant={variant}>Note</Alert>);
     expect(screen.getByRole('status')).toHaveClass(`ds-alert--${variant}`);
   });
@@ -81,9 +81,9 @@ describe('Alert', () => {
 
   it('draws the shared StatusIcon, sized from the content', () => {
     const { container, rerender } = render(<Alert variant="success" title="Saved">All changes stored.</Alert>);
-    expect(container.querySelector('.ds-alert__icon')).toHaveClass('ds-status-icon', 'ds-status-icon--success', 'ds-status-icon--md');
+    expect(container.querySelector('.ds-alert__icon')).toHaveClass('ds-status-icon', 'ds-status-icon--success', 'ds-status-icon--sm');
     rerender(<Alert variant="success">All changes stored.</Alert>);
-    expect(container.querySelector('.ds-alert__icon')).toHaveClass('ds-status-icon--sm');
+    expect(container.querySelector('.ds-alert__icon')).toHaveClass('ds-status-icon--xs');
   });
 
   it('draws a custom icon bare, and none when icon is null', () => {
@@ -105,9 +105,31 @@ describe('Alert', () => {
     const banner = screen.getByTestId('b');
     expect(banner).toHaveClass('ds-alert--banner', 'ds-alert--warn');
     expect(banner).not.toHaveClass('ds-alert--titled');
-    expect(banner).toHaveAttribute('role', 'alert');
-    expect(banner.querySelector('.ds-alert__icon')).toHaveClass('ds-status-icon--sm');
+    expect(banner).toHaveAttribute('role', 'status');
+    expect(banner.querySelector('.ds-alert__icon')).toHaveClass('ds-status-icon--xs');
     await user.click(screen.getByRole('button', { name: 'Dismiss' }));
     expect(onDismiss).toHaveBeenCalledOnce();
+  });
+
+  it('moves focus to returnFocusRef when dismissed from inside the alert', async () => {
+    const user = userEvent.setup();
+    function Demo() {
+      const [open, setOpen] = useState(true);
+      const back = useRef<HTMLButtonElement>(null);
+      return (
+        <>
+          <button ref={back} type="button">Show alert</button>
+          {open && (
+            <Alert dismissible returnFocusRef={back} onDismiss={() => setOpen(false)}>
+              Saved
+            </Alert>
+          )}
+        </>
+      );
+    }
+    render(<Demo />);
+    await user.click(screen.getByRole('button', { name: 'Dismiss' }));
+    expect(screen.queryByRole('status')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Show alert' })).toHaveFocus();
   });
 });

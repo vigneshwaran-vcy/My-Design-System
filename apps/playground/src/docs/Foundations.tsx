@@ -1,5 +1,5 @@
 import { themeNames, tokenList, type ThemeValue, type TokenEntry } from '@my-ds/tokens';
-import { Button, Input } from '@my-ds/ui';
+import { Button } from '@my-ds/ui';
 import { useState, type ReactNode } from 'react';
 import { ComponentTokens } from './ComponentTokens';
 import { CopyButton, DocSection, SectionVisibility, SubSection } from './DocBlocks';
@@ -9,12 +9,6 @@ import { TokenLayers } from './TokenLayers';
 
 const cssVar = (t: TokenEntry) => `var(${t.cssVar})`;
 const leaf = (t: TokenEntry) => t.name.split('.').pop()!;
-
-function matches(t: TokenEntry, query: string) {
-  if (!query) return true;
-  const haystack = [t.name, t.cssVar, t.value, ...Object.values(t.themes ?? {}).flatMap((v) => [v.value, v.ref ?? ''])];
-  return haystack.some((s) => s.toLowerCase().includes(query));
-}
 
 function byGroup(list: TokenEntry[]) {
   const groups = new Map<string, TokenEntry[]>();
@@ -94,7 +88,6 @@ function MotionDemo({ duration, easing }: { duration: string; easing: string }) 
 }
 
 export const foundationsNav = [
-  ['tokens', 'All tokens'],
   ['layers', 'Token layers'],
   ['component-tokens', 'Component tokens'],
   ['palette', 'Palette'],
@@ -122,11 +115,7 @@ function readPaletteView(): PaletteView {
   }
 }
 
-/** Sections whose content is filtered by the "All tokens" search; they show under it while searching. */
-const SEARCHABLE = new Set(['palette', 'semantic-colors', 'typography', 'spacing', 'radius', 'shadows', 'gradients', 'blur', 'opacity', 'motion', 'sizes']);
-
 export function Foundations({ active }: { active: string }) {
-  const [query, setQuery] = useState('');
   const [paletteView, setPaletteViewState] = useState<PaletteView>(readPaletteView);
   const setPaletteView = (view: PaletteView) => {
     setPaletteViewState(view);
@@ -136,10 +125,9 @@ export function Foundations({ active }: { active: string }) {
       // Storage can be unavailable (private mode); the choice just won't be remembered.
     }
   };
-  const q = query.trim().toLowerCase();
-  const list = tokenList.filter((t) => matches(t, q));
+  const list = tokenList;
   const pick = (...groups: string[]) => list.filter((t) => groups.includes(t.group));
-  const none = <Empty>No tokens match “{query}”.</Empty>;
+  const none = <Empty>No tokens in this group.</Empty>;
 
   const palette = list.filter((t) => t.category === 'palette');
   const colors = list.filter((t) => t.category === 'color');
@@ -157,35 +145,10 @@ export function Foundations({ active }: { active: string }) {
   const typeGroups = ['font.family', 'font.size', 'font.weight', 'font.lineHeight'] as const;
   const sizeGroups = ['size.button', 'size.control', 'size.icon', 'border.width', 'breakpoint'] as const;
 
-  const searching = active === 'tokens' && q !== '';
-  const visible = (id: string) => id === active || (searching && SEARCHABLE.has(id));
+  const visible = (id: string) => id === active;
 
   return (
     <SectionVisibility.Provider value={visible}>
-      <DocSection
-        id="tokens"
-        eyebrow="Foundations"
-        title="All tokens"
-        description={
-          <>
-            Every value below is read from <code>@my-ds/tokens</code> at build time — {tokenList.length} tokens,{' '}
-            {tokenList.filter((t) => t.themes).length} of them themed. Previews use the live CSS variables, so they follow
-            the theme switch.
-          </>
-        }
-      >
-        <div className="tk-filter">
-          <Input
-            label="Filter tokens"
-            type="search"
-            placeholder="Name, variable or value — e.g. accent, space-4, #0260FF"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            hint={q ? `${list.length} of ${tokenList.length} tokens match` : 'Matches from every category appear below as you type.'}
-          />
-        </div>
-      </DocSection>
-
       <TokenLayers />
       <ComponentTokens />
 
@@ -436,7 +399,7 @@ export function Foundations({ active }: { active: string }) {
           </SubSection>
         )}
         {pick('size.control').length > 0 && (
-          <SubSection title="Control heights (inputs, dropdowns)">
+          <SubSection title="Control heights">
             <TokenRows tokens={pick('size.control')} preview={(t) => <span className="tk-control-box" style={{ height: cssVar(t) }}>{leaf(t)}</span>} />
           </SubSection>
         )}

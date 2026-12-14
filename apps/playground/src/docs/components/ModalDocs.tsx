@@ -10,7 +10,7 @@ export function ModalDocs() {
   const [info, setInfo] = useState(false);
 
   return (
-    <DocSection id="modal" eyebrow="Components" title="Modal" description="A blocking dialog rendered in a portal over a scrim. Use it for confirmations and short focused tasks; keep anything longer on its own page.">
+    <DocSection id="modal" title="Modal" description="A blocking dialog rendered in a portal over a scrim. Use it for confirmations and short focused tasks; keep anything longer on its own page.">
       <CodeBlock label="Modal import" code={`import { Modal } from '@my-ds/ui';`} />
 
       <SubSection title="Examples">
@@ -45,7 +45,7 @@ export function ModalDocs() {
         </Example>
 
         <Example
-          title="Sizes — sm 384 / md 512 / lg 768"
+          title="Sizes"
           code={`<Modal size="sm" … />
 <Modal size="md" … />
 <Modal size="lg" … />`}
@@ -66,7 +66,7 @@ export function ModalDocs() {
         </Example>
 
         <Example
-          title="Invite form — focus lands on the first field"
+          title="Invite form"
           code={`<Modal
   open={open}
   onClose={close}
@@ -112,7 +112,7 @@ export function ModalDocs() {
         </Example>
 
         <Example
-          title="No footer — the close button shows"
+          title="No footer"
           code={`<Modal open={open} onClose={close} title="Keyboard shortcuts">…</Modal>`}
         >
           <Button variant="secondary" onClick={() => setInfo(true)}>Show shortcuts</Button>
@@ -129,7 +129,7 @@ export function ModalDocs() {
         </Example>
 
         <Example
-          title="Not dismissible — only the footer can close it"
+          title="Not dismissible"
           code={`<Modal open={open} onClose={close} dismissible={false} title="Accept the updated terms" footer={<Button onClick={close}>Accept</Button>} />`}
         >
           <Button variant="secondary" onClick={() => setTerms(true)}>Show terms</Button>

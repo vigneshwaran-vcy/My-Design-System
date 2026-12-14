@@ -20,7 +20,6 @@ export function ButtonGroupDocs() {
   return (
     <DocSection
       id="button-group"
-      eyebrow="Components"
       title="Button Group"
       description="Related secondary buttons joined into one segmented control: one outer edge, thin dividers, and only the fill changes on hover or press. Add a split menu for variations of the main action, or an overflow menu for low-priority actions."
     >

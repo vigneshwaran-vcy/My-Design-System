@@ -61,7 +61,8 @@ describe('Breadcrumb', () => {
     expect(screen.queryByText('Projects')).not.toBeInTheDocument();
     expect(screen.getByText('Webhooks')).toBeInTheDocument();
     const ellipsis = screen.getByRole('button', { name: 'Show 3 more items' });
-    expect(ellipsis).toHaveAttribute('aria-expanded', 'false');
+    // The button is replaced by the revealed crumbs, so it never claims a (stale) expanded state.
+    expect(ellipsis).not.toHaveAttribute('aria-expanded');
   });
 
   it('keeps more trailing items when maxItems is larger', () => {
@@ -94,6 +95,49 @@ describe('Breadcrumb', () => {
     render(<Breadcrumb items={[{ label: 'Home', href: '/', onClick }, { label: 'Here' }]} />);
     await user.click(screen.getByRole('link', { name: 'Home' }));
     expect(onClick).toHaveBeenCalledOnce();
+  });
+
+  it('renders an onClick crumb without href as a button, never a clickable span', async () => {
+    const user = userEvent.setup();
+    const onClick = vi.fn();
+    const onCurrent = vi.fn();
+    render(<Breadcrumb items={[{ label: 'Home', onClick }, { label: 'Here', onClick: onCurrent }]} />);
+    const home = screen.getByRole('button', { name: 'Home' });
+    expect(home).toHaveAttribute('type', 'button');
+    expect(home).toHaveClass('ds-breadcrumb__link');
+    await user.tab();
+    expect(home).toHaveFocus();
+    await user.keyboard('{Enter}');
+    expect(onClick).toHaveBeenCalledOnce();
+    // The current page stays a plain span with no click handler.
+    const here = screen.getByText('Here').closest('.ds-breadcrumb__link')!;
+    expect(here.tagName).toBe('SPAN');
+    expect(here).toHaveAttribute('aria-current', 'page');
+    await user.click(here);
+    expect(onCurrent).not.toHaveBeenCalled();
+  });
+
+  it('focuses the first revealed crumb that can take focus after expanding', async () => {
+    const user = userEvent.setup();
+    const trail: BreadcrumbItem[] = [
+      { label: 'Root', href: '/' },
+      { label: 'Plain' },
+      { label: 'Action', onClick: () => {} },
+      { label: 'Leaf' },
+    ];
+    render(<Breadcrumb items={trail} maxItems={2} />);
+    await user.click(screen.getByRole('button', { name: 'Show 2 more items' }));
+    expect(screen.getByRole('button', { name: 'Action' })).toHaveFocus();
+  });
+
+  it('focuses the first revealed plain crumb (tabIndex -1) when none is focusable', async () => {
+    const user = userEvent.setup();
+    const trail: BreadcrumbItem[] = [{ label: 'Root', href: '/' }, { label: 'Section' }, { label: 'Leaf' }];
+    render(<Breadcrumb items={trail} maxItems={2} />);
+    await user.click(screen.getByRole('button', { name: 'Show 1 more item' }));
+    const section = screen.getByText('Section').closest('.ds-breadcrumb__link')!;
+    expect(section).toHaveAttribute('tabindex', '-1');
+    expect(section).toHaveFocus();
   });
 
   it('forwards refs, merges className and spreads rest props', () => {

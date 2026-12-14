@@ -23,7 +23,8 @@ describe('Carousel', () => {
     const region = screen.getByRole('region', { name: 'Featured' });
     expect(region).toHaveAttribute('aria-roledescription', 'carousel');
     const slide = screen.getByRole('tabpanel', { name: '1 of 3' });
-    expect(slide).toHaveAttribute('aria-roledescription', 'slide');
+    // A tabpanel keeps its own role; a "slide" roledescription would override it.
+    expect(slide).not.toHaveAttribute('aria-roledescription');
     expect(screen.getAllByRole('tabpanel', { hidden: true })).toHaveLength(3);
     const tabs = screen.getAllByRole('tab');
     expect(screen.getByRole('tablist', { name: 'Slides' })).toBeInTheDocument();
@@ -54,8 +55,51 @@ describe('Carousel', () => {
 
   it('disables the ends without loop', () => {
     renderCarousel({ loop: false });
-    expect(screen.getByRole('button', { name: 'Previous slide' })).toBeDisabled();
-    expect(screen.getByRole('button', { name: 'Next slide' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: 'Previous slide' })).toHaveAttribute('aria-disabled', 'true');
+    expect(screen.getByRole('button', { name: 'Next slide' })).not.toHaveAttribute('aria-disabled');
+  });
+
+  it('keeps focus on Next when it reaches the end', async () => {
+    const user = userEvent.setup();
+    const onIndexChange = vi.fn();
+    renderCarousel({ loop: false, onIndexChange });
+    const next = screen.getByRole('button', { name: 'Next slide' });
+    next.focus();
+    await user.keyboard('{Enter}{Enter}');
+    expect(screen.getAllByRole('tab')[2]).toHaveAttribute('aria-selected', 'true');
+    expect(next).toHaveFocus();
+    expect(next).toHaveAttribute('aria-disabled', 'true');
+    expect(next).not.toBeDisabled();
+    await user.keyboard('{Enter}');
+    expect(onIndexChange).toHaveBeenCalledTimes(2);
+    expect(screen.getAllByRole('tab')[2]).toHaveAttribute('aria-selected', 'true');
+  });
+
+  it('names the carousel region "Carousel" by default and allows overriding it', () => {
+    const { rerender } = render(
+      <Carousel>
+        <CarouselSlide>A</CarouselSlide>
+      </Carousel>,
+    );
+    expect(screen.getByRole('region', { name: 'Carousel' })).toBeInTheDocument();
+    rerender(
+      <>
+        <h2 id="promo-title">Promotions</h2>
+        <Carousel aria-labelledby="promo-title">
+          <CarouselSlide>A</CarouselSlide>
+        </Carousel>
+      </>,
+    );
+    const region = screen.getByRole('region', { name: 'Promotions' });
+    expect(region).not.toHaveAttribute('aria-label');
+  });
+
+  it('puts the rotation control before the slides in DOM order', () => {
+    renderCarousel({ autoPlay: true });
+    const rotation = screen.getByRole('button', { name: /automatic slide show/ });
+    const firstSlide = screen.getByRole('tabpanel', { name: '1 of 3' });
+    expect(rotation.compareDocumentPosition(firstSlide) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(screen.getByRole('region')).toHaveClass('ds-carousel--rotation');
   });
 
   it('picks slides from the dot tablist with click and arrow keys', async () => {

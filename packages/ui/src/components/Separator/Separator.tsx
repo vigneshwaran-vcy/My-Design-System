@@ -1,4 +1,4 @@
-import { forwardRef, type HTMLAttributes, type ReactNode } from 'react';
+import { forwardRef, useId, type HTMLAttributes, type ReactNode } from 'react';
 import { cx } from '../../utils/cx';
 import './Separator.css';
 
@@ -23,15 +23,16 @@ export const Separator = forwardRef<HTMLDivElement, SeparatorProps>(function Sep
   ref,
 ) {
   const hasLabel = label !== undefined && label !== null && label !== '' && orientation === 'horizontal';
-  // role="separator" exposes no child text, so a string label becomes the accessible name.
-  const ariaLabel = !decorative && typeof label === 'string' ? label : undefined;
+  // role="separator" exposes no child text, so the label (string or node) names it through aria-labelledby.
+  const labelId = useId();
+  const named = !decorative && hasLabel;
 
   return (
     <div
       ref={ref}
       role={decorative ? 'none' : 'separator'}
       aria-orientation={decorative ? undefined : orientation}
-      aria-label={ariaLabel}
+      aria-labelledby={named ? labelId : undefined}
       className={cx(
         'ds-separator',
         `ds-separator--${orientation}`,
@@ -41,7 +42,7 @@ export const Separator = forwardRef<HTMLDivElement, SeparatorProps>(function Sep
       )}
       {...rest}
     >
-      {hasLabel && <span className="ds-separator__label">{label}</span>}
+      {hasLabel && <span id={labelId} className="ds-separator__label">{label}</span>}
     </div>
   );
 });

@@ -37,3 +37,11 @@
   stroke-width: calc(var(--ds-border-width-icon) - var(--ds-border-width-thin));
   stroke-linejoin: round;
 }
+
+/* Line Duotone: the lighter part of the glyph, at the opacity tokens (Solar draws 0.5, and 0.7 for one icon). */
+.ds-icon__tone {
+  opacity: var(--ds-opacity-50);
+}
+.ds-icon__tone--strong {
+  opacity: var(--ds-opacity-70);
+}

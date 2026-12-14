@@ -198,6 +198,7 @@ export const ColorPicker = forwardRef<HTMLButtonElement, ColorPickerProps>(funct
       <span id={labelId} className={cx('ds-field__label', hideLabel && 'ds-visually-hidden')}>
         {label}
         {required && <span className="ds-field__required" aria-hidden="true"> *</span>}
+        {required && <span className="ds-visually-hidden"> (required)</span>}
       </span>
       <Popover
         open={open}
@@ -217,8 +218,6 @@ export const ColorPicker = forwardRef<HTMLButtonElement, ColorPickerProps>(funct
               error && 'ds-dropdown__trigger--invalid',
             )}
             aria-labelledby={`${labelId} ${triggerId}`}
-            aria-invalid={error ? true : undefined}
-            aria-required={required || undefined}
             disabled={disabled}
             {...rest}
             aria-describedby={describedBy}

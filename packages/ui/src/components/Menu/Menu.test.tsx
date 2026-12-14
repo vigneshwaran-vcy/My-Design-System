@@ -198,6 +198,33 @@ describe('Menu', () => {
     expect(screen.getByRole('menuitem', { name: 'Save' }).textContent).toContain('⌃');
   });
 
+  it('wraps a labelled section in a group named by its label', async () => {
+    const user = userEvent.setup();
+    renderMenu();
+    await user.click(screen.getByRole('button', { name: 'Actions' }));
+    const group = screen.getByRole('group', { name: 'Danger zone' });
+    expect(within(group).getAllByRole('menuitem').map((i) => i.textContent)).toEqual(['Archive', 'Delete']);
+    expect(within(screen.getByRole('menu')).queryAllByRole('presentation')).toHaveLength(0);
+  });
+
+  it('exposes shortcuts with aria-keyshortcuts', async () => {
+    const user = userEvent.setup();
+    render(
+      <Menu
+        trigger={<button>Edit</button>}
+        items={[
+          { id: 'dup', label: 'Duplicate', shortcut: '⌘⇧D' },
+          { id: 'save', label: 'Save', shortcut: 'Ctrl+S' },
+          { id: 'plain', label: 'Plain' },
+        ]}
+      />,
+    );
+    await user.click(screen.getByRole('button', { name: 'Edit' }));
+    expect(screen.getByRole('menuitem', { name: 'Duplicate' })).toHaveAttribute('aria-keyshortcuts', 'Meta+Shift+D');
+    expect(screen.getByRole('menuitem', { name: 'Save' })).toHaveAttribute('aria-keyshortcuts', 'Control+S');
+    expect(screen.getByRole('menuitem', { name: 'Plain' })).not.toHaveAttribute('aria-keyshortcuts');
+  });
+
   describe('submenus', () => {
     const subItems = [
       { id: 'copy', label: 'Copy' },
@@ -224,6 +251,7 @@ describe('Menu', () => {
       await user.keyboard('{ArrowRight}');
       expect(share).toHaveAttribute('aria-expanded', 'true');
       const sub = screen.getByRole('menu', { name: 'Share' });
+      expect(share).toHaveAttribute('aria-controls', sub.id);
       expect(within(sub).getByRole('menuitem', { name: 'Email' })).toHaveFocus();
       await user.keyboard('{ArrowDown}');
       expect(within(sub).getByRole('menuitem', { name: 'Copy link' })).toHaveFocus();
@@ -254,5 +282,36 @@ describe('Menu', () => {
       await user.hover(screen.getByRole('menuitem', { name: 'Delete' }));
       expect(screen.queryByRole('menu', { name: 'Share' })).not.toBeInTheDocument();
     });
+  });
+
+  it('renders checkbox items that toggle without closing the menu', async () => {
+    const user = userEvent.setup();
+    const onToggle = vi.fn();
+    render(
+      <Menu
+        trigger={<button type="button">View</button>}
+        items={[
+          { id: 'grid', label: 'Show grid', checked: true, onSelect: onToggle },
+          { id: 'rulers', label: 'Show rulers', checked: false },
+        ]}
+      />,
+    );
+    await user.click(screen.getByRole('button', { name: 'View' }));
+    const grid = screen.getByRole('menuitemcheckbox', { name: 'Show grid' });
+    expect(grid).toHaveAttribute('aria-checked', 'true');
+    expect(screen.getByRole('menuitemcheckbox', { name: 'Show rulers' })).toHaveAttribute('aria-checked', 'false');
+    await user.keyboard('{Enter}');
+    expect(onToggle).toHaveBeenCalledTimes(1);
+    expect(screen.getByRole('menu')).toBeInTheDocument();
+  });
+
+  it('positions the panel against the viewport with strategy="fixed"', async () => {
+    const user = userEvent.setup();
+    render(<Menu strategy="fixed" placement="bottom-end" trigger={<button type="button">More</button>} items={[{ id: 'a', label: 'Alpha' }]} />);
+    await user.click(screen.getByRole('button', { name: 'More' }));
+    const menu = screen.getByRole('menu');
+    expect(menu).toHaveClass('ds-menu__list--fixed');
+    expect(menu.style.left).toBe('auto');
+    expect(menu.style.right).not.toBe('');
   });
 });

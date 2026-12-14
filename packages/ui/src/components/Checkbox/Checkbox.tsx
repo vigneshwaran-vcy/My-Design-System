@@ -9,6 +9,7 @@ import {
   type ReactNode,
 } from 'react';
 import { cx } from '../../utils/cx';
+import { Icon } from '../Icon';
 import '../Input/Input.css';
 import './Checkbox.css';
 
@@ -24,10 +25,18 @@ export interface CheckboxProps
   checked?: boolean;
   defaultChecked?: boolean;
   onChange?: (checked: boolean, event: ChangeEvent<HTMLInputElement>) => void;
-  /** Shows a dash instead of a check and exposes aria-checked="mixed". The native `checked` state is left as is. */
+  /**
+   * Shows a dash instead of a check. Set as the native `indeterminate` property, which assistive tech reads as
+   * "mixed"; the native `checked` state is left as is.
+   */
   indeterminate?: boolean;
-  /** Marks the box invalid without a message. */
+  /**
+   * Marks the box invalid. An error icon sits beside the box, and `invalidMessage` is shown as the error text,
+   * so the error is described in words (3.3.1). Pass `error` for a specific message instead.
+   */
   invalid?: boolean;
+  /** Error text shown for `invalid` when no `error` is given. */
+  invalidMessage?: ReactNode;
   /** Error message. When set, the box is marked invalid and the message is announced. */
   error?: ReactNode;
   size?: CheckboxSize;
@@ -43,7 +52,8 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(function Che
     onChange,
     indeterminate = false,
     invalid = false,
-    error,
+    invalidMessage = 'Invalid',
+    error: errorProp,
     size = 'md',
     id,
     className,
@@ -55,6 +65,7 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(function Che
   const autoId = useId();
   const inputId = id ?? `ds-checkbox-${autoId}`;
   const descriptionId = description ? `${inputId}-description` : undefined;
+  const error = errorProp ?? (invalid ? invalidMessage : undefined);
   const errorId = error ? `${inputId}-error` : undefined;
   const describedBy = [rest['aria-describedby'], descriptionId, errorId].filter(Boolean).join(' ') || undefined;
   const isInvalid = invalid || Boolean(error);
@@ -84,6 +95,7 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(function Che
         'ds-checkbox',
         `ds-checkbox--${size}`,
         disabled && 'ds-checkbox--disabled',
+        hideLabel && 'ds-checkbox--hide-label',
         isInvalid && 'ds-checkbox--invalid',
         className,
       )}
@@ -97,7 +109,6 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(function Che
           checked={checked}
           defaultChecked={defaultChecked}
           disabled={disabled}
-          aria-checked={indeterminate ? 'mixed' : undefined}
           aria-invalid={isInvalid || undefined}
           {...rest}
           aria-describedby={describedBy}
@@ -111,6 +122,7 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(function Che
             <path d="M4 8h8" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
           </svg>
         </span>
+        {isInvalid && !errorProp && <Icon name="alert" className="ds-checkbox__invalid-icon" />}
         <span className={cx('ds-checkbox__text', hideLabel && 'ds-visually-hidden')}>{label}</span>
       </label>
       {description && (

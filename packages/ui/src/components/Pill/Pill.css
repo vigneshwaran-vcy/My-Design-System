@@ -36,18 +36,9 @@
     background-color var(--ds-motion-duration-fast) var(--ds-motion-easing-out);
 }
 
-.ds-pill--sm {
-  --pill-height: var(--ds-size-button-xs);
-  gap: calc(var(--ds-space-1) - var(--ds-border-width-thin));
-  padding-inline: var(--ds-space-2);
-  font-size: var(--ds-font-size-2xs);
-}
 /* Icons, dots and the remove button sit closer to the round ends than text does. */
 .ds-pill:has(> .ds-pill__icon, > .ds-pill__dot) {
   padding-inline-start: var(--ds-space-2);
-}
-.ds-pill--sm:has(> .ds-pill__icon, > .ds-pill__dot) {
-  padding-inline-start: calc(var(--ds-space-2) - var(--ds-border-width-thick));
 }
 .ds-pill--removable {
   padding-inline-end: var(--ds-space-1);
@@ -108,9 +99,9 @@
   --pill-shadow: 0 0 0 var(--ds-border-width-thin) var(--pill-edge), var(--ds-pill-interactive-shadow-hover);
 }
 
-/* Focus (the pill itself inside a PillContainer, or its action): 1px focus ring plus the soft halo. */
+/* Focus (the label cell inside a PillContainer, or its action): 1px focus ring plus the soft halo on the pill. */
 .ds-pill:focus-visible,
-.ds-pill:has(.ds-pill__action:focus-visible) {
+.ds-pill:has(.ds-pill__action:focus-visible, .ds-pill__cell:focus-visible) {
   outline: var(--ds-border-width-thick) solid transparent;
   box-shadow:
     0 0 0 var(--ds-border-width-thin) var(--ds-pill-ring-focus),
@@ -131,10 +122,6 @@
   width: var(--ds-size-icon-sm);
   height: var(--ds-size-icon-sm);
   color: var(--pill-media-color);
-}
-.ds-pill--sm .ds-pill__icon {
-  width: var(--ds-size-icon-xs);
-  height: var(--ds-size-icon-xs);
 }
 .ds-pill__icon > svg {
   display: block;
@@ -161,14 +148,19 @@
   --avatar-size: var(--ds-size-icon-md);
   --avatar-font-size: var(--ds-font-size-2xs);
 }
-.ds-pill--sm .ds-pill__avatar .ds-avatar {
-  --avatar-size: var(--ds-size-icon-sm);
-}
 
 .ds-pill__label {
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+.ds-pill__cell {
+  outline: none;
+}
+.ds-pill__remove-cell {
+  display: inline-flex;
+  flex-shrink: 0;
 }
 
 .ds-pill__remove {
@@ -192,10 +184,6 @@
     opacity var(--ds-motion-duration-fast) var(--ds-motion-easing-out),
     background-color var(--ds-motion-duration-fast) var(--ds-motion-easing-out);
 }
-.ds-pill--sm .ds-pill__remove {
-  width: var(--ds-size-icon-sm);
-  height: var(--ds-size-icon-sm);
-}
 .ds-pill__remove > svg {
   width: var(--ds-size-icon-xs);
   height: var(--ds-size-icon-xs);
@@ -215,7 +203,7 @@
     var(--ds-pill-remove-halo-focus);
 }
 
-/* Container: a wrapping row of pills (horizontal listbox). */
+/* Container: a wrapping row of pills (a grid, one row per pill). */
 .ds-pill-container {
   display: flex;
   flex-wrap: wrap;
@@ -245,4 +233,15 @@
   .ds-pill__remove {
     transition: none;
   }
+}
+
+/* 2.5.8: the × stays icon-sized, but its hit area is a centred 24×24 square (above the pill's own link target). */
+.ds-pill__remove::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: var(--ds-size-icon-lg);
+  height: var(--ds-size-icon-lg);
+  translate: -50% -50%;
 }

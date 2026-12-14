@@ -7,12 +7,12 @@ export function RadioGroupDocs() {
   const [shipping, setShipping] = useState<string | null>(null);
 
   return (
-    <DocSection id="radio-group" eyebrow="Components" title="Radio group" description="Pick exactly one option from a short, always-visible list. Native radios under a custom circle, grouped under one label.">
+    <DocSection id="radio-group" title="Radio group" description="Pick exactly one option from a short, always-visible list. Native radios under a custom circle, grouped under one label.">
       <CodeBlock label="RadioGroup import" code={`import { RadioGroup, Radio } from '@my-ds/ui';`} />
 
       <SubSection title="Examples">
         <Example
-          title="Controlled (arrows move the selection)"
+          title="Controlled"
           code={`<RadioGroup label="Plan" value={plan} onChange={setPlan}>
   <Radio value="free" label="Free" description="For personal projects" />
   <Radio value="team" label="Team" description="Up to 10 seats" />
@@ -40,7 +40,7 @@ export function RadioGroupDocs() {
           </div>
         </Example>
 
-        <Example title="Invalid (pick one to clear)" code={`<RadioGroup
+        <Example title="Invalid" code={`<RadioGroup
   label="Shipping"
   required
   value={shipping}

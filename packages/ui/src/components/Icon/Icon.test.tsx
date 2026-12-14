@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import { createRef } from 'react';
 import { describe, expect, it } from 'vitest';
-import { Icon, iconNames } from './Icon';
+import { Icon, IconToneProvider, iconNames } from './Icon';
 
 describe('Icon', () => {
   it('is decorative by default: hidden from assistive tech and not focusable', () => {
@@ -51,5 +51,44 @@ describe('Icon', () => {
       expect(container.querySelector('svg')!.innerHTML.length).toBeGreaterThan(20);
       unmount();
     }
+  });
+  it('is Linear by default and draws Line Duotone with tone="duotone"', () => {
+    const { container } = render(
+      <>
+        <Icon name="bell" />
+        <Icon name="bell" tone="duotone" />
+      </>,
+    );
+    const [linear, duotone] = container.querySelectorAll('svg');
+    expect(linear).toHaveAttribute('data-tone', 'linear');
+    expect(linear.querySelector('.ds-icon__tone')).toBeNull();
+    expect(duotone).toHaveAttribute('data-tone', 'duotone');
+    expect(duotone.querySelector('.ds-icon__tone')).not.toBeNull();
+    // The lighter tone comes from the opacity tokens, never a raw opacity attribute.
+    expect(duotone.innerHTML).not.toContain('opacity=');
+  });
+
+  it('takes its tone from IconToneProvider, and an explicit tone wins', () => {
+    const { container } = render(
+      <IconToneProvider tone="duotone">
+        <Icon name="bell" />
+        <Icon name="bell" tone="linear" />
+      </IconToneProvider>,
+    );
+    const [fromContext, explicit] = container.querySelectorAll('svg');
+    expect(fromContext.querySelector('.ds-icon__tone')).not.toBeNull();
+    expect(explicit.querySelector('.ds-icon__tone')).toBeNull();
+  });
+
+  it('falls back to the Linear artwork for icons without a duotone', () => {
+    const linear = render(<Icon name="check" />).container.querySelector('svg')!.innerHTML;
+    const { container } = render(<Icon name="check" tone="duotone" />);
+    expect(container.querySelector('svg')!.innerHTML).toBe(linear);
+  });
+
+  it('treats aria-label like label: an image with that name', () => {
+    render(<Icon name="info" aria-label="Information" />);
+    const img = screen.getByRole('img', { name: 'Information' });
+    expect(img).not.toHaveAttribute('aria-hidden');
   });
 });

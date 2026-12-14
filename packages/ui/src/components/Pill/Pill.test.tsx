@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createRef, useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
@@ -16,9 +16,9 @@ function Pills({ initial = ['Acme', 'Globex', 'Initech'] }: { initial?: string[]
 }
 
 describe('Pill', () => {
-  it('renders a label with variant and size classes', () => {
-    render(<Pill label="Acme" variant="accent" size="sm" data-testid="p" />);
-    expect(screen.getByTestId('p')).toHaveClass('ds-pill', 'ds-pill--accent', 'ds-pill--sm');
+  it('renders a label with its variant class', () => {
+    render(<Pill label="Acme" variant="accent" data-testid="p" />);
+    expect(screen.getByTestId('p')).toHaveClass('ds-pill', 'ds-pill--accent');
     expect(screen.getByText('Acme')).toBeInTheDocument();
     expect(screen.queryByRole('button')).toBeNull();
   });
@@ -80,38 +80,54 @@ describe('Pill', () => {
 });
 
 describe('PillContainer', () => {
-  it('is a labelled horizontal listbox of options with one tab stop', async () => {
+  it('is a labelled grid of pill rows with one tab stop and no aria-selected', async () => {
     const user = userEvent.setup();
     render(<Pills />);
-    const listbox = screen.getByRole('listbox', { name: 'Selected accounts' });
-    expect(listbox).toHaveAttribute('aria-orientation', 'horizontal');
-    const options = screen.getAllByRole('option');
-    expect(options).toHaveLength(3);
-    expect(options[0]).toHaveAccessibleName('Acme');
-    expect(options[0]).toHaveAccessibleDescription('Press Delete or Backspace to remove.');
-    expect(options.map((o) => o.tabIndex)).toEqual([0, -1, -1]);
+    const grid = screen.getByRole('grid', { name: 'Selected accounts' });
+    const rows = within(grid).getAllByRole('row');
+    expect(rows).toHaveLength(3);
+    expect(rows[0]).toHaveAccessibleName('Acme');
+    expect(rows[0]).not.toHaveAttribute('aria-selected');
+    const cells = within(rows[0]).getAllByRole('gridcell');
+    expect(cells).toHaveLength(2);
+    expect(cells[0]).toHaveAccessibleDescription('Press Delete or Backspace to remove.');
+    expect(within(cells[1]).getByRole('button', { name: 'Remove Acme' })).toBeInTheDocument();
+    const labels = screen.getAllByRole('gridcell', { name: /^(Acme|Globex|Initech)$/ });
+    expect(labels.map((o) => o.tabIndex)).toEqual([0, -1, -1]);
     await user.tab();
-    expect(options[0]).toHaveFocus();
+    expect(labels[0]).toHaveFocus();
     await user.tab();
     expect(document.body).toHaveFocus();
+  });
+
+  it('does not nest the remove button inside another interactive role', () => {
+    render(<Pills />);
+    for (const button of screen.getAllByRole('button')) {
+      expect(button.parentElement).toHaveAttribute('role', 'gridcell');
+      expect(button.closest('[role="option"]')).toBeNull();
+    }
   });
 
   it('moves focus with arrows, Home and End', async () => {
     const user = userEvent.setup();
     render(<Pills />);
-    const options = screen.getAllByRole('option');
+    const cell = (name: string) => screen.getByRole('gridcell', { name });
     await user.tab();
     await user.keyboard('{ArrowRight}');
-    expect(options[1]).toHaveFocus();
-    expect(options[1]).toHaveAttribute('tabindex', '0');
+    expect(cell('Globex')).toHaveFocus();
+    expect(cell('Globex')).toHaveAttribute('tabindex', '0');
     await user.keyboard('{End}');
-    expect(options[2]).toHaveFocus();
+    expect(cell('Initech')).toHaveFocus();
     await user.keyboard('{ArrowRight}');
-    expect(options[0]).toHaveFocus();
+    expect(cell('Acme')).toHaveFocus();
     await user.keyboard('{ArrowLeft}');
-    expect(options[2]).toHaveFocus();
+    expect(cell('Initech')).toHaveFocus();
     await user.keyboard('{Home}');
-    expect(options[0]).toHaveFocus();
+    expect(cell('Acme')).toHaveFocus();
+    await user.keyboard('{ArrowDown}');
+    expect(cell('Globex')).toHaveFocus();
+    await user.keyboard('{ArrowUp}');
+    expect(cell('Acme')).toHaveFocus();
   });
 
   it('removes the focused pill with Backspace/Delete and focuses its neighbour', async () => {
@@ -119,13 +135,13 @@ describe('PillContainer', () => {
     render(<Pills />);
     await user.tab();
     await user.keyboard('{ArrowRight}{Delete}');
-    expect(screen.queryByRole('option', { name: 'Globex' })).toBeNull();
-    expect(screen.getByRole('option', { name: 'Initech' })).toHaveFocus();
+    expect(screen.queryByRole('row', { name: 'Globex' })).toBeNull();
+    expect(screen.getByRole('gridcell', { name: 'Initech' })).toHaveFocus();
     await user.keyboard('{Backspace}');
-    expect(screen.getByRole('option', { name: 'Acme' })).toHaveFocus();
+    expect(screen.getByRole('gridcell', { name: 'Acme' })).toHaveFocus();
     await user.keyboard('{Backspace}');
-    expect(screen.queryAllByRole('option')).toHaveLength(0);
-    expect(screen.getByRole('listbox')).toHaveFocus();
+    expect(screen.queryAllByRole('row')).toHaveLength(0);
+    expect(screen.getByRole('grid')).toHaveFocus();
   });
 
   it('keeps remove buttons out of the tab order inside a container', () => {
@@ -133,15 +149,14 @@ describe('PillContainer', () => {
     for (const button of screen.getAllByRole('button', { hidden: true })) expect(button).toHaveAttribute('tabindex', '-1');
   });
 
-  it('passes its size to pills and forwards refs', () => {
+  it('forwards refs', () => {
     const ref = createRef<HTMLDivElement>();
     render(
-      <PillContainer ref={ref} label="Tags" size="sm">
+      <PillContainer ref={ref} label="Tags">
         <Pill label="One" />
       </PillContainer>,
     );
-    expect(ref.current).toBe(screen.getByRole('listbox'));
-    expect(screen.getByRole('option')).toHaveClass('ds-pill--sm');
+    expect(ref.current).toBe(screen.getByRole('grid'));
   });
 
   describe('clickable and linked', () => {
@@ -185,7 +200,7 @@ describe('PillContainer', () => {
           <Pill label="Acme" onClick={() => {}} />
         </PillContainer>,
       );
-      expect(screen.getByRole('option')).not.toHaveClass('ds-pill--interactive');
+      expect(screen.getByRole('row')).not.toHaveClass('ds-pill--interactive');
       expect(screen.queryByRole('button', { name: 'Acme' })).toBeNull();
     });
   });

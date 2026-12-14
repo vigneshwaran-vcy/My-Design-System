@@ -62,7 +62,7 @@ function RampStep({ token }: { token: TokenEntry }) {
         style={{ background: `var(${token.cssVar})` }}
         data-tone-light={labelTone(token.value, SURFACE.light)}
         data-tone-dark={labelTone(token.value, SURFACE.dark)}
-        aria-label={copied ? `Copied ${token.cssVar}` : `Copy ${token.cssVar} (${token.value})`}
+        aria-label={copied ? `Copied ${token.cssVar}` : `${name} ${token.value}, copy ${token.cssVar}`}
         title={`var(${token.cssVar})`}
         onClick={() => navigator.clipboard?.writeText(`var(${token.cssVar})`).then(() => setCopied(true))}
       >

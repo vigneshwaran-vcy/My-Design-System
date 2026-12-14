@@ -76,6 +76,53 @@ describe('ChatInput', () => {
     expect(screen.getByText('3/10')).toBeInTheDocument();
   });
 
+  it('links the counter by aria-describedby instead of announcing every keystroke', async () => {
+    const user = userEvent.setup();
+    render(<ChatInput maxLength={5} showCount />);
+    const textbox = screen.getByRole('textbox', { name: 'Message' });
+    const counter = screen.getByText('0/5');
+    expect(counter).not.toHaveAttribute('aria-live');
+    expect(textbox).toHaveAccessibleDescription('0/5');
+    await user.type(textbox, 'abc');
+    expect(screen.getByRole('status')).toBeEmptyDOMElement();
+    await user.type(textbox, 'de');
+    expect(screen.getByRole('status')).toHaveTextContent('Character limit reached: 5 characters');
+  });
+
+  it('always shows error text on a failed attachment and announces status changes', () => {
+    const { rerender } = render(
+      <ChatInput
+        onRemoveAttachment={() => {}}
+        attachments={[
+          { id: '1', name: 'Q1 plan.pdf', status: 'uploading' },
+          { id: '2', name: 'Huge video.mov', status: 'uploading' },
+        ]}
+      />,
+    );
+    const status = screen.getByRole('status');
+    expect(status).toBeEmptyDOMElement();
+    rerender(
+      <ChatInput
+        onRemoveAttachment={() => {}}
+        attachments={[
+          { id: '1', name: 'Q1 plan.pdf', status: 'ready' },
+          { id: '2', name: 'Huge video.mov', status: 'error' },
+        ]}
+      />,
+    );
+    const list = screen.getByRole('list', { name: 'Attachments' });
+    expect(within(list).getByText('Upload failed')).toBeInTheDocument();
+    expect(status).toHaveTextContent('Q1 plan.pdf uploaded. Huge video.mov failed: Upload failed');
+    rerender(
+      <ChatInput
+        onRemoveAttachment={() => {}}
+        attachments={[{ id: '2', name: 'Huge video.mov', status: 'error', meta: 'File is over 100 MB' }]}
+      />,
+    );
+    expect(within(list).getByText('File is over 100 MB')).toBeInTheDocument();
+    expect(status).toHaveTextContent('Q1 plan.pdf removed');
+  });
+
   it('announces hint and error and marks itself invalid', () => {
     render(<ChatInput hint="Enter to send" error="Failed" />);
     const box = screen.getByRole('textbox');

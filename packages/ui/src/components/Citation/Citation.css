@@ -1,0 +1,239 @@
+/*
+ * Citation: a small rounded number chip set in the text line (not superscript, so it stays readable and its hit
+ * area is easy to reach). SourceCard: a flat surface tile (ring + faint shadow) with number, site, title, snippet.
+ * SourceList: a labelled grid or stack of SourceCards.
+ */
+.ds-citation {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-width: var(--ds-size-badge-md);
+  height: var(--ds-size-badge-sm);
+  margin-inline: calc(var(--ds-space-1) / 2);
+  padding-inline: var(--ds-space-1);
+  border: var(--ds-border-width-thin) solid transparent;
+  border-radius: var(--ds-radius-sm);
+  background-color: var(--ds-citation-bg);
+  color: var(--ds-citation-text);
+  font-family: var(--ds-font-family-sans);
+  font-size: var(--ds-font-size-2xs);
+  font-weight: var(--ds-font-weight-medium);
+  line-height: 1;
+  text-decoration: none;
+  vertical-align: text-top;
+  font-variant-numeric: tabular-nums;
+  outline: var(--ds-border-width-thin) solid transparent;
+  transition:
+    background-color var(--ds-motion-duration-fast) var(--ds-motion-easing-out),
+    color var(--ds-motion-duration-fast) var(--ds-motion-easing-out);
+}
+/* A 24px hit area around the small chip (2.5.8 Target Size). */
+.ds-citation::before {
+  content: '';
+  position: absolute;
+  inset: calc((var(--ds-size-badge-sm) - var(--ds-size-icon-lg)) / 2) calc(var(--ds-space-1) * -1);
+}
+.ds-citation:hover {
+  background-color: var(--ds-citation-bg-hover);
+  color: var(--ds-citation-text-hover);
+}
+.ds-citation:focus-visible {
+  border-color: var(--ds-citation-ring-focus);
+  box-shadow: var(--ds-citation-halo-focus);
+}
+
+/* SourceCard */
+.ds-citation-source {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-space-1);
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  padding: var(--ds-space-2) var(--ds-space-3);
+  border: var(--ds-border-width-thin) solid transparent;
+  border-radius: var(--ds-radius-control);
+  background-color: var(--ds-citation-source-bg);
+  box-shadow: var(--ds-citation-source-shadow);
+  color: var(--ds-citation-source-text);
+  font-family: var(--ds-font-family-sans);
+  font-size: var(--ds-font-size-sm);
+  text-decoration: none;
+  outline: var(--ds-border-width-thin) solid transparent;
+  transition:
+    background-color var(--ds-motion-duration-fast) var(--ds-motion-easing-out),
+    box-shadow var(--ds-motion-duration-fast) var(--ds-motion-easing-out);
+}
+.ds-citation-source--sm {
+  padding: var(--ds-space-1) var(--ds-space-2);
+  border-radius: var(--ds-radius-md);
+  font-size: var(--ds-font-size-xs);
+}
+a.ds-citation-source[href]:hover {
+  background-color: var(--ds-citation-source-bg-hover);
+  box-shadow: var(--ds-citation-source-shadow-hover);
+}
+.ds-citation-source:focus-visible {
+  border-color: var(--ds-citation-ring-focus);
+  box-shadow: var(--ds-citation-source-shadow), var(--ds-citation-halo-focus);
+}
+
+.ds-citation-source__top {
+  display: flex;
+  align-items: center;
+  gap: var(--ds-space-2);
+  min-width: 0;
+  color: var(--ds-citation-source-meta-text);
+  font-size: var(--ds-font-size-xs);
+  line-height: var(--ds-font-line-height-tight);
+}
+.ds-citation-source__index {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  min-width: var(--ds-size-badge-sm);
+  height: var(--ds-size-badge-sm);
+  padding-inline: var(--ds-space-1);
+  box-sizing: border-box;
+  border-radius: var(--ds-radius-sm);
+  background-color: var(--ds-citation-bg);
+  color: var(--ds-citation-text);
+  font-size: var(--ds-font-size-2xs);
+  font-weight: var(--ds-font-weight-medium);
+}
+.ds-citation-source__site {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ds-space-1);
+  min-width: 0;
+}
+.ds-citation-source__icon {
+  display: inline-flex;
+  flex-shrink: 0;
+}
+.ds-citation-source__icon > img {
+  width: var(--ds-size-icon-xs);
+  height: var(--ds-size-icon-xs);
+  border-radius: var(--ds-radius-sm);
+}
+.ds-citation-source__host {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ds-citation-source__external {
+  margin-inline-start: auto;
+  flex-shrink: 0;
+}
+
+.ds-citation-source__title {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font-weight: var(--ds-font-weight-medium);
+  line-height: var(--ds-font-line-height-tight);
+}
+.ds-citation-source__snippet {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  color: var(--ds-citation-source-meta-text);
+  font-size: var(--ds-font-size-xs);
+  line-height: var(--ds-font-line-height-normal);
+}
+
+/* SourceList */
+.ds-citation-sources {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-space-2);
+  font-family: var(--ds-font-family-sans);
+}
+.ds-citation-sources__label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ds-space-1);
+  margin: 0;
+  color: var(--ds-citation-source-meta-text);
+  font-size: var(--ds-font-size-xs);
+  font-weight: var(--ds-font-weight-medium);
+}
+.ds-citation-sources__list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--ds-size-panel-xs)), 1fr));
+  gap: var(--ds-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ds-citation-sources--list .ds-citation-sources__list {
+  grid-template-columns: minmax(0, 1fr);
+}
+.ds-citation-sources__item {
+  display: flex;
+  min-width: 0;
+}
+
+/* Citation tip: a small inverse card above the number, built from spans so it can live inside a paragraph. */
+.ds-citation-wrap {
+  position: relative;
+  display: inline;
+}
+.ds-citation__tip {
+  position: absolute;
+  bottom: calc(100% + var(--ds-space-2));
+  inset-inline-start: 50%;
+  translate: -50% 0;
+  z-index: var(--ds-layer-tooltip);
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-space-1);
+  box-sizing: border-box;
+  width: max-content;
+  max-width: var(--ds-size-panel-sm);
+  padding: var(--ds-space-2) var(--ds-space-3);
+  border: var(--ds-border-width-thin) solid transparent;
+  border-radius: var(--ds-radius-md);
+  background-color: var(--ds-citation-tip-bg);
+  color: var(--ds-citation-tip-text);
+  box-shadow: var(--ds-citation-tip-shadow);
+  font-family: var(--ds-font-family-sans);
+  font-size: var(--ds-font-size-xs);
+  font-weight: var(--ds-font-weight-regular);
+  line-height: var(--ds-font-line-height-tight);
+  text-align: start;
+  white-space: normal;
+  animation: ds-citation-tip-in var(--ds-motion-duration-fast) var(--ds-motion-easing-out);
+}
+/* A bridge over the gap so the pointer can move onto the tip without closing it. */
+.ds-citation__tip::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  top: 100%;
+  height: var(--ds-space-2);
+}
+.ds-citation__tip-title {
+  font-weight: var(--ds-font-weight-medium);
+}
+.ds-citation__tip-source {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ds-space-1);
+  color: var(--ds-citation-tip-muted-text);
+}
+@keyframes ds-citation-tip-in {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ds-citation__tip {
+    animation: none;
+  }
+}

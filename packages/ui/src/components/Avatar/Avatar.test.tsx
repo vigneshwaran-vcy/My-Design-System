@@ -72,6 +72,12 @@ describe('Avatar', () => {
     expect(avatar.querySelector('.ds-avatar__status--busy')).toHaveAttribute('aria-hidden', 'true');
   });
 
+  it.each(['online', 'away', 'busy', 'offline'] as const)('says the %s presence in words and draws its own shape class', (status) => {
+    render(<Avatar name="Ada Lovelace" status={status} />);
+    const avatar = screen.getByRole('img', { name: `Ada Lovelace, ${status}` });
+    expect(avatar.querySelector(`.ds-avatar__status--${status}`)).toBeInTheDocument();
+  });
+
   it('forwards refs and extra props', () => {
     const ref = createRef<HTMLSpanElement>();
     render(<Avatar ref={ref} name="A" data-testid="a" />);
@@ -111,5 +117,26 @@ describe('AvatarGroup', () => {
       </AvatarGroup>,
     );
     expect(screen.queryByText(/^\+/)).not.toBeInTheDocument();
+  });
+
+  it('names the group with the head count when no label is given', () => {
+    render(
+      <AvatarGroup max={3}>
+        {people.map((p) => <Avatar key={p} name={p} />)}
+      </AvatarGroup>,
+    );
+    expect(screen.getByRole('group', { name: '5 people' })).toBeInTheDocument();
+  });
+
+  it('keeps aria-labelledby instead of the default name', () => {
+    render(
+      <>
+        <h3 id="team-heading">Reviewers</h3>
+        <AvatarGroup aria-labelledby="team-heading">
+          <Avatar name="Ada Lovelace" />
+        </AvatarGroup>
+      </>,
+    );
+    expect(screen.getByRole('group', { name: 'Reviewers' })).not.toHaveAttribute('aria-label');
   });
 });

@@ -6,6 +6,7 @@ import {
   TableCaption,
   TableCell,
   TableEmpty,
+  TableFooter,
   TableHead,
   TableHeader,
   TableRow,
@@ -25,6 +26,16 @@ const users: User[] = [
 
 const statusVariant: Record<User['status'], 'success' | 'accent' | 'danger'> = { Active: 'success', Invited: 'accent', Suspended: 'danger' };
 
+const invoices = [
+  { id: 'INV001', status: 'Paid', method: 'Credit card', amount: 250 },
+  { id: 'INV002', status: 'Pending', method: 'PayPal', amount: 150 },
+  { id: 'INV003', status: 'Unpaid', method: 'Bank transfer', amount: 350 },
+  { id: 'INV004', status: 'Paid', method: 'Credit card', amount: 450 },
+  { id: 'INV005', status: 'Paid', method: 'PayPal', amount: 550 },
+];
+
+const usd = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
+
 type SortKey = 'name' | 'seats';
 
 export function TableDocs() {
@@ -42,15 +53,15 @@ export function TableDocs() {
   const dirFor = (key: SortKey) => (sort.key === key ? sort.dir : 'none');
 
   return (
-    <DocSection id="table" eyebrow="Components" title="Table" description="Composable data table: a scroll container with a ring edge, hairline rows, a subtle header and optional sorting, selection, striping and a sticky header.">
+    <DocSection id="table" title="Table" description="Composable table parts in the shadcn style: a plain header row, hairline rows with a faint hover, a muted fill for selected rows, ghost sort buttons, a footer for totals and a caption underneath. For filtering, column toggles, selection and paging, use Data table.">
       <CodeBlock
         label="Table import"
-        code={`import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TableCaption, TableEmpty } from '@my-ds/ui';`}
+        code={`import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TableFooter, TableCaption, TableEmpty } from '@my-ds/ui';`}
       />
 
       <SubSection title="Examples">
         <Example
-          title="Users table — sortable, selectable rows with avatars and badges"
+          title="Users table"
           code={`<Table columns={5}>
   <TableCaption>Workspace members</TableCaption>
   <TableHeader>
@@ -105,6 +116,49 @@ export function TableDocs() {
                 </TableRow>
               ))}
             </TableBody>
+          </Table>
+        </Example>
+
+        <Example
+          title="Invoices with a footer"
+          code={`<Table>
+  <TableCaption>A list of your recent invoices.</TableCaption>
+  <TableHeader>…</TableHeader>
+  <TableBody>…</TableBody>
+  <TableFooter>
+    <TableRow>
+      <TableCell colSpan={3}>Total</TableCell>
+      <TableCell numeric>$1,750.00</TableCell>
+    </TableRow>
+  </TableFooter>
+</Table>`}
+        >
+          <Table columns={4} containerProps={{ style: { width: '100%' } }}>
+            <TableCaption>A list of your recent invoices.</TableCaption>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Invoice</TableHead>
+                <TableHead>Status</TableHead>
+                <TableHead>Method</TableHead>
+                <TableHead numeric>Amount</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {invoices.map((inv) => (
+                <TableRow key={inv.id}>
+                  <TableCell style={{ fontWeight: 'var(--ds-font-weight-medium)' }}>{inv.id}</TableCell>
+                  <TableCell>{inv.status}</TableCell>
+                  <TableCell>{inv.method}</TableCell>
+                  <TableCell numeric>{usd.format(inv.amount)}</TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+            <TableFooter>
+              <TableRow>
+                <TableCell colSpan={3}>Total</TableCell>
+                <TableCell numeric>{usd.format(invoices.reduce((sum, inv) => sum + inv.amount, 0))}</TableCell>
+              </TableRow>
+            </TableFooter>
           </Table>
         </Example>
 
@@ -170,8 +224,8 @@ export function TableDocs() {
         <PropsTable
           caption="Table props (plus all native <table> attributes)"
           rows={[
-            { name: 'size', type: "'sm' | 'md'", default: "'md'", description: 'Cell padding and font size (xs / sm).' },
-            { name: 'striped', type: 'boolean', default: 'false', description: 'Alternates even rows with bg-subtle.' },
+            { name: 'size', type: "'sm' | 'md'", default: "'md'", description: 'Density: header 40 / 32, cell padding 8 / 4. Text stays 14px.' },
+            { name: 'striped', type: 'boolean', default: 'false', description: 'Alternates even rows with the faint neutral fill.' },
             { name: 'stickyHeader', type: 'boolean', default: 'false', description: 'Header sticks to the top of the scroll container (layer-sticky).' },
             { name: 'columns', type: 'number', description: 'Column count, used as the colSpan of TableEmpty.' },
             { name: 'containerProps', type: 'HTMLAttributes<HTMLDivElement>', description: 'Props for the scroll container (e.g. maxHeight).' },
@@ -180,14 +234,15 @@ export function TableDocs() {
         <PropsTable
           caption="TableRow / TableHead / TableCell / TableEmpty"
           rows={[
-            { name: 'TableRow.selected', type: 'boolean', description: 'Sets aria-selected and an accent-subtle background.' },
-            { name: 'TableRow.interactive', type: 'boolean', default: 'false', description: 'Hover highlight and pointer cursor for clickable rows.' },
+            { name: 'TableRow.selected', type: 'boolean', description: 'Muted row fill plus visually hidden "Selected" text in the first cell.' },
+            { name: 'TableRow.interactive', type: 'boolean', default: 'false', description: 'Pointer cursor for clickable rows (every body row already has a faint hover).' },
             { name: 'TableHead.sortable', type: 'boolean', default: 'false', description: 'Renders the label as a sort button and sets aria-sort.' },
             { name: 'TableHead.sortDirection', type: "'asc' | 'desc' | 'none'", default: "'none'", description: 'Current sort for this column.' },
             { name: 'TableHead.onSort', type: "(direction: 'asc' | 'desc') => void", description: 'Called with the next direction (asc → desc → asc).' },
             { name: 'TableCell.align', type: "'start' | 'center' | 'end'", default: "'start'", description: 'Text alignment (also on TableHead).' },
             { name: 'TableCell.numeric', type: 'boolean', default: 'false', description: 'Tabular figures, end-aligned by default (also on TableHead).' },
             { name: 'TableEmpty.colSpan', type: 'number', description: 'Overrides the Table columns count.' },
+            { name: 'TableFooter', type: '<tfoot>', description: 'Totals rows: faint fill, medium weight, hairline above.' },
           ]}
         />
       </SubSection>
@@ -197,7 +252,7 @@ export function TableDocs() {
           items={[
             'Native <table>, <thead>, <tbody>, <th scope="col"> and <caption>: always add a TableCaption or aria-label on Table.',
             'Sortable headers expose aria-sort="ascending | descending | none" and a real <button> (Tab, Enter, Space) whose name is the column label.',
-            'Selected rows set aria-selected; interactive rows are only a hover affordance — put the actual link or button inside a cell.',
+            'Selected rows say "Selected" in their first cell (aria-selected is ignored on plain table rows); interactive rows are only a hover affordance — put the actual link or button inside a cell.',
             'The scroll container keeps the table usable on narrow viewports; sticky headers stay readable while scrolling.',
             'Numeric cells use tabular figures and end alignment so columns of numbers line up.',
           ]}

@@ -130,7 +130,9 @@ export const Datepicker = forwardRef<HTMLInputElement, DatepickerProps>(function
   const isInvalid = !!errorMessage || invalid;
   const hintId = hint ? `${inputId}-hint` : undefined;
   const errorId = errorMessage ? `${inputId}-error` : undefined;
-  const describedBy = [rest['aria-describedby'], hintId, errorId].filter(Boolean).join(' ') || undefined;
+  // The expected format is otherwise only in the placeholder, which disappears once typing starts (3.3.2).
+  const formatId = `${inputId}-format`;
+  const describedBy = [rest['aria-describedby'], hintId, formatId, errorId].filter(Boolean).join(' ');
 
   const isDisabledDate = (date: Date) => isOutOfRange(date, min, max) || !!isDateDisabled?.(date);
 
@@ -304,6 +306,9 @@ export const Datepicker = forwardRef<HTMLInputElement, DatepickerProps>(function
         )}
       </div>
       {name && <input type="hidden" name={name} value={value ? toISODate(value) : ''} />}
+      <span id={formatId} className="ds-visually-hidden">
+        Format: {pattern}
+      </span>
       {hint && (
         <p id={hintId} className="ds-field__hint">
           {hint}

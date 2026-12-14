@@ -97,6 +97,7 @@
 }
 
 .ds-tree__toggle {
+  position: relative;
   display: inline-flex;
   flex-shrink: 0;
   align-items: center;
@@ -106,6 +107,16 @@
   border-radius: var(--ds-radius-sm);
   color: var(--ds-tree-toggle-text);
   transition: transform var(--ds-motion-duration-base) var(--ds-motion-easing-out);
+}
+/* 2.5.8: the chevron stays icon-sized, but its hit area is a centred 24×24 square. */
+.ds-tree__toggle:not(.ds-tree__toggle--leaf)::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: var(--ds-size-icon-lg);
+  height: var(--ds-size-icon-lg);
+  translate: -50% -50%;
 }
 .ds-tree__toggle > svg {
   width: 100%;

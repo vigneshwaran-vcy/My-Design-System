@@ -160,7 +160,12 @@ export const Timepicker = forwardRef<HTMLInputElement, TimepickerProps>(function
   const isInvalid = !!errorMessage || invalid;
   const hintId = hint ? `${inputId}-hint` : undefined;
   const errorId = errorMessage ? `${inputId}-error` : undefined;
-  const describedBy = [rest['aria-describedby'], hintId, errorId].filter(Boolean).join(' ') || undefined;
+  // The expected format is otherwise only hinted by the placeholder, which disappears once typing starts (3.3.2).
+  const formatId = `${inputId}-format`;
+  const formatText = hour12
+    ? `Format: hh:mm AM/PM, for example ${formatTime(14 * 60 + 30, locale, true)}`
+    : `Format: HH:mm (24-hour), for example ${formatTime(14 * 60 + 30, locale, false)}`;
+  const describedBy = [rest['aria-describedby'], hintId, formatId, errorId].filter(Boolean).join(' ');
 
   const setValue = (minutes: number | null) => {
     const next = minutes === null ? null : toTimeString(minutes);
@@ -251,6 +256,8 @@ export const Timepicker = forwardRef<HTMLInputElement, TimepickerProps>(function
   };
 
   const activeOption = open && activeIndex >= 0 ? visible[activeIndex] : undefined;
+  // The list is hidden while a typed filter has no matches, so it is not "expanded" then.
+  const expanded = open && visible.length > 0;
 
   return (
     <div ref={rootRef} className={cx('ds-field', 'ds-timepicker', disabled && 'ds-field--disabled', className)}>
@@ -270,7 +277,7 @@ export const Timepicker = forwardRef<HTMLInputElement, TimepickerProps>(function
           role="combobox"
           autoComplete="off"
           aria-autocomplete="list"
-          aria-expanded={open}
+          aria-expanded={expanded}
           aria-controls={listId}
           aria-activedescendant={activeOption ? optionId(activeOption.minutes) : undefined}
           className={cx(
@@ -314,7 +321,7 @@ export const Timepicker = forwardRef<HTMLInputElement, TimepickerProps>(function
           className={cx('ds-timepicker__button', `ds-timepicker__button--${size}`)}
           aria-label={toggleLabel}
           aria-controls={listId}
-          aria-expanded={open}
+          aria-expanded={expanded}
           disabled={disabled || readOnly}
           onMouseDown={(event) => event.preventDefault()}
           onClick={() => {
@@ -361,6 +368,9 @@ export const Timepicker = forwardRef<HTMLInputElement, TimepickerProps>(function
         </ul>
       </div>
       {name && <input type="hidden" name={name} value={value ?? ''} />}
+      <span id={formatId} className="ds-visually-hidden">
+        {formatText}
+      </span>
       {hint && (
         <p id={hintId} className="ds-field__hint">
           {hint}

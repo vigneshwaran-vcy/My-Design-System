@@ -36,6 +36,7 @@ export const ButtonIcon = forwardRef<HTMLButtonElement, ButtonIconProps>(functio
     type = 'button',
     title,
     className,
+    onClick,
     ...rest
   },
   ref,
@@ -49,6 +50,14 @@ export const ButtonIcon = forwardRef<HTMLButtonElement, ButtonIconProps>(functio
       title={title ?? (showTitle ? label : undefined)}
       className={cx('ds-button-icon', `ds-button-icon--${variant}`, `ds-button-icon--${size}`, className)}
       {...rest}
+      onClick={(event) => {
+        // `aria-disabled` keeps the button focusable but inert.
+        if (event.currentTarget.getAttribute('aria-disabled') === 'true') {
+          event.preventDefault();
+          return;
+        }
+        onClick?.(event);
+      }}
     >
       <span className="ds-button-icon__icon" aria-hidden="true">
         {typeof icon === 'string' ? <Icon name={icon as IconName} /> : icon}

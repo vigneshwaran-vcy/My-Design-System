@@ -35,7 +35,6 @@ export function TreeDocs() {
   return (
     <DocSection
       id="tree"
-      eyebrow="Components"
       title="Tree"
       description="A hierarchical list whose branches expand and collapse, such as folders or a record hierarchy. One item can be selected at a time."
     >

@@ -18,7 +18,6 @@ export function ColorPickerDocs() {
   return (
     <DocSection
       id="color-picker"
-      eyebrow="Components"
       title="Color picker"
       description="Choose a colour from preset swatches (the token palette by default) or the code field below them: click the colour square to fine-tune it in the colour panel, type a hex value, or use the pipette to pick any colour on screen. The trigger shows the current colour and opens a popover."
     >

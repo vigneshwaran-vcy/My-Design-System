@@ -21,7 +21,6 @@ export function SegmentedControlDocs() {
   return (
     <DocSection
       id="segmented-control"
-      eyebrow="Components"
       title="Segmented control"
       description="A segmented control: mutually exclusive options in a recessed track, with a raised thumb that slides under the selection. Same look as the docs theme toggle; radio-group semantics underneath."
     >
@@ -29,7 +28,7 @@ export function SegmentedControlDocs() {
 
       <SubSection title="Examples">
         <Example
-          title="Controlled (try ← → Home End)"
+          title="Controlled"
           code={`const periods = [
   { value: 'day', label: 'Day' },
   { value: 'week', label: 'Week' },

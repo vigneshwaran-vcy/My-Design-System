@@ -2,6 +2,7 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createRef } from 'react';
 import { describe, expect, it, vi } from 'vitest';
+import { Icon } from '../Icon';
 import { EmptyState } from './EmptyState';
 
 describe('EmptyState', () => {
@@ -67,5 +68,9 @@ describe('EmptyState', () => {
     render(<EmptyState ref={ref} title="Empty" className="custom" data-testid="es" />);
     expect(ref.current).toBe(screen.getByTestId('es'));
     expect(ref.current).toHaveClass('ds-empty-state', 'custom');
+  });
+  it('draws the icon in its tile as Line Duotone (a visual area)', () => {
+    const { container } = render(<EmptyState title="No messages" icon={<Icon name="bell" />} />);
+    expect(container.querySelector('.ds-empty-state__icon svg')).toHaveAttribute('data-tone', 'duotone');
   });
 });

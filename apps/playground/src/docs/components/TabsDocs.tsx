@@ -8,12 +8,12 @@ export function TabsDocs() {
   const [value, setValue] = useState('overview');
 
   return (
-    <DocSection id="tabs" eyebrow="Components" title="Tabs" description="Switches between related views in the same context. One component, three looks: underline for page sections, pill (segmented) for compact view switchers, folder for content scoped to a section or card.">
+    <DocSection id="tabs" title="Tabs" description="Switches between related views in the same context. One component, three looks: underline for page sections, pill (segmented) for compact view switchers, folder for content scoped to a section or card.">
       <CodeBlock label="Tabs import" code={`import { Tabs, TabList, Tab, TabPanel } from '@my-ds/ui';`} />
 
       <SubSection title="Examples">
         <Example
-          title="Underline (default)"
+          title="Underline"
           code={`<Tabs defaultValue="overview">
   <TabList aria-label="Project">
     <Tab value="overview">Overview</Tab>
@@ -41,7 +41,7 @@ export function TabsDocs() {
         </Example>
 
         <Example
-          title="Pill (segmented)"
+          title="Pill"
           code={`<Tabs variant="pill" defaultValue="board">
   <TabList aria-label="View">
     <Tab value="board" icon={<Icon name="widget" />}>Board</Tab>
@@ -64,7 +64,7 @@ export function TabsDocs() {
         </Example>
 
         <Example
-          title="Folder — the selected tab joins its panel (use inside a section or card)"
+          title="Folder"
           code={`<Tabs variant="folder" defaultValue="details">
   <TabList aria-label="Account record">
     <Tab value="details" icon={<Icon name="document" />}>Details</Tab>

@@ -66,6 +66,32 @@
   min-width: 0;
 }
 
+/*
+ * Label hidden: the box alone would be a 16px target. Pad the label out to 24×24 (2.5.8) and pull it back with an
+ * equal negative margin, so the layout footprint stays the size of the box.
+ */
+.ds-checkbox--hide-label .ds-checkbox__label {
+  --checkbox-hit-pad: calc((var(--ds-size-icon-lg) - var(--checkbox-size)) / 2);
+  padding: var(--checkbox-hit-pad);
+  margin: calc(var(--checkbox-hit-pad) * -1);
+}
+.ds-checkbox--hide-label .ds-checkbox__box {
+  margin-block-start: 0;
+}
+
+/* Invalid with no message: an error glyph beside the box, so invalid is not shown by colour alone (1.4.1). */
+.ds-checkbox__invalid-icon {
+  flex-shrink: 0;
+  width: var(--ds-size-icon-sm);
+  height: var(--ds-size-icon-sm);
+  margin-block-start: calc((var(--checkbox-font-size) * var(--ds-font-line-height-normal) - var(--ds-size-icon-sm)) / 2);
+  margin-inline-start: calc(var(--checkbox-gap) * -1 + var(--ds-space-1));
+  color: var(--ds-checkbox-error-text);
+}
+.ds-checkbox--hide-label .ds-checkbox__invalid-icon {
+  margin-block-start: 0;
+}
+
 .ds-checkbox__description {
   margin: 0;
   padding-inline-start: calc(var(--checkbox-size) + var(--checkbox-gap));

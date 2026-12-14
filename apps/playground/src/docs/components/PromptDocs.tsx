@@ -23,7 +23,6 @@ export function PromptDocs() {
   return (
     <DocSection
       id="prompt"
-      eyebrow="Components"
       title="Prompt"
       description="A system message that interrupts the user and needs an answer: confirm a destructive action, warn about unsaved changes, report a blocking error. Built on Modal as an alert dialog with a coloured header band."
     >

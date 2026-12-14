@@ -8,12 +8,12 @@ export function PaginationDocs() {
   const [smallPage, setSmallPage] = useState(2);
 
   return (
-    <DocSection id="pagination" eyebrow="Components" title="Pagination" description="Moves between pages of a table or list. Built from ghost Buttons, with the current page as a flat raised tab. Controlled: you own page and respond to onPageChange.">
+    <DocSection id="pagination" title="Pagination" description="Moves between pages of a table or list. Built from ghost Buttons, with the current page as a flat raised tab. Controlled: you own page and respond to onPageChange.">
       <CodeBlock label="Pagination import" code={`import { Pagination } from '@my-ds/ui';`} />
 
       <SubSection title="Examples">
         <Example
-          title="Default (siblingCount=1)"
+          title="Default"
           code={`const [page, setPage] = useState(6);
 <Pagination page={page} pageCount={20} onPageChange={setPage} />`}
         >
@@ -28,7 +28,7 @@ export function PaginationDocs() {
           <Pagination page={compactPage} pageCount={9} onPageChange={setCompactPage} compact />
         </Example>
 
-        <Example title="Small (table footers)" code={`<Pagination size="sm" page={page} pageCount={8} onPageChange={setPage} />`}>
+        <Example title="Small" code={`<Pagination size="sm" page={page} pageCount={8} onPageChange={setPage} />`}>
           <Pagination size="sm" page={smallPage} pageCount={8} onPageChange={setSmallPage} />
         </Example>
       </SubSection>

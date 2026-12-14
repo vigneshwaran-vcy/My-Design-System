@@ -53,7 +53,7 @@
   border-radius: var(--ds-radius-xl);
 }
 
-/* Clickable cards: hover deepens the edge, shadow or fill; the plain outlined card also washes to the grey ramp. */
+/* Clickable cards: hover deepens the edge or shadow (filled cards deepen their fill); the outlined card's surface stays white. */
 .ds-card--interactive {
   cursor: pointer;
 }
@@ -61,7 +61,6 @@
   box-shadow: var(--ds-card-interactive-elevated-shadow-hover);
 }
 .ds-card--interactive.ds-card--outlined:hover {
-  background-color: var(--ds-card-interactive-outlined-bg-hover);
   box-shadow: 0 0 0 var(--ds-border-width-thin) var(--ds-card-interactive-outlined-ring-hover);
 }
 .ds-card--interactive.ds-card--filled:hover {
@@ -120,4 +119,71 @@
   .ds-card {
     transition: none;
   }
+}
+
+/* Plain: no surface and no edge, a row in a list. Interactive plain rows wash to the grey ramp on hover. */
+.ds-card--plain {
+  background-color: transparent;
+}
+.ds-card--interactive.ds-card--plain:hover {
+  background-color: var(--ds-card-interactive-plain-bg-hover);
+}
+
+/* Record rows: media + title (optionally a link) + actions, then key/value details. */
+.ds-card__media {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+}
+.ds-card__heading {
+  flex: 1;
+}
+.ds-card__header--compact .ds-card__title {
+  display: flex;
+  align-items: center;
+  min-height: var(--ds-size-button-xs);
+  overflow: hidden;
+  font-size: var(--ds-font-size-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ds-card__link {
+  border-radius: var(--ds-radius-sm);
+  color: var(--ds-card-link-text);
+  text-decoration: none;
+  outline: none;
+}
+.ds-card__link:hover {
+  text-decoration: underline;
+}
+.ds-card__link:focus-visible {
+  outline: var(--ds-border-width-thick) solid transparent;
+  text-decoration: underline;
+  box-shadow:
+    0 0 0 var(--ds-border-width-thin) var(--ds-card-link-ring-focus),
+    var(--ds-card-link-halo-focus);
+}
+.ds-card__details {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  column-gap: var(--ds-space-3);
+  row-gap: var(--ds-space-1);
+  margin: 0;
+  font-size: var(--ds-font-size-sm);
+  line-height: var(--ds-font-line-height-normal);
+}
+.ds-card__detail {
+  display: contents;
+}
+.ds-card__detail-label {
+  color: var(--ds-card-detail-label-text);
+}
+.ds-card__detail-value {
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  color: var(--ds-card-detail-value-text);
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }

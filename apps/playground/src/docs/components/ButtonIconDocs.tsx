@@ -9,7 +9,6 @@ export function ButtonIconDocs() {
   return (
     <DocSection
       id="button-icon"
-      eyebrow="Components"
       title="Button Icon"
       description="An icon-only button for compact, well-known actions: settings, close, more, favourite. It always needs a text label for assistive tech; prefer a labelled Button when the icon alone is ambiguous."
     >
@@ -30,7 +29,7 @@ export function ButtonIconDocs() {
         </Example>
 
         <Example
-          title="Sizes — 22 / 26 / 32 / 40 (Button heights)"
+          title="Sizes"
           code={`<ButtonIcon size="xs" icon="pen" label="Edit" />
 <ButtonIcon size="sm" icon="pen" label="Edit" />
 <ButtonIcon size="md" icon="pen" label="Edit" />
@@ -43,7 +42,7 @@ export function ButtonIconDocs() {
         </Example>
 
         <Example
-          title="Toggle (aria-pressed)"
+          title="Toggle"
           code={`const [starred, setStarred] = useState(false);
 <ButtonIcon icon="star" label="Favourite" selected={starred} onClick={() => setStarred(!starred)} />`}
         >

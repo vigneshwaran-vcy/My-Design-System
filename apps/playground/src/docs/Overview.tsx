@@ -14,7 +14,6 @@ export function Overview() {
   return (
     <DocSection
       id="overview"
-      eyebrow="Getting started"
       title="My Design System"
       description="Calm, minimal, high-contrast. Rounded but not bubbly. This playground is the living reference: every token and component below is rendered from the real packages."
     >

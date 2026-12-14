@@ -22,7 +22,6 @@ export function AccordionDocs() {
   return (
     <DocSection
       id="accordion"
-      eyebrow="Components"
       title="Accordion"
       description="Stacked headers that show and hide sections of content. Use it to shorten long pages such as settings or FAQs; keep the header text short so the list scans."
     >
@@ -30,7 +29,7 @@ export function AccordionDocs() {
 
       <SubSection title="Examples">
         <Example
-          title="Default (single)"
+          title="Default"
           code={`<Accordion defaultValue={['billing']}>
   <AccordionItem value="billing" title="Billing and invoices" icon="wallet">…</AccordionItem>
   <AccordionItem value="members" title="Team members" icon="users-group-rounded" meta="12">…</AccordionItem>

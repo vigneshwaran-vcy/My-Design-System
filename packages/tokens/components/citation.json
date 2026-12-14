@@ -1,0 +1,18 @@
+{
+  "bg": "{color.bg.subtle}",
+  "text": "{color.text.muted}",
+  "bg-hover": "{color.bg.accent.subtle}",
+  "text-hover": "{color.text.accent}",
+  "ring-focus": "{color.border.focus}",
+  "halo-focus": "{shadow.focus}",
+  "source-bg": "{color.bg.surface}",
+  "source-shadow": "{shadow.flat}",
+  "source-text": "{color.text.default}",
+  "source-bg-hover": "{color.bg.neutral.faint}",
+  "source-shadow-hover": "{shadow.flatHover}",
+  "source-meta-text": "{color.text.muted}",
+  "tip-bg": "{color.bg.inverse}",
+  "tip-text": "{color.text.inverse}",
+  "tip-muted-text": "{color.text.inverseMuted}",
+  "tip-shadow": "{shadow.overlay}"
+}

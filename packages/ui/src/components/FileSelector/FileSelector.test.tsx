@@ -74,4 +74,20 @@ describe('FileSelector', () => {
     expect(fileMatchesAccept(png, 'image/png, .pdf')).toBe(true);
     expect(fileMatchesAccept(png)).toBe(true);
   });
+
+  it('says "required" in the name of the visible control', () => {
+    render(<FileSelector label="Resume" required />);
+    expect(screen.getByRole('button', { name: 'Upload file or drop files here Resume (required)' })).toBeInTheDocument();
+  });
+
+  it('announces selections and removals in a polite live region', async () => {
+    const user = userEvent.setup();
+    const ref = createRef<HTMLInputElement>();
+    render(<FileSelector ref={ref} label="Attachments" multiple />);
+    await user.upload(ref.current!, [pdf, png]);
+    const status = screen.getByText('2 files selected');
+    expect(status).toHaveAttribute('aria-live', 'polite');
+    await user.click(screen.getByRole('button', { name: 'Remove report.pdf' }));
+    expect(status).toHaveTextContent('report.pdf removed, 1 file selected');
+  });
 });

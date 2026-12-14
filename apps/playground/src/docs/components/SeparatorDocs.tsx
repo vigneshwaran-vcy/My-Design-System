@@ -5,7 +5,7 @@ const column = { display: 'flex', flexDirection: 'column', width: '100%', maxWid
 
 export function SeparatorDocs() {
   return (
-    <DocSection id="separator" eyebrow="Components" title="Separator" description="A thin rule that divides content, horizontally or vertically, optionally with a short centred label. Decorative by default; opt into separator semantics when it divides meaningful groups.">
+    <DocSection id="separator" title="Separator" description="A thin rule that divides content, horizontally or vertically, optionally with a short centred label. Decorative by default; opt into separator semantics when it divides meaningful groups.">
       <CodeBlock label="Separator import" code={`import { Separator } from '@my-ds/ui';`} />
 
       <SubSection title="Examples">
@@ -36,7 +36,7 @@ export function SeparatorDocs() {
         </Example>
 
         <Example
-          title="Vertical (toolbar)"
+          title="Vertical"
           code={`<Button variant="secondary" size="sm">Edit</Button>
 <Separator orientation="vertical" spacing="sm" />
 <Button variant="secondary" size="sm">Duplicate</Button>`}

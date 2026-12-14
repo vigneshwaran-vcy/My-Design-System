@@ -18,11 +18,33 @@ describe('Datepicker', () => {
     const input = screen.getByRole('textbox', { name: /Start date/ });
     expect(input).toHaveAttribute('placeholder', 'MM/DD/YYYY');
     expect(input).toBeRequired();
-    expect(input).toHaveAccessibleDescription('Your first day');
+    expect(input).toHaveAccessibleDescription('Your first day Format: MM/DD/YYYY');
     const button = screen.getByRole('button', { name: 'Choose date' });
     expect(button).toHaveAttribute('aria-haspopup', 'dialog');
     expect(button).toHaveAttribute('aria-expanded', 'false');
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
+  it('exposes the required date format in the input description, not only the placeholder', () => {
+    const { rerender } = render(<Datepicker label="Date" locale="en-GB" />);
+    expect(screen.getByRole('textbox', { name: 'Date' })).toHaveAccessibleDescription('Format: DD/MM/YYYY');
+    rerender(<Datepicker label="Date" format="YYYY-MM-DD" placeholder="Pick a day" />);
+    expect(screen.getByRole('textbox', { name: 'Date' })).toHaveAccessibleDescription('Format: YYYY-MM-DD');
+  });
+
+  it('keeps focus inside the dialog when Next month reaches max, so Escape still closes it', async () => {
+    const user = userEvent.setup();
+    render(<Datepicker label="Date" locale="en-US" max={new Date(2026, 11, 31)} />);
+    const button = screen.getByRole('button', { name: 'Choose date' });
+    await user.click(button);
+    const next = screen.getByRole('button', { name: 'Next month' });
+    next.focus();
+    await user.keyboard('{Enter}');
+    expect(next).toHaveFocus();
+    expect(next).toHaveAttribute('aria-disabled', 'true');
+    await user.keyboard('{Escape}');
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(button).toHaveFocus();
   });
 
   it('shows the default value in the configured format', () => {
@@ -140,7 +162,7 @@ describe('Datepicker', () => {
     await user.click(screen.getByRole('button', { name: 'Choose date' }));
     expect(day('November 9, 2026')).toHaveAttribute('aria-disabled', 'true');
     expect(day('November 15, 2026')).toHaveAttribute('aria-disabled', 'true');
-    expect(screen.getByRole('button', { name: 'Previous month' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Previous month' })).toHaveAttribute('aria-disabled', 'true');
   });
 
   it('works controlled and submits an ISO value through a hidden input', async () => {

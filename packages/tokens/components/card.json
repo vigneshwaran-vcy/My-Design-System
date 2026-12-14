@@ -9,10 +9,15 @@
   "ai-shadow": "{shadow.surface}",
   "interactive-elevated-shadow-hover": "{shadow.surfaceHover}",
   "interactive-outlined-ring-hover": "{color.border.strong}",
-  "interactive-outlined-bg-hover": "{color.bg.neutral.hover}",
   "interactive-filled-bg-hover": "{color.bg.neutral.hover}",
   "ring-focus": "{color.border.focus}",
   "halo-focus": "{shadow.focus}",
   "description-text": "{color.text.muted}",
-  "body-text": "{color.text.muted}"
+  "body-text": "{color.text.muted}",
+  "interactive-plain-bg-hover": "{color.bg.neutral.hover}",
+  "link-text": "{color.text.accent}",
+  "link-ring-focus": "{color.border.focus}",
+  "link-halo-focus": "{shadow.focus}",
+  "detail-label-text": "{color.text.muted}",
+  "detail-value-text": "{color.text.default}"
 }

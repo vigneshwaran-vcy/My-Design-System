@@ -39,11 +39,21 @@
     background-color var(--ds-motion-duration-fast) var(--ds-motion-easing-out),
     box-shadow var(--ds-motion-duration-base) var(--ds-motion-easing-out);
 }
-a.ds-breadcrumb__link:hover {
+/* A crumb with onClick but no href is a <button>: reset the native button look so it matches a link. */
+.ds-breadcrumb__link--button {
+  border: 0;
+  background: transparent;
+  font: inherit;
+  text-align: inherit;
+  cursor: pointer;
+}
+a.ds-breadcrumb__link:hover,
+.ds-breadcrumb__link--button:hover {
   color: var(--ds-breadcrumb-link-text-hover);
   background-color: var(--ds-breadcrumb-link-bg-hover);
 }
-a.ds-breadcrumb__link:active {
+a.ds-breadcrumb__link:active,
+.ds-breadcrumb__link--button:active {
   background-color: var(--ds-breadcrumb-link-bg-active);
 }
 .ds-breadcrumb__link--current {

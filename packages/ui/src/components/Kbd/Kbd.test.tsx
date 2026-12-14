@@ -27,11 +27,11 @@ describe('Kbd', () => {
     const caps = container.querySelectorAll('kbd');
     expect(caps).toHaveLength(3);
     expect(caps[0].querySelector('.ds-kbd__icon')).toHaveAttribute('data-icon', 'key-command');
-    expect(caps[0]).toHaveAttribute('aria-label', 'Command');
+    expect(caps[0]).toHaveTextContent('Command');
     expect(caps[1].querySelector('.ds-kbd__icon')).toHaveAttribute('data-icon', 'key-shift');
-    expect(caps[1]).toHaveAttribute('aria-label', 'Shift');
+    expect(caps[1]).toHaveTextContent('Shift');
     expect(caps[2]).toHaveTextContent('K');
-    expect(caps[2]).not.toHaveAttribute('aria-label');
+    caps.forEach((cap) => expect(cap).not.toHaveAttribute('aria-label'));
     expect(container.firstElementChild).toHaveClass('ds-kbd-group', 'ds-kbd-group--md');
   });
 
@@ -49,10 +49,22 @@ describe('Kbd', () => {
   });
 
   it('swaps symbol characters typed as children for the same icons and keeps a spoken label', () => {
-    render(<Kbd>⌘K</Kbd>);
-    const kbd = screen.getByLabelText('Command K');
+    const { container } = render(<Kbd>⌘K</Kbd>);
+    const kbd = container.querySelector('kbd')!;
     expect(kbd.querySelector('.ds-kbd__icon')).toHaveAttribute('data-icon', 'key-command');
-    expect(kbd).toHaveTextContent('K');
+    expect(kbd).not.toHaveAttribute('aria-label');
+    expect(kbd).toHaveTextContent('Command K');
+  });
+
+  it('speaks glyph keys through visually hidden text, not a prohibited aria-label on <kbd>', () => {
+    const { container } = render(<Kbd keys={['cmd', 'shift', 'enter', 'up', 'esc', 'K']} />);
+    const caps = [...container.querySelectorAll('kbd')];
+    caps.forEach((cap) => expect(cap).not.toHaveAttribute('aria-label'));
+    const spoken = caps.map((cap) => cap.querySelector('.ds-kbd__label')?.textContent ?? null);
+    expect(spoken).toEqual(['Command', 'Shift', 'Enter', 'Arrow up', 'Escape', null]);
+    // The glyph itself is hidden so it is not read twice.
+    expect(caps[0].querySelector('.ds-kbd__icon')).toHaveAttribute('aria-hidden', 'true');
+    expect(screen.getByText('Esc')).toHaveAttribute('aria-hidden', 'true');
   });
 
   it('omits the separator by default and renders it aria-hidden when given', () => {

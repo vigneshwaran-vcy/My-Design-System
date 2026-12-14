@@ -77,4 +77,20 @@ describe('ProgressIndicator', () => {
       'x',
     );
   });
+
+  it('keeps aria-current on the current step when it is in error', () => {
+    render(
+      <ProgressIndicator
+        aria-label="Checkout"
+        currentStep="pay"
+        steps={[
+          { id: 'cart', label: 'Cart' },
+          { id: 'pay', label: 'Payment', status: 'error' },
+          { id: 'done', label: 'Done' },
+        ]}
+      />,
+    );
+    const current = document.querySelector('[aria-current="step"]');
+    expect(current).toHaveTextContent('Payment');
+  });
 });

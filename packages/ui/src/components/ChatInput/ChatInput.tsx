@@ -1,6 +1,7 @@
 import {
   forwardRef,
   useCallback,
+  useEffect,
   useId,
   useLayoutEffect,
   useRef,
@@ -32,7 +33,10 @@ export interface ChatInputAttachment {
   meta?: ReactNode;
   /** Thumbnail for images. Without it the chip shows a document icon. */
   previewUrl?: string;
-  /** `uploading` shows a spinner; `error` marks the chip and shows `meta` as the error. */
+  /**
+   * `uploading` shows a spinner; `error` marks the chip and shows `meta` as the error text ("Upload failed" when
+   * `meta` is empty), so the error is never shown by colour alone. Status changes are announced politely.
+   */
   status?: 'ready' | 'uploading' | 'error';
 }
 
@@ -75,6 +79,12 @@ export interface ChatInputProps
   size?: ChatInputSize;
   variant?: ChatInputVariant;
 }
+
+const UPLOAD_FAILED = 'Upload failed';
+
+/** Plain text of a ReactNode for announcements; falls back when it is not a string or number. */
+const textOf = (node: ReactNode, fallback: string) =>
+  typeof node === 'string' || typeof node === 'number' ? String(node) : fallback;
 
 const INTERACTIVE = 'button, a, input, select, [role="button"], [role="menuitem"], label';
 
@@ -122,10 +132,12 @@ export const ChatInput = forwardRef<HTMLTextAreaElement, ChatInputProps>(functio
   const hintId = hint ? `${inputId}-hint` : undefined;
   const errorId = error ? `${inputId}-error` : undefined;
   const countId = showCount && maxLength ? `${inputId}-count` : undefined;
-  const describedBy = [rest['aria-describedby'], hintId, errorId].filter(Boolean).join(' ') || undefined;
+  const describedBy = [rest['aria-describedby'], hintId, errorId, countId].filter(Boolean).join(' ') || undefined;
 
   const [internalValue, setInternalValue] = useState(defaultValue);
   const [dragging, setDragging] = useState(false);
+  // Text for the polite live region: attachment status changes and reaching the character limit.
+  const [announcement, setAnnouncement] = useState('');
   const text = value ?? internalValue;
   const uploading = attachments.some((a) => a.status === 'uploading');
   const hasContent = text.trim().length > 0 || attachments.length > 0;
@@ -155,6 +167,36 @@ export const ChatInput = forwardRef<HTMLTextAreaElement, ChatInputProps>(functio
     el.style.height = `${Math.min(el.scrollHeight, max)}px`;
     el.style.overflowY = el.scrollHeight > max ? 'auto' : 'hidden';
   }, [text, maxRows]);
+
+  // Announce attachment status changes ("Q1 plan.pdf uploaded", "Huge video.mov failed: Too large").
+  const previous = useRef<Map<string, ChatInputAttachment> | null>(null);
+  useEffect(() => {
+    const before = previous.current;
+    previous.current = new Map(attachments.map((file) => [file.id, file]));
+    if (!before) return; // Nothing to announce for the attachments present on mount.
+    const messages: string[] = [];
+    for (const file of attachments) {
+      const old = before.get(file.id);
+      const status = file.status ?? 'ready';
+      const oldStatus = old ? (old.status ?? 'ready') : undefined;
+      if (status === oldStatus) continue;
+      if (status === 'error') messages.push(`${file.name} failed: ${textOf(file.meta, UPLOAD_FAILED)}`);
+      else if (status === 'uploading') messages.push(`Uploading ${file.name}`);
+      else messages.push(oldStatus === 'uploading' ? `${file.name} uploaded` : `${file.name} attached`);
+    }
+    for (const [fileId, old] of before) {
+      if (!attachments.some((file) => file.id === fileId)) messages.push(`${old.name} removed`);
+    }
+    if (messages.length) setAnnouncement(messages.join('. '));
+  }, [attachments]);
+
+  // The counter is not a live region (that would speak on every keystroke); say once when the limit is reached.
+  const atLimit = Boolean(countId && maxLength !== undefined && text.length >= maxLength);
+  const wasAtLimit = useRef(atLimit);
+  useEffect(() => {
+    if (atLimit && !wasAtLimit.current) setAnnouncement(`Character limit reached: ${maxLength} characters`);
+    wasAtLimit.current = atLimit;
+  }, [atLimit, maxLength]);
 
   const handleChange = (event: ChangeEvent<HTMLTextAreaElement>) => {
     if (value === undefined) setInternalValue(event.target.value);
@@ -250,9 +292,10 @@ export const ChatInput = forwardRef<HTMLTextAreaElement, ChatInputProps>(functio
                 )}
                 <span className="ds-chat-input__attachment-text">
                   <span className="ds-chat-input__attachment-name">{file.name}</span>
-                  {(file.meta || file.status === 'uploading') && (
+                  {(file.meta || file.status === 'uploading' || file.status === 'error') && (
                     <span className="ds-chat-input__attachment-meta">
-                      {file.status === 'uploading' && !file.meta ? 'Uploading…' : file.meta}
+                      {file.meta ||
+                        (file.status === 'uploading' ? 'Uploading…' : file.status === 'error' ? UPLOAD_FAILED : null)}
                     </span>
                   )}
                 </span>
@@ -312,7 +355,7 @@ export const ChatInput = forwardRef<HTMLTextAreaElement, ChatInputProps>(functio
           </div>
           <div className="ds-chat-input__trailing">
             {countId && (
-              <span id={countId} className="ds-chat-input__count" aria-live="polite">
+              <span id={countId} className="ds-chat-input__count">
                 {text.length}/{maxLength}
               </span>
             )}
@@ -343,6 +386,9 @@ export const ChatInput = forwardRef<HTMLTextAreaElement, ChatInputProps>(functio
             )}
           </div>
         </div>
+        <span className="ds-visually-hidden" role="status" aria-live="polite">
+          {announcement}
+        </span>
         {dragging && (
           <div className="ds-chat-input__drop" aria-hidden="true">
             <Icon name="cloud-upload" />

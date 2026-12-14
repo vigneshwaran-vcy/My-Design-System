@@ -19,8 +19,11 @@ export interface BreadcrumbItem {
   icon?: ReactNode;
   /** Marks the current page. Defaults to the last item. */
   current?: boolean;
-  /** Click handler for client-side routing. */
-  onClick?: MouseEventHandler<HTMLAnchorElement | HTMLSpanElement>;
+  /**
+   * Click handler for client-side routing. With `href` it runs on the link; without one the crumb renders
+   * as a `<button>`. Never called on the current page.
+   */
+  onClick?: MouseEventHandler<HTMLAnchorElement | HTMLButtonElement>;
 }
 
 export interface BreadcrumbProps extends HTMLAttributes<HTMLElement> {
@@ -42,24 +45,37 @@ export const Breadcrumb = forwardRef<HTMLElement, BreadcrumbProps>(function Brea
 ) {
   const [expanded, setExpanded] = useState(false);
   const listRef = useRef<HTMLOListElement>(null);
-  const focusIndexRef = useRef<number | null>(null);
+  /** Revealed index range waiting for focus after the ellipsis is expanded. */
+  const revealRef = useRef<{ from: number; to: number } | null>(null);
+  /** Plain crumb made programmatically focusable (tabIndex -1) when no revealed crumb is focusable. */
+  const [focusFallback, setFocusFallback] = useState<number | null>(null);
 
   // Reset collapse when the trail changes.
   useEffect(() => {
     setExpanded(false);
+    setFocusFallback(null);
   }, [items.length, maxItems]);
-
-  // After expanding, move focus to the first revealed crumb so keyboard users don't lose their place.
-  useEffect(() => {
-    if (!expanded || focusIndexRef.current === null) return;
-    const target = listRef.current?.querySelector<HTMLElement>(`[data-index="${focusIndexRef.current}"] a, [data-index="${focusIndexRef.current}"] span`);
-    target?.focus();
-    focusIndexRef.current = null;
-  }, [expanded]);
 
   const lastIndex = items.length - 1;
   // The last crumb is the current page unless an item says otherwise.
   const hasExplicitCurrent = items.some((item) => item.current);
+  const isCurrent = (item: BreadcrumbItem, index: number) => item.current ?? (!hasExplicitCurrent && index === lastIndex);
+  const isInteractive = (item: BreadcrumbItem, index: number) =>
+    !isCurrent(item, index) && (item.href !== undefined || item.onClick !== undefined);
+
+  // After expanding, move focus to the first revealed crumb that can take focus (or the first revealed
+  // crumb, made focusable with tabIndex -1) so keyboard users don't lose their place.
+  useEffect(() => {
+    const range = revealRef.current;
+    if (!expanded || !range) return;
+    let target: HTMLElement | null | undefined;
+    for (let i = range.from; i <= range.to && !target; i++) {
+      target = listRef.current?.querySelector<HTMLElement>(`[data-index="${i}"] :is(a, button)`);
+    }
+    target ??= listRef.current?.querySelector<HTMLElement>(`[data-index="${range.from}"] [tabindex="-1"]`);
+    target?.focus();
+    revealRef.current = null;
+  }, [expanded, focusFallback]);
   const shouldCollapse = maxItems !== undefined && !expanded && items.length > Math.max(2, maxItems);
   const slots: Slot[] = [];
   if (shouldCollapse) {
@@ -86,9 +102,13 @@ export const Breadcrumb = forwardRef<HTMLElement, BreadcrumbProps>(function Brea
                   type="button"
                   className="ds-breadcrumb__ellipsis"
                   aria-label={`Show ${slot.hidden} more ${slot.hidden === 1 ? 'item' : 'items'}`}
-                  aria-expanded={false}
                   onClick={() => {
-                    focusIndexRef.current = 1;
+                    const from = 1;
+                    const to = slot.hidden;
+                    revealRef.current = { from, to };
+                    let anyFocusable = false;
+                    for (let i = from; i <= to; i++) if (isInteractive(items[i], i)) anyFocusable = true;
+                    setFocusFallback(anyFocusable ? null : from);
                     setExpanded(true);
                   }}
                 >
@@ -99,7 +119,7 @@ export const Breadcrumb = forwardRef<HTMLElement, BreadcrumbProps>(function Brea
             );
           }
           const { item, index } = slot;
-          const current = item.current ?? (!hasExplicitCurrent && index === lastIndex);
+          const current = isCurrent(item, index);
           const content = (
             <>
               {item.icon && <span className="ds-breadcrumb__icon" aria-hidden="true">{item.icon}</span>}
@@ -112,11 +132,15 @@ export const Breadcrumb = forwardRef<HTMLElement, BreadcrumbProps>(function Brea
                 <a href={safeHref(item.href)} className="ds-breadcrumb__link" onClick={item.onClick}>
                   {content}
                 </a>
+              ) : item.onClick && !current ? (
+                <button type="button" className="ds-breadcrumb__link ds-breadcrumb__link--button" onClick={item.onClick}>
+                  {content}
+                </button>
               ) : (
                 <span
                   className={cx('ds-breadcrumb__link', current && 'ds-breadcrumb__link--current')}
                   aria-current={current ? 'page' : undefined}
-                  onClick={item.onClick}
+                  tabIndex={focusFallback === index ? -1 : undefined}
                 >
                   {content}
                 </span>

@@ -59,12 +59,12 @@
   height: 100%;
 }
 
-.ds-button-icon:where(:hover:not(:disabled)) {
+.ds-button-icon:where(:hover:not(:disabled, [aria-disabled='true'])) {
   background-color: var(--button-icon-bg-hover);
   color: var(--button-icon-color-hover);
   --button-icon-shadow-state: var(--button-icon-shadow-hover);
 }
-.ds-button-icon:where(:active:not(:disabled)) {
+.ds-button-icon:where(:active:not(:disabled, [aria-disabled='true'])) {
   background-color: var(--button-icon-bg-active);
   --button-icon-shadow-state: var(--button-icon-shadow-active);
   transition-duration: var(--ds-motion-duration-fast);
@@ -84,6 +84,19 @@
   --button-icon-size: var(--ds-size-button-xs);
   --button-icon-glyph: var(--ds-size-icon-xs);
   border-radius: var(--ds-radius-sm);
+}
+/* 2.5.8: xs is 22px; a centred 24×24 hit area makes the target big enough without changing the look. */
+.ds-button-icon--xs {
+  position: relative;
+}
+.ds-button-icon--xs::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: var(--ds-size-icon-lg);
+  height: var(--ds-size-icon-lg);
+  translate: -50% -50%;
 }
 .ds-button-icon--sm {
   --button-icon-size: var(--ds-size-button-sm);
@@ -135,13 +148,14 @@
   --button-icon-shadow-hover: var(--button-icon-shadow-selected);
 }
 
-.ds-button-icon:disabled {
+.ds-button-icon:disabled,
+.ds-button-icon[aria-disabled='true'] {
   --button-icon-color: var(--ds-button-icon-color-disabled);
   --button-icon-shadow: 0 0 transparent;
   --button-icon-border: transparent;
   cursor: not-allowed;
 }
-.ds-button-icon:is(.ds-button-icon--container, .ds-button-icon--border, .ds-button-icon--brand):disabled {
+.ds-button-icon:is(.ds-button-icon--container, .ds-button-icon--border, .ds-button-icon--brand):is(:disabled, [aria-disabled='true']) {
   --button-icon-bg: var(--ds-button-icon-container-bg-disabled);
 }
 

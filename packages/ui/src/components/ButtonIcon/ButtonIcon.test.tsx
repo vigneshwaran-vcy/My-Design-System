@@ -70,4 +70,14 @@ describe('ButtonIcon', () => {
     expect(ref.current).toBe(screen.getByTestId('b'));
     expect(ref.current).toHaveClass('extra');
   });
+
+  it('stays focusable but ignores clicks while aria-disabled', async () => {
+    const onClick = vi.fn();
+    render(<ButtonIcon aria-disabled="true" onClick={onClick} icon="add" label="Next" />);
+    const button = screen.getByRole('button', { name: 'Next' });
+    button.focus();
+    await userEvent.click(button);
+    expect(onClick).not.toHaveBeenCalled();
+    expect(button).toHaveFocus();
+  });
 });

@@ -31,13 +31,11 @@ export type PillVariant =
   | 'pink'
   | 'sky'
   | 'dashed';
-export type PillSize = 'sm' | 'md';
 
 interface PillItemContextValue {
   index: number;
   active: boolean;
   hintId: string;
-  size?: PillSize;
   onFocusItem: (index: number) => void;
   onRemoveItem: (index: number) => void;
 }
@@ -59,8 +57,6 @@ export interface PillProps extends Omit<HTMLAttributes<HTMLSpanElement>, 'childr
    * dashed: empty or not applicable. Every tone is a soft tint, a same-hue edge and text in that hue.
    */
   variant?: PillVariant;
-  /** sm 22 · md 26 (Button xs / sm heights). Inside a PillContainer, defaults to the container's size. */
-  size?: PillSize;
   /**
    * Makes the pill clickable (a filter to edit, a view to open): the label becomes a button. With `href` it is
    * the link's click handler. Not available inside a PillContainer, where pills are selected values.
@@ -79,8 +75,8 @@ export interface PillProps extends Omit<HTMLAttributes<HTMLSpanElement>, 'childr
 
 /**
  * A compact, fully rounded token for a status, tag or selected value (record, filter, recipient), optionally removable.
- * Standalone it is a plain element whose remove button takes focus; inside a PillContainer it becomes
- * a `role="option"` with a roving tab stop. Rest props, `className` and the ref go to the root.
+ * Standalone it is a plain element whose remove button takes focus; inside a PillContainer it becomes a grid
+ * `row` with a label `gridcell` (the roving tab stop) and a `gridcell` holding the remove button. Rest props, `className` and the ref go to the root.
  */
 export const Pill = forwardRef<HTMLSpanElement, PillProps>(function Pill(
   {
@@ -89,7 +85,6 @@ export const Pill = forwardRef<HTMLSpanElement, PillProps>(function Pill(
     avatar,
     dot = false,
     variant = 'neutral',
-    size: sizeProp,
     onClick,
     href,
     linkProps,
@@ -105,9 +100,8 @@ export const Pill = forwardRef<HTMLSpanElement, PillProps>(function Pill(
 ) {
   const item = useContext(PillItemContext);
   const labelId = useId();
-  const size = sizeProp ?? item?.size ?? 'md';
   const removable = Boolean(onRemove) && !disabled;
-  // Clickable and linked pills are standalone: inside a PillContainer (a listbox) a pill is a selected value.
+  // Clickable and linked pills are standalone: inside a PillContainer (a grid) a pill is a selected value.
   const interactive = !item && !disabled && (href !== undefined || onClick !== undefined);
   const removeName = removeLabel ?? (typeof label === 'string' ? `Remove ${label}` : 'Remove');
 
@@ -128,7 +122,7 @@ export const Pill = forwardRef<HTMLSpanElement, PillProps>(function Pill(
 
   const handleFocus = (event: FocusEvent<HTMLSpanElement>) => {
     onFocus?.(event);
-    if (item && event.target === event.currentTarget) item.onFocusItem(item.index);
+    if (item) item.onFocusItem(item.index);
   };
 
   const media = avatar ? (
@@ -149,19 +143,14 @@ export const Pill = forwardRef<HTMLSpanElement, PillProps>(function Pill(
       className={cx(
         'ds-pill',
         `ds-pill--${variant}`,
-        `ds-pill--${size}`,
         removable && 'ds-pill--removable',
         interactive && 'ds-pill--interactive',
         disabled && 'ds-pill--disabled',
         className,
       )}
-      role={item ? 'option' : undefined}
-      aria-selected={item ? true : undefined}
+      role={item ? 'row' : undefined}
       aria-labelledby={item ? labelId : undefined}
-      aria-describedby={item && removable ? item.hintId : undefined}
       aria-disabled={disabled || undefined}
-      tabIndex={item ? (item.active ? 0 : -1) : undefined}
-      data-pill-index={item?.index}
       onKeyDown={handleKeyDown}
       onFocus={handleFocus}
       {...rest}
@@ -175,19 +164,47 @@ export const Pill = forwardRef<HTMLSpanElement, PillProps>(function Pill(
         <button type="button" id={labelId} onClick={onClick} className="ds-pill__label ds-pill__action">
           {label}
         </button>
+      ) : item ? (
+        // Grid cell and roving tab stop of the container; Backspace/Delete on it remove the pill.
+        <span
+          id={labelId}
+          role="gridcell"
+          className="ds-pill__label ds-pill__cell"
+          tabIndex={item.active ? 0 : -1}
+          aria-describedby={removable ? item.hintId : undefined}
+          data-pill-index={item.index}
+        >
+          {label}
+        </span>
       ) : (
         <span id={labelId} className="ds-pill__label">
           {label}
         </span>
       )}
-      {removable && (
+      {removable && item && (
+        <span role="gridcell" className="ds-pill__remove-cell">
+          <button
+            type="button"
+            className="ds-pill__remove"
+            aria-label={removeName}
+            title={removeName}
+            // The label cell is the tab stop; Backspace/Delete remove the pill, the button serves pointers.
+            tabIndex={-1}
+            onClick={(event) => {
+              event.stopPropagation();
+              remove();
+            }}
+          >
+            <Icon name="close" />
+          </button>
+        </span>
+      )}
+      {removable && !item && (
         <button
           type="button"
           className="ds-pill__remove"
           aria-label={removeName}
           title={removeName}
-          // Inside a container the option itself is the tab stop; Backspace/Delete remove it.
-          tabIndex={item ? -1 : undefined}
           onClick={(event) => {
             event.stopPropagation();
             remove();
@@ -203,8 +220,6 @@ export const Pill = forwardRef<HTMLSpanElement, PillProps>(function Pill(
 export interface PillContainerProps extends HTMLAttributes<HTMLDivElement> {
   /** Accessible name of the group, e.g. "Selected recipients". */
   label: string;
-  /** Default size for the pills inside. */
-  size?: PillSize;
   /** bare: pills only · framed: pills on a tinted frame, like a multi-select's selection area. */
   variant?: 'bare' | 'framed';
   /** Read out with every removable pill. */
@@ -213,13 +228,12 @@ export interface PillContainerProps extends HTMLAttributes<HTMLDivElement> {
 }
 
 /**
- * A horizontal listbox of Pills with a single Tab stop: Left/Right (and Up/Down) move between pills,
+ * A grid of Pills (WAI-ARIA grid pattern: one row per pill) with a single Tab stop: Left/Right (and Up/Down) move between pills,
  * Home/End jump to the ends, Backspace/Delete remove the focused pill and focus moves to its neighbour.
  */
 export const PillContainer = forwardRef<HTMLDivElement, PillContainerProps>(function PillContainer(
   {
     label,
-    size,
     variant = 'bare',
     removeHint = 'Press Delete or Backspace to remove.',
     className,
@@ -303,9 +317,8 @@ export const PillContainer = forwardRef<HTMLDivElement, PillContainerProps>(func
         if (typeof ref === 'function') ref(node);
         else if (ref) ref.current = node;
       }}
-      role="listbox"
+      role="grid"
       aria-label={label}
-      aria-orientation="horizontal"
       tabIndex={count === 0 ? -1 : undefined}
       className={cx('ds-pill-container', `ds-pill-container--${variant}`, className)}
       onKeyDown={handleKeyDown}
@@ -318,7 +331,6 @@ export const PillContainer = forwardRef<HTMLDivElement, PillContainerProps>(func
             index,
             active: index === active,
             hintId,
-            size,
             onFocusItem: setActiveIndex,
             onRemoveItem: (i) => {
               pendingFocus.current = { index: i, count };

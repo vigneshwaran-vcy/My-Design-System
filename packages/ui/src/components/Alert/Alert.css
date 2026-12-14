@@ -11,7 +11,7 @@
   --alert-border: var(--ds-alert-border);
   --alert-icon: var(--ds-alert-icon);
   /* Height of the top row: the icon's size. */
-  --alert-row: var(--ds-size-icon-lg);
+  --alert-row: var(--ds-size-icon-md);
 
   display: flex;
   align-items: flex-start;
@@ -27,7 +27,7 @@
   line-height: var(--ds-font-line-height-normal);
 }
 .ds-alert--titled {
-  --alert-row: var(--ds-size-button-sm);
+  --alert-row: var(--ds-size-icon-lg);
 }
 
 .ds-alert--info {
@@ -103,7 +103,7 @@
   margin-block-start: calc((var(--alert-row) - var(--ds-size-button-sm)) / 2);
 }
 
-/* Close: a quiet ×, lifting to a surface square on hover (26px, ButtonIcon sm). */
+/* Close: a quiet ×, lifting to a flat surface square on hover, no ring (26px, ButtonIcon sm). */
 .ds-alert__dismiss {
   display: inline-flex;
   flex-shrink: 0;
@@ -120,8 +120,7 @@
   cursor: pointer;
   transition:
     background-color var(--ds-motion-duration-fast) var(--ds-motion-easing-out),
-    color var(--ds-motion-duration-fast) var(--ds-motion-easing-out),
-    box-shadow var(--ds-motion-duration-base) var(--ds-motion-easing-out);
+    color var(--ds-motion-duration-fast) var(--ds-motion-easing-out);
 }
 .ds-alert__dismiss > svg {
   width: var(--ds-size-icon-sm);
@@ -129,7 +128,6 @@
 }
 .ds-alert__dismiss:hover {
   background-color: var(--ds-alert-dismiss-bg-hover);
-  box-shadow: var(--ds-alert-dismiss-shadow-hover);
   color: var(--ds-alert-dismiss-text-hover);
 }
 .ds-alert__dismiss:active {
@@ -145,7 +143,7 @@
  * colour; compact padding; the title and message share one line (wrapping when narrow); action and close at the end.
  */
 .ds-alert--banner {
-  --alert-row: var(--ds-size-icon-lg);
+  --alert-row: var(--ds-size-icon-md);
 
   align-items: center;
   width: 100%;

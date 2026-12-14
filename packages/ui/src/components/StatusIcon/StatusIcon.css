@@ -38,6 +38,10 @@
   --status-icon-fg: var(--ds-status-icon-danger-fg);
 }
 
+.ds-status-icon--xs {
+  --status-icon-size: var(--ds-size-icon-md);
+  --status-icon-glyph: var(--ds-size-icon-xs);
+}
 .ds-status-icon--sm {
   --status-icon-size: var(--ds-size-icon-lg);
   --status-icon-glyph: var(--ds-size-icon-xs);

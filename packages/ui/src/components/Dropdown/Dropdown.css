@@ -10,7 +10,7 @@
   width: 100%;
   box-sizing: border-box;
   height: var(--ds-size-control-md);
-  padding-inline: var(--ds-space-3) var(--ds-space-1);
+  padding-inline: var(--ds-space-2) var(--ds-space-1);
   /* The visible edge is the 1px ring in shadow-control; the transparent border shows in forced-colors mode. */
   border: var(--ds-border-width-thin) solid transparent;
   border-radius: var(--ds-radius-md);
@@ -42,7 +42,7 @@
 }
 .ds-dropdown__trigger--lg {
   height: var(--ds-size-control-lg);
-  padding-inline: var(--ds-space-4) var(--ds-space-3);
+  padding-inline: var(--ds-space-2) var(--ds-space-1);
   font-size: var(--ds-font-size-md);
   border-radius: var(--ds-radius-control);
 }
@@ -50,12 +50,16 @@
 .ds-dropdown__trigger:hover:not(:disabled, :focus-visible, [aria-expanded='true'], .ds-dropdown__trigger--filled) {
   box-shadow: var(--ds-dropdown-trigger-shadow-hover);
 }
-/* Active: 2px brand edge (1px border + 1px ring); the transparent outline keeps focus visible in forced-colors mode. */
+/* Pressed: a slight fill shift only; the trigger never scales. */
+.ds-dropdown__trigger:active:not(:disabled, .ds-dropdown__trigger--filled) {
+  background-image: var(--ds-dropdown-trigger-bg-active);
+}
+/* Focus and open: the edge turns the ring colour and a soft 3px ring sits outside (shadcn); the transparent outline keeps focus visible in forced-colors mode. */
 .ds-dropdown__trigger:focus-visible,
 .ds-dropdown__trigger[aria-expanded='true'] {
   outline: var(--ds-border-width-thick) solid transparent;
   border-color: var(--ds-dropdown-trigger-border-focus);
-  box-shadow: 0 0 0 var(--ds-border-width-thin) var(--ds-dropdown-trigger-border-focus);
+  box-shadow: var(--ds-dropdown-trigger-ring-focus);
 }
 
 .ds-dropdown__trigger--invalid,
@@ -65,7 +69,7 @@
 .ds-dropdown__trigger--invalid:focus-visible,
 .ds-dropdown__trigger--invalid[aria-expanded='true'] {
   border-color: var(--ds-dropdown-trigger-invalid-border-focus);
-  box-shadow: 0 0 0 var(--ds-border-width-thin) var(--ds-dropdown-trigger-invalid-border-focus);
+  box-shadow: var(--ds-dropdown-trigger-invalid-ring-focus);
 }
 
 .ds-dropdown__trigger:disabled {
@@ -154,7 +158,7 @@
   gap: var(--ds-space-2);
   box-sizing: border-box;
   min-height: var(--ds-size-control-sm);
-  padding: calc(var(--ds-space-1) + var(--ds-border-width-thick)) var(--ds-space-3);
+  padding: calc(var(--ds-space-1) + var(--ds-border-width-thick)) var(--ds-space-2);
   border-radius: var(--ds-radius-md);
   color: var(--ds-dropdown-option-text);
   font-size: var(--ds-font-size-sm);

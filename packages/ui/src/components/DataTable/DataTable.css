@@ -1,0 +1,72 @@
+/* Data table: toolbar (filter + Columns menu), the Table, then a footer with the selection count and pager. */
+.ds-data-table {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-space-3);
+  font-family: var(--ds-font-family-sans);
+  font-size: var(--ds-font-size-sm);
+  color: var(--ds-data-table-text);
+}
+
+.ds-data-table__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ds-space-2);
+}
+.ds-data-table__filter {
+  flex: 1 1 var(--ds-size-panel-sm);
+  max-width: var(--ds-size-panel-lg);
+}
+.ds-data-table__toolbar-end {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ds-space-2);
+  margin-inline-start: auto;
+}
+
+/* The actions column hugs its "…" button. */
+.ds-data-table__actions-head,
+.ds-data-table__actions-cell {
+  width: 0;
+}
+.ds-data-table__actions-cell {
+  padding-block: 0;
+}
+
+.ds-data-table__footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ds-space-2);
+}
+.ds-data-table__count {
+  margin: 0;
+  color: var(--ds-data-table-count-text);
+  line-height: var(--ds-font-line-height-tight);
+}
+.ds-data-table__pager {
+  display: flex;
+  align-items: center;
+  gap: var(--ds-space-2);
+}
+.ds-data-table__page {
+  margin-inline-end: var(--ds-space-2);
+  color: var(--ds-data-table-count-text);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.ds-data-table__visually-hidden {
+  position: absolute;
+  width: var(--ds-border-width-thin);
+  height: var(--ds-border-width-thin);
+  margin: calc(var(--ds-border-width-thin) * -1);
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}

@@ -72,4 +72,24 @@ describe('Progress', () => {
     expect(ref.current).toBe(screen.getByRole('progressbar'));
     expect(ref.current).toHaveClass('ds-progress', 'custom');
   });
+
+  it('has a default accessible name when no label is given', () => {
+    const { rerender } = render(<Progress value={30} />);
+    expect(screen.getByRole('progressbar', { name: 'Progress' })).toBeInTheDocument();
+    rerender(<Progress indeterminate />);
+    expect(screen.getByRole('progressbar', { name: 'Loading' })).toBeInTheDocument();
+    rerender(<Progress value={30} aria-labelledby="outside" />);
+    expect(screen.getByRole('progressbar')).not.toHaveAttribute('aria-label');
+  });
+
+  it('adds the status word to aria-valuetext for status variants', () => {
+    const { rerender } = render(<Progress value={40} variant="danger" label="Upload failed" />);
+    expect(screen.getByRole('progressbar', { name: 'Upload failed' })).toHaveAttribute('aria-valuetext', '40%, Error');
+    rerender(<Progress value={100} variant="success" label="Uploaded" />);
+    expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuetext', '100%, Complete');
+    rerender(<Progress value={60} variant="warn" label="Low space" />);
+    expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuetext', '60%, Warning');
+    rerender(<Progress value={60} label="Copying" />);
+    expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuetext', '60%');
+  });
 });

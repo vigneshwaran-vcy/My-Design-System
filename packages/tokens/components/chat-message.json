@@ -1,0 +1,11 @@
+{
+  "text": "{color.text.default}",
+  "time-text": "{color.text.muted}",
+  "system-text": "{color.text.muted}",
+  "bubble-bg": "{color.bg.subtle}",
+  "code-bg": "{color.bg.subtle}",
+  "mark-bg": "{gradient.ai}",
+  "mark-text": "{color.text.onAccent}",
+  "caret-bg": "{color.bg.accent.default}",
+  "error-text": "{color.text.danger}"
+}

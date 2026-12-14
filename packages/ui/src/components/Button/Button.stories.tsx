@@ -1,5 +1,4 @@
 import type { Meta, StoryObj } from '@storybook/react';
-import { Icon } from '../Icon';
 import { useState } from 'react';
 import { Button } from './Button';
 
@@ -9,7 +8,7 @@ const meta = {
   tags: ['autodocs'],
   args: { children: 'Button', variant: 'primary', size: 'md' },
   argTypes: {
-    variant: { control: 'inline-radio', options: ['primary', 'secondary', 'soft', 'ghost', 'danger'] },
+    variant: { control: 'inline-radio', options: ['primary', 'secondary', 'soft', 'ghost', 'danger', 'positive', 'warning', 'lavender', 'secondary-accent', 'secondary-positive', 'secondary-warning', 'secondary-danger', 'secondary-lavender'] },
     size: { control: 'inline-radio', options: ['xs', 'sm', 'md', 'lg'] },
   },
 } satisfies Meta<typeof Button>;
@@ -31,6 +30,30 @@ export const Variants: Story = {
   ),
 };
 
+/** Solid status fills; lavender is for "new" or updated features. */
+export const StatusColours: Story = {
+  render: (args) => (
+    <div style={{ display: 'flex', gap: 'var(--ds-space-3)' }}>
+      <Button {...args} variant="positive">Approve</Button>
+      <Button {...args} variant="warning">Review changes</Button>
+      <Button {...args} variant="lavender">See what's new</Button>
+    </div>
+  ),
+};
+
+/** The flat Secondary look with a coloured label and ring. */
+export const TonedSecondary: Story = {
+  render: (args) => (
+    <div style={{ display: 'flex', gap: 'var(--ds-space-3)' }}>
+      <Button {...args} variant="secondary-accent">Upgrade</Button>
+      <Button {...args} variant="secondary-positive">Mark resolved</Button>
+      <Button {...args} variant="secondary-warning">Snooze</Button>
+      <Button {...args} variant="secondary-danger">Remove</Button>
+      <Button {...args} variant="secondary-lavender">Try beta</Button>
+    </div>
+  ),
+};
+
 export const Sizes: Story = {
   render: (args) => (
     <div style={{ display: 'flex', gap: 'var(--ds-space-3)', alignItems: 'center' }}>
@@ -46,8 +69,9 @@ export const Disabled: Story = { args: { disabled: true } };
 
 export const Loading: Story = { args: { loading: true, children: 'Saving…' } };
 
+/** Front and tail slots take an icon name (or any node); the slot side's padding tightens. */
 export const WithIcons: Story = {
-  args: { leadingIcon: <Icon name="add" />, trailingIcon: <Icon name="arrow-right" />, children: 'New project' },
+  args: { leadingIcon: 'add', trailingIcon: 'alt-arrow-down', children: 'New project' },
 };
 
 export const FullWidth: Story = { args: { fullWidth: true } };
@@ -56,7 +80,7 @@ export const FullWidth: Story = { args: { fullWidth: true } };
 export const Selected: Story = {
   render: (args) => (
     <div style={{ display: 'flex', gap: 'var(--ds-space-3)', flexWrap: 'wrap' }}>
-      {(['primary', 'secondary', 'soft', 'ghost', 'danger'] as const).map((variant) => (
+      {(['primary', 'secondary', 'soft', 'ghost', 'danger', 'positive', 'warning', 'lavender', 'secondary-accent'] as const).map((variant) => (
         <div key={variant} style={{ display: 'flex', gap: 'var(--ds-space-1)' }}>
           <Button {...args} variant={variant} selected={false}>Off</Button>
           <Button {...args} variant={variant} selected>On</Button>

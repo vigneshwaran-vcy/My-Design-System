@@ -98,11 +98,20 @@
 .ds-file-selector__zone--button:hover:not(:disabled) {
   background-color: var(--ds-file-selector-zone-bg-hover);
 }
+/* Pressed: a slight fill shift only, no scale. */
+.ds-file-selector__zone--button:active:not(:disabled) {
+  background-color: var(--ds-file-selector-zone-bg-active);
+}
+/* Focus: solid ring-colour edge + soft 3px ring (shadcn); the transparent outline shows in forced-colors mode. */
 .ds-file-selector__zone--button:focus-visible {
   outline: var(--ds-border-width-thick) solid transparent;
   border-style: solid;
   border-color: var(--ds-file-selector-zone-border-focus);
-  box-shadow: 0 0 0 var(--ds-border-width-thin) var(--ds-file-selector-zone-border-focus);
+  box-shadow: var(--ds-file-selector-zone-ring-focus);
+}
+.ds-file-selector--invalid .ds-file-selector__zone--button:focus-visible {
+  border-color: var(--ds-file-selector-invalid-zone-border-focus);
+  box-shadow: var(--ds-file-selector-invalid-zone-ring-focus);
 }
 .ds-file-selector__zone--button:disabled {
   cursor: not-allowed;

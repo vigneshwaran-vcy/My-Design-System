@@ -8,7 +8,6 @@ export function TimepickerDocs() {
   return (
     <DocSection
       id="timepicker"
-      eyebrow="Components"
       title="Timepicker"
       description="A time field: type any time or pick from a list at a fixed step. Follows the WAI-ARIA editable combobox pattern; the value is a 24-hour &quot;HH:mm&quot; string."
     >
@@ -16,7 +15,7 @@ export function TimepickerDocs() {
 
       <SubSection title="Examples">
         <Example
-          title="Controlled (type “2:07 pm”, “930” or “14:15”; or use ↓)"
+          title="Controlled"
           code={`const [value, setValue] = useState<string | null>('09:30');
 
 <Timepicker label="Start time" value={value} onChange={setValue} />`}

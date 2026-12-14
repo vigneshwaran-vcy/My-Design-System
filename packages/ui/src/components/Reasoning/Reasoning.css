@@ -1,0 +1,148 @@
+/*
+ * Reasoning disclosure. Thinking = AI conic ring spinning + label in AI gradient text with a soft shimmer.
+ * Done = lightbulb + muted label + chevron. The panel is indented behind a 2px rule (plain) or tinted (framed).
+ * Under reduced motion the ring and shimmer stop; the "Thinking…" text still says what is happening.
+ */
+.ds-reasoning {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-space-2);
+  font-family: var(--ds-font-family-sans);
+  font-size: var(--ds-font-size-sm);
+}
+
+.ds-reasoning__trigger {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: var(--ds-space-2);
+  min-height: var(--ds-size-button-sm);
+  margin-inline: calc(var(--ds-space-2) * -1);
+  padding: 0 var(--ds-space-2);
+  border: var(--ds-border-width-thin) solid transparent;
+  border-radius: var(--ds-radius-md);
+  background: transparent;
+  color: var(--ds-reasoning-trigger-text);
+  font: inherit;
+  font-weight: var(--ds-font-weight-medium);
+  line-height: var(--ds-font-line-height-tight);
+  text-align: start;
+  outline: var(--ds-border-width-thin) solid transparent;
+  transition:
+    background-color var(--ds-motion-duration-fast) var(--ds-motion-easing-out),
+    color var(--ds-motion-duration-fast) var(--ds-motion-easing-out);
+}
+button.ds-reasoning__trigger {
+  cursor: pointer;
+}
+button.ds-reasoning__trigger:hover {
+  background-color: var(--ds-reasoning-trigger-bg-hover);
+  color: var(--ds-reasoning-trigger-text-hover);
+}
+button.ds-reasoning__trigger:focus-visible {
+  border-color: var(--ds-reasoning-ring-focus);
+  box-shadow: var(--ds-reasoning-halo-focus);
+}
+.ds-reasoning--sm {
+  font-size: var(--ds-font-size-xs);
+}
+
+.ds-reasoning__mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--ds-size-icon-sm);
+  height: var(--ds-size-icon-sm);
+  flex-shrink: 0;
+}
+
+/* The thinking ring: the AI conic gradient masked to a 2px ring, turning. */
+.ds-reasoning__ring {
+  width: 100%;
+  height: 100%;
+  border-radius: var(--ds-radius-full);
+  background: var(--ds-reasoning-ring-bg);
+  mask: radial-gradient(
+    farthest-side,
+    transparent calc(100% - var(--ds-border-width-thick)),
+    currentColor calc(100% - var(--ds-border-width-thick))
+  );
+  animation: ds-reasoning-spin calc(var(--ds-motion-duration-base) * 4) linear infinite;
+}
+@keyframes ds-reasoning-spin {
+  to {
+    rotate: 1turn;
+  }
+}
+
+/* Thinking label: AI gradient text, swept slowly. */
+.ds-reasoning--thinking .ds-reasoning__label {
+  background: var(--ds-reasoning-thinking-text);
+  background-size: 200% 100%;
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+  animation: ds-reasoning-shimmer calc(var(--ds-motion-duration-base) * 8) linear infinite alternate;
+}
+@keyframes ds-reasoning-shimmer {
+  from {
+    background-position: 0% 0;
+  }
+  to {
+    background-position: 100% 0;
+  }
+}
+
+.ds-reasoning__chevron {
+  transition: rotate var(--ds-motion-duration-fast) var(--ds-motion-easing-out);
+}
+.ds-reasoning--open .ds-reasoning__chevron {
+  rotate: 0.5turn;
+}
+
+.ds-reasoning__panel {
+  padding-inline-start: var(--ds-space-3);
+  border-inline-start: var(--ds-border-width-thick) solid var(--ds-reasoning-rule-border);
+  color: var(--ds-reasoning-panel-text);
+  line-height: var(--ds-font-line-height-normal);
+}
+.ds-reasoning__panel[hidden] {
+  display: none;
+}
+.ds-reasoning__panel > :first-child {
+  margin-top: 0;
+}
+.ds-reasoning__panel > :last-child {
+  margin-bottom: 0;
+}
+
+.ds-reasoning--framed {
+  padding: var(--ds-space-2) var(--ds-space-3);
+  border: var(--ds-border-width-thin) solid transparent;
+  border-radius: var(--ds-radius-control);
+  background-color: var(--ds-reasoning-framed-bg);
+}
+.ds-reasoning--framed .ds-reasoning__panel {
+  padding-inline-start: 0;
+  border-inline-start: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ds-reasoning__ring,
+  .ds-reasoning--thinking .ds-reasoning__label {
+    animation: none;
+  }
+  .ds-reasoning__chevron {
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .ds-reasoning--thinking .ds-reasoning__label {
+    background: none;
+    color: CanvasText;
+  }
+  .ds-reasoning__ring {
+    background: CanvasText;
+  }
+}

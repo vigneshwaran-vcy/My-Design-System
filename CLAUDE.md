@@ -1,8 +1,28 @@
 # My Design System — Rules for Claude
 
+## Master guide: which file to read for which task
+This file is always loaded. The files below are not: before starting a task, read the ones its row lists.
+Read only the sections you need. When two files disagree, this file wins; say so and fix the other one.
+
+| Task | Read first | Then |
+|---|---|---|
+| Create a new component | "Adding a component" below; `DESIGN-SYSTEM.md` §4 (check no existing component already does the job) and §5 | `.claude/skills/wcag-component/SKILL.md` + `references/patterns.md` (its row) |
+| Change an existing component (variant, size, prop, state, restyle) | The component's own `.tsx`, `.css`, test and story; `DESIGN-SYSTEM.md` §4 row for it | `.claude/skills/wcag-component/SKILL.md` for the parts you touch; `WCAG-AUDIT.md` for open issues on that component |
+| Fix an accessibility issue or review a11y | `WCAG-AUDIT.md` (find the row) | `.claude/skills/wcag-component/SKILL.md` + `references/patterns.md`; update the audit row when fixed |
+| Add or change a colour, gradient, shadow or other token | "Tokens" and "How tokens work" below; `packages/tokens/README.md` | `DESIGN-SYSTEM.md` §3 and §7; check contrast as in the WCAG skill §5 |
+| Dark mode / theming question | `DESIGN-SYSTEM.md` §7 | "How tokens work" below |
+| Icons | "Icons" rule below; `DESIGN-SYSTEM.md` §3.7 | — |
+| Which component to use / usage rules | `DESIGN-SYSTEM.md` §4 and §5; "Decisions to keep" below | — |
+| Docs pages, Storybook, playground | `apps/docs/src/*.mdx` (`DesignSystemGuide.mdx` renders `DESIGN-SYSTEM.md`, so edit the .md, not the .mdx) | `README.md` for commands |
+| Install / consume the packages | `packages/ui/README.md`, `packages/tokens/README.md` | — |
+| Release, version bump, changelog | `README.md` "Release workflow"; `.changeset/README.md` | `DESIGN-SYSTEM.md` §8 "Releasing" |
+| Commit / push | Push to `main` on origin; never open PRs | — |
+
+Keep this table current: when you add, rename or remove a guide file, update its row here in the same change.
+
 ## Personality
 Premium flat UI (shadcn, Notion, Align UI): vivid blue accent, solid flat fills, soft neutral shadows with a 1px ring edge,
-soft focus rings, solid popovers. No gloss anywhere (no white top highlights, sheens, glassy blur or glossy gradients) except the premium solid buttons: Primary, Delete and the ChatInput send button keep a faint top sheen (`gradient.accent`/`danger`) and a raised shadow with a top highlight and bottom bevel (`shadow.raised`). Buttons never move on hover or press (no lift, no shrink); hover only changes fill and shadow. Rounded but not bubbly. Still high-contrast text.
+soft focus rings, solid popovers. No gloss anywhere (no white top highlights, sheens, glassy blur or glossy gradients) except the premium solid buttons: Primary, Delete, the status solids (Positive, Warning, Lavender) and the ChatInput send button keep a faint top sheen (`gradient.accent`/`danger`) and a raised shadow with a top highlight and bottom bevel (`shadow.raised`). Buttons never move on hover or press (no lift, no shrink); hover only changes fill and shadow. Rounded but not bubbly. Still high-contrast text.
 
 ## Tokens (single source of truth: packages/tokens)
 - Colors (each a 50–950 ramp): primary 600 #0260FF (vivid blue; white text passes AA at 5.1:1), violet, sky + fuchsia (AI gradient only), pink, gray (cool; light theme), neutral (pure grey; dark theme), success/warn/danger
@@ -21,6 +41,7 @@ soft focus rings, solid popovers. No gloss anywhere (no white top highlights, sh
 - Density: compact by default. Control radius follows height (22 → sm 4, 26–32 → md 8, 36–40 → control 12).
   List rows (menu items, options) are 30; tabs 32 (sm 26); tree rows 26 (sm 22); sidebar nav rows 32 (sm 26) with a 2px gap (sm 1px); table cells pad 8 (sm 4).
   Surfaces pad 12–16: Card sm 12 / md 16 / lg 24 (radius control / lg / xl), Modal 16, Popover and Alert 12.
+  Fields, dropdown triggers and list/menu rows pad at most 8 (space-2) on the left and right at every size; bigger sizes get taller, not wider-padded.
   Field label-to-control gap is 4. Don't add height with padding; pick the next size up instead.
 - Layers (z-index, `--ds-layer-*`): dropdown 10, sticky 20, overlay 30, modal 40, toast 50, tooltip 60 — never write a raw z-index
 - Shadows: surface, surfaceHover, overlay (floating panels: menu, popover, modal, toast), control, controlHover, controlPressed, flat, flatHover, raised, raisedHover, pressed, sm, md, lg, soft, softHover, inset, accent, accentHover, accentActive, danger, dangerHover, dangerActive, focus, focusDanger, glow
@@ -53,7 +74,8 @@ soft focus rings, solid popovers. No gloss anywhere (no white top highlights, sh
   Never set a stroke width on an icon in component CSS.
   Only non-icon graphics stay as inline SVG: Progress ring, Spinner arc, Checkbox tick/dash.
 - Buttons: Primary for the one main action, **Secondary for every other text action** (Cancel, Back, Learn more, menu
-  triggers with text). Ghost is neutral (grey hover, never blue) and only for small icon-only or toolbar controls;
+  triggers with text). Positive / Warning are solid status actions (Approve, Review); Lavender marks new or updated features.
+  `secondary-accent|positive|warning|danger|lavender` keep the flat Secondary look with a coloured label and ring. Ghost is neutral (grey hover, never blue) and only for small icon-only or toolbar controls;
   don't use it for text actions. Modal footers: Secondary (Cancel) then Primary; a modal with a Cancel needs no ×.
 - Every component: variants, sizes, disabled/focus/hover states, a11y (keyboard + ARIA)
 - Every component gets a story and a test
@@ -122,6 +144,8 @@ The tokens build itself fails on a raw colour in a theme, a component token that
 3. `forwardRef`, spread rest props, `variant` + `size` props, visible `:focus-visible` ring
 4. Colours: create `packages/tokens/components/<name>.json` (kebab-case file name = component name) and use `var(--ds-<name>-…)`
 5. Export from `packages/ui/src/index.ts`
+6. Accessibility: follow the `wcag-component` skill (`.claude/skills/wcag-component/SKILL.md`, WCAG 2.2 AA) when
+   creating a component or changing an existing one
 
 ## Commands
 ```
@@ -139,4 +163,5 @@ pnpm build
 - Sidebar is the only app-navigation component (sections, nested items, badges, search, icon rail). No separate VerticalNavigation.
 - Alert, Toast and Prompt share one message style: status tint, soft status-coloured edge, the shared `StatusIcon` disc, semibold title over muted 14px text, quiet × close. Alert's `banner` prop is the full-bleed ribbon for the top of a product.
 - Removable chips are `Pill` (which can also be clickable or a link); `Badge` is a static status/count label.
+- Record rows (media, linked title, actions, key/value details) are `Card` (`variant="plain"` or any surface, `CardHeader compact` + `CardDetails`); there is no separate Tile.
 - Direction arrows (Carousel) are flat: no ring or shadow.

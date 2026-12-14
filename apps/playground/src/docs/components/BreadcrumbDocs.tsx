@@ -12,7 +12,7 @@ const trail = [
 
 export function BreadcrumbDocs() {
   return (
-    <DocSection id="breadcrumb" eyebrow="Components" title="Breadcrumb" description="Shows where the current page sits in the hierarchy and links back up it. The last crumb is the current page; long trails collapse behind an ellipsis.">
+    <DocSection id="breadcrumb" title="Breadcrumb" description="Shows where the current page sits in the hierarchy and links back up it. The last crumb is the current page; long trails collapse behind an ellipsis.">
       <CodeBlock label="Breadcrumb import" code={`import { Breadcrumb, Icon } from '@my-ds/ui';`} />
 
       <SubSection title="Examples">
@@ -35,7 +35,7 @@ export function BreadcrumbDocs() {
           <Breadcrumb items={[{ label: 'Home', href: '#', icon: <Icon name="home" /> }, { label: 'Customers', href: '#' }, { label: 'Acme Corp' }]} />
         </Example>
 
-        <Example title="Collapsed (maxItems=3)" code={`<Breadcrumb items={items} maxItems={3} />`}>
+        <Example title="Collapsed" code={`<Breadcrumb items={items} maxItems={3} />`}>
           <Breadcrumb items={trail} maxItems={3} />
         </Example>
 

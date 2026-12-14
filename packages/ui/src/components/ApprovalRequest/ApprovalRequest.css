@@ -1,0 +1,145 @@
+/*
+ * Approval request: a surface card. ai = 1px AI-gradient edge (border-box, no glow); outlined = neutral ring.
+ * Header: AI-tinted icon tile, semibold title, muted description. Details: tool name and arguments in a code block.
+ * Footer: Secondary Deny then Primary Approve, right-aligned; after a decision, a result line with icon and word.
+ */
+.ds-approval-request {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-space-3);
+  box-sizing: border-box;
+  max-width: var(--ds-size-panel-xl);
+  padding: var(--ds-space-4);
+  border: var(--ds-border-width-thin) solid transparent;
+  border-radius: var(--ds-radius-lg);
+  background-color: var(--ds-approval-request-bg);
+  color: var(--ds-approval-request-text);
+  font-family: var(--ds-font-family-sans);
+  font-size: var(--ds-font-size-sm);
+}
+.ds-approval-request--sm {
+  gap: var(--ds-space-2);
+  padding: var(--ds-space-3);
+  border-radius: var(--ds-radius-control);
+}
+
+.ds-approval-request--ai {
+  background:
+    linear-gradient(var(--ds-approval-request-bg), var(--ds-approval-request-bg)) padding-box,
+    var(--ds-approval-request-ai-edge) border-box;
+  box-shadow: var(--ds-approval-request-shadow);
+}
+.ds-approval-request--outlined {
+  box-shadow: var(--ds-approval-request-outlined-shadow);
+}
+
+.ds-approval-request__header {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--ds-space-3);
+}
+.ds-approval-request__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: var(--ds-size-button-md);
+  height: var(--ds-size-button-md);
+  border-radius: var(--ds-radius-md);
+  background: var(--ds-approval-request-icon-bg);
+  color: var(--ds-approval-request-icon-text);
+}
+.ds-approval-request--sm .ds-approval-request__icon {
+  width: var(--ds-size-button-sm);
+  height: var(--ds-size-button-sm);
+}
+.ds-approval-request__heading {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-space-1);
+  min-width: 0;
+  padding-top: calc((var(--ds-size-button-md) - var(--ds-font-size-sm) * var(--ds-font-line-height-tight)) / 2);
+}
+.ds-approval-request--sm .ds-approval-request__heading {
+  padding-top: calc((var(--ds-size-button-sm) - var(--ds-font-size-sm) * var(--ds-font-line-height-tight)) / 2);
+}
+.ds-approval-request__title {
+  margin: 0;
+  font-size: var(--ds-font-size-sm);
+  font-weight: var(--ds-font-weight-semibold);
+  line-height: var(--ds-font-line-height-tight);
+}
+.ds-approval-request__description {
+  margin: 0;
+  color: var(--ds-approval-request-description-text);
+  line-height: var(--ds-font-line-height-normal);
+}
+
+.ds-approval-request__details {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-space-2);
+}
+.ds-approval-request__tool {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: var(--ds-space-1);
+  margin: 0;
+  padding: 0 var(--ds-space-2);
+  min-height: var(--ds-size-badge-md);
+  border-radius: var(--ds-radius-sm);
+  background-color: var(--ds-approval-request-code-bg);
+  color: var(--ds-approval-request-description-text);
+  font-size: var(--ds-font-size-xs);
+}
+.ds-approval-request__tool code {
+  color: var(--ds-approval-request-text);
+  font-family: var(--ds-font-family-mono);
+}
+.ds-approval-request__code {
+  max-height: var(--ds-size-panel-xs);
+  margin: 0;
+  overflow: auto;
+  padding: var(--ds-space-2) var(--ds-space-3);
+  border: var(--ds-border-width-thin) solid transparent;
+  border-radius: var(--ds-radius-md);
+  background-color: var(--ds-approval-request-code-bg);
+  font-family: var(--ds-font-family-mono);
+  font-size: var(--ds-font-size-xs);
+  line-height: var(--ds-font-line-height-normal);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  outline: var(--ds-border-width-thin) solid transparent;
+}
+.ds-approval-request__code:focus-visible {
+  border-color: var(--ds-approval-request-ring-focus);
+  box-shadow: var(--ds-approval-request-halo-focus);
+}
+
+.ds-approval-request__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--ds-space-2);
+}
+
+.ds-approval-request__result {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: var(--ds-space-1);
+  margin: 0;
+  border-radius: var(--ds-radius-sm);
+  font-weight: var(--ds-font-weight-medium);
+  outline: var(--ds-border-width-thin) solid transparent;
+}
+.ds-approval-request--approved .ds-approval-request__result {
+  color: var(--ds-approval-request-approved-text);
+}
+.ds-approval-request--denied .ds-approval-request__result {
+  color: var(--ds-approval-request-denied-text);
+}
+.ds-approval-request__result:focus-visible {
+  box-shadow: var(--ds-approval-request-halo-focus);
+}

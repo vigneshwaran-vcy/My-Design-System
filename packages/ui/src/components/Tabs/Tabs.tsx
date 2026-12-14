@@ -4,6 +4,7 @@ import {
   useCallback,
   useContext,
   useId,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -28,6 +29,9 @@ interface TabsContextValue {
   size: TabsSize;
   tabId: (value: string) => string;
   panelId: (value: string) => string;
+  /** Mounted TabPanels by value (true = forceMount), so tabs only point `aria-controls` at panels that exist. */
+  panels: Record<string, boolean>;
+  registerPanel: (value: string, forceMount: boolean) => () => void;
 }
 
 const TabsContext = createContext<TabsContextValue | null>(null);
@@ -76,6 +80,18 @@ export const Tabs = forwardRef<HTMLDivElement, TabsProps>(function Tabs(
     [value, selected, onValueChange],
   );
 
+  const [panels, setPanels] = useState<Record<string, boolean>>({});
+  const registerPanel = useCallback((panelValue: string, forceMount: boolean) => {
+    setPanels((prev) => (prev[panelValue] === forceMount ? prev : { ...prev, [panelValue]: forceMount }));
+    return () =>
+      setPanels((prev) => {
+        if (!(panelValue in prev)) return prev;
+        const next = { ...prev };
+        delete next[panelValue];
+        return next;
+      });
+  }, []);
+
   const ctx = useMemo<TabsContextValue>(
     () => ({
       baseId,
@@ -86,8 +102,10 @@ export const Tabs = forwardRef<HTMLDivElement, TabsProps>(function Tabs(
       size,
       tabId: (v) => `ds-tabs-${baseId}-tab-${slug(v)}`,
       panelId: (v) => `ds-tabs-${baseId}-panel-${slug(v)}`,
+      panels,
+      registerPanel,
     }),
-    [baseId, selected, setValue, orientation, variant, size],
+    [baseId, selected, setValue, orientation, variant, size, panels, registerPanel],
   );
 
   return (
@@ -113,9 +131,24 @@ export const Tabs = forwardRef<HTMLDivElement, TabsProps>(function Tabs(
 
 export type TabListProps = HTMLAttributes<HTMLDivElement>;
 
+/**
+ * The value of the tab that holds the list's single Tab stop. Normally the selected tab; when no tab matches
+ * the value or the selected tab is disabled, the first enabled tab, so the list is never unreachable by Tab.
+ */
+const TabStopContext = createContext<string | undefined>(undefined);
+
 export const TabList = forwardRef<HTMLDivElement, TabListProps>(function TabList({ className, onKeyDown, children, ...rest }, ref) {
-  const { orientation, setValue } = useTabsContext('TabList');
+  const { orientation, setValue, value: selectedValue } = useTabsContext('TabList');
   const listRef = useRef<HTMLDivElement | null>(null);
+  const [tabStop, setTabStop] = useState<string | undefined>(selectedValue);
+
+  // Re-checked after every render: tabs can be added, removed or disabled without the list knowing.
+  useLayoutEffect(() => {
+    const enabled = Array.from(listRef.current?.querySelectorAll<HTMLButtonElement>('[role="tab"]:not([disabled])') ?? []);
+    const values = enabled.map((tab) => tab.dataset.value);
+    const next = selectedValue !== undefined && values.includes(selectedValue) ? selectedValue : values[0];
+    if (next !== tabStop) setTabStop(next);
+  });
 
   const setRefs = (node: HTMLDivElement | null) => {
     listRef.current = node;
@@ -166,7 +199,7 @@ export const TabList = forwardRef<HTMLDivElement, TabListProps>(function TabList
       onKeyDown={handleKeyDown}
       {...rest}
     >
-      {children}
+      <TabStopContext.Provider value={tabStop}>{children}</TabStopContext.Provider>
     </div>
   );
 });
@@ -183,8 +216,11 @@ export const Tab = forwardRef<HTMLButtonElement, TabProps>(function Tab(
   { value, icon, badge, disabled, className, children, onClick, ...rest },
   ref,
 ) {
-  const { value: selectedValue, setValue, tabId, panelId } = useTabsContext('Tab');
+  const { value: selectedValue, setValue, tabId, panelId, panels } = useTabsContext('Tab');
+  const tabStop = useContext(TabStopContext);
   const selected = selectedValue === value;
+  // Only reference a panel that is actually in the DOM (selected, or kept mounted with forceMount).
+  const panelRendered = value in panels && (selected || panels[value]);
 
   return (
     <button
@@ -193,8 +229,8 @@ export const Tab = forwardRef<HTMLButtonElement, TabProps>(function Tab(
       type="button"
       role="tab"
       aria-selected={selected}
-      aria-controls={panelId(value)}
-      tabIndex={selected ? 0 : -1}
+      aria-controls={panelRendered ? panelId(value) : undefined}
+      tabIndex={(tabStop === undefined ? selected : tabStop === value) ? 0 : -1}
       disabled={disabled}
       data-value={value}
       data-state={selected ? 'active' : 'inactive'}
@@ -226,8 +262,9 @@ export const TabPanel = forwardRef<HTMLDivElement, TabPanelProps>(function TabPa
   { value, forceMount = false, className, children, ...rest },
   ref,
 ) {
-  const { value: selectedValue, tabId, panelId } = useTabsContext('TabPanel');
+  const { value: selectedValue, tabId, panelId, registerPanel } = useTabsContext('TabPanel');
   const selected = selectedValue === value;
+  useLayoutEffect(() => registerPanel(value, forceMount), [registerPanel, value, forceMount]);
   if (!selected && !forceMount) return null;
 
   return (

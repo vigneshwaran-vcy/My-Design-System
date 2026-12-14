@@ -11,9 +11,8 @@ export function PillDocs() {
   return (
     <DocSection
       id="pill"
-      eyebrow="Components"
       title="Pill"
-      description="A compact, fully rounded token for a status, a tag or a selected value: a record in a lookup, a filter, a recipient. Removable pills sit in a PillContainer, a listbox with one Tab stop and arrow-key navigation."
+      description="A compact, fully rounded token for a status, a tag or a selected value: a record in a lookup, a filter, a recipient. Removable pills sit in a PillContainer, a grid with one Tab stop and arrow-key navigation."
     >
       <CodeBlock label="Pill import" code={`import { Pill, PillContainer } from '@my-ds/ui';`} />
 
@@ -69,12 +68,6 @@ export function PillDocs() {
           <Pill variant="danger" dot label="Offline" />
         </Example>
 
-        <Example title="Sizes — 22 / 26" code={`<Pill size="sm" label="Small" icon="tag" />
-<Pill size="md" label="Medium" icon="tag" />`}>
-          <Pill size="sm" label="Small" icon="tag" onRemove={() => {}} />
-          <Pill size="md" label="Medium" icon="tag" onRemove={() => {}} />
-        </Example>
-
         <Example
           title="Icon or avatar"
           code={`<Pill label="Acme" icon="case" />
@@ -85,7 +78,7 @@ export function PillDocs() {
         </Example>
 
         <Example
-          title="Clickable and linked — filter chips, saved views, tags that open a list"
+          title="Clickable and linked"
           code={`<Pill label="Status: Open" onClick={openFilter} onRemove={clear} />
 <Pill label="Design" variant="accent" href="/tags/design" />`}
         >
@@ -102,7 +95,7 @@ export function PillDocs() {
         </Example>
 
         <Example
-          title="Pill container (Tab in, arrows move, Backspace/Delete remove)"
+          title="Pill container"
           code={`<PillContainer label="Selected accounts">
   {accounts.map((name) => (
     <Pill key={name} label={name} icon="case" onRemove={() => remove(name)} />
@@ -121,10 +114,10 @@ export function PillDocs() {
 
         <Example
           title="Framed container"
-          code={`<PillContainer label="Recipients" variant="framed" size="sm">…</PillContainer>`}
+          code={`<PillContainer label="Recipients" variant="framed">…</PillContainer>`}
         >
           <div className="doc-stack">
-            <PillContainer label="Recipients" variant="framed" size="sm">
+            <PillContainer label="Recipients" variant="framed">
               {people.map((name) => (
                 <Pill
                   key={name}
@@ -145,7 +138,6 @@ export function PillDocs() {
           rows={[
             { name: 'label', type: 'ReactNode', description: 'Visible text and accessible name.' },
             { name: 'variant', type: "'neutral' | 'gray' | 'accent' | 'success' | 'warn' | 'danger' | 'purple' | 'pink' | 'sky' | 'dashed'", default: "'neutral'", description: 'neutral: surface + grey edge (people, countries) · gray: archived · accent: submitted, info · success · warn: in progress, pending · danger: failed, invalid · purple / pink / sky: categories · dashed: empty or not applicable.' },
-            { name: 'size', type: "'sm' | 'md'", default: "'md'", description: '22 / 26. Inside a container, defaults to the container size.' },
             { name: 'icon', type: 'IconName | ReactNode', description: 'Leading decorative icon.' },
             { name: 'avatar', type: 'ReactNode', description: 'Leading avatar or round flag (replaces icon); shrunk to fit.' },
             { name: 'dot', type: 'boolean', default: 'false', description: 'Leading status dot in the text colour (Online, Offline), when there is no avatar or icon.' },
@@ -160,9 +152,8 @@ export function PillDocs() {
         <PropsTable
           caption="PillContainer props (plus native div attributes)"
           rows={[
-            { name: 'label', type: 'string', description: 'Required accessible name of the listbox.' },
+            { name: 'label', type: 'string', description: 'Required accessible name of the grid.' },
             { name: 'variant', type: "'bare' | 'framed'", default: "'bare'", description: 'framed: pills on a tinted frame, like a multi-select selection area.' },
-            { name: 'size', type: "'sm' | 'md'", description: 'Default size of the pills inside.' },
             { name: 'removeHint', type: 'string', default: "'Press Delete or Backspace to remove.'", description: 'Description read with each removable pill.' },
           ]}
         />
@@ -172,10 +163,10 @@ export function PillDocs() {
         <Checklist
           items={[
             'Standalone: the pill is plain text plus a real × <button> labelled "Remove <label>"; Backspace/Delete on it remove too.',
-            'In a PillContainer: role="listbox" (aria-orientation="horizontal") of role="option" pills with a roving tabindex — one Tab stop for the whole set.',
+            'In a PillContainer: role="grid" with one role="row" per pill — a label role="gridcell" (roving tabindex, one Tab stop for the whole set) and a role="gridcell" holding the real remove button. No aria-selected.',
             'Left/Right (and Up/Down) move between pills and wrap; Home/End jump to the ends; Right/Left swap in right-to-left layouts.',
             'Backspace or Delete removes the focused pill; focus moves to the next pill, else the previous one, else the container — it is never lost.',
-            'Each removable option is described by a hidden "Press Delete or Backspace to remove." hint; the × buttons are tabindex="-1" to avoid extra stops.',
+            'Each removable pill\'s label cell is described by a hidden "Press Delete or Backspace to remove." hint; the × buttons are tabindex="-1" to avoid extra stops.',
             'Focus ring (1px border-focus + shadow-focus) on :focus-visible; a transparent border keeps an edge in forced-colors mode.',
             'Colour is never the only signal: status pills carry a word (and usually an icon), and the dot is decorative (aria-hidden).',
           ]}

@@ -5,7 +5,7 @@ const row = { display: 'flex', alignItems: 'center', justifyContent: 'space-betw
 
 export function KbdDocs() {
   return (
-    <DocSection id="kbd" eyebrow="Components" title="Kbd" description="A keycap for keyboard shortcuts in menus, tooltips and command palettes. Pass keys for a combination; common names become their symbol with the full word for screen readers.">
+    <DocSection id="kbd" title="Kbd" description="A keycap for keyboard shortcuts in menus, tooltips and command palettes. Pass keys for a combination; common names become their symbol with the full word for screen readers.">
       <CodeBlock label="Kbd import" code={`import { Kbd } from '@my-ds/ui';`} />
 
       <SubSection title="Examples">
@@ -67,7 +67,7 @@ resolveKey('cmd'); // { symbol: '⌘', label: 'Command' }`}
         <Checklist
           items={[
             'Renders a real <kbd> element per key, so the semantics survive copy and assistive tech.',
-            'Symbol keys carry aria-label with the full word (⌘ → "Command", ⇧ → "Shift"); letters are read as-is.',
+            'Symbol keys include visually hidden text with the full word (⌘ → "Command", ⇧ → "Shift"), so screen readers speak them; letters are read as-is.',
             'Separators are aria-hidden; the keys alone describe the shortcut.',
             'Kbd is static — it never receives focus. Put the shortcut in the item\'s tooltip or label text as well if the shortcut matters.',
           ]}

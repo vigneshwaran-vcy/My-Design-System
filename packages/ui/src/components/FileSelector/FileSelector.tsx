@@ -111,6 +111,13 @@ export const FileSelector = forwardRef<HTMLInputElement, FileSelectorProps>(func
 
   const [files, setFiles] = useControllableState<File[]>(filesProp, defaultFiles, onChange);
   const [dragging, setDragging] = useState(false);
+  // Polite status for changes the user can't see from where focus is (picker closes, list updates).
+  const [announcement, setAnnouncement] = useState('');
+  const commit = (next: File[], message: string) => {
+    setFiles(next);
+    setAnnouncement(message);
+  };
+  const countMessage = (n: number) => `${n} ${n === 1 ? 'file' : 'files'} selected`;
   const dragDepth = useRef(0);
   const inputRef = useRef<HTMLInputElement | null>(null);
 
@@ -123,11 +130,12 @@ export const FileSelector = forwardRef<HTMLInputElement, FileSelectorProps>(func
   const add = (incoming: File[]) => {
     if (!incoming.length) return;
     if (!multiple) {
-      setFiles([incoming[0]]);
+      commit([incoming[0]], countMessage(1));
       return;
     }
     const seen = new Set(files.map(fileKey));
-    setFiles([...files, ...incoming.filter((f) => !seen.has(fileKey(f)))]);
+    const next = [...files, ...incoming.filter((f) => !seen.has(fileKey(f)))];
+    commit(next, countMessage(next.length));
   };
 
   const handleInput = (event: ChangeEvent<HTMLInputElement>) => {
@@ -149,7 +157,8 @@ export const FileSelector = forwardRef<HTMLInputElement, FileSelectorProps>(func
   };
 
   const remove = (file: File) => {
-    setFiles(files.filter((f) => f !== file));
+    const next = files.filter((f) => f !== file);
+    commit(next, `${file.name} removed, ${countMessage(next.length)}`);
     document.getElementById(buttonId)?.focus();
   };
 
@@ -187,6 +196,8 @@ export const FileSelector = forwardRef<HTMLInputElement, FileSelectorProps>(func
       <span id={labelId} className={cx('ds-field__label', hideLabel && 'ds-visually-hidden')}>
         {label}
         {required && <span className="ds-field__required" aria-hidden="true"> *</span>}
+        {/* The visible control is named by this span, so it carries the required state in words. */}
+        {required && <span className="ds-visually-hidden"> (required)</span>}
       </span>
       <input
         ref={setRefs}
@@ -222,7 +233,7 @@ export const FileSelector = forwardRef<HTMLInputElement, FileSelectorProps>(func
           onClick={() => inputRef.current?.click()}
           {...dragProps}
         >
-          <Icon name="cloud-upload" className="ds-file-selector__zone-icon" />
+          <Icon name="cloud-upload" tone="duotone" className="ds-file-selector__zone-icon" />
           <span id={`${buttonId}-text`} className="ds-file-selector__zone-text">
             <span className="ds-file-selector__zone-action">{text}</span>{' '}
             <span className="ds-file-selector__drop-label">{dropLabel}</span>
@@ -259,7 +270,7 @@ export const FileSelector = forwardRef<HTMLInputElement, FileSelectorProps>(func
           {files.map((file) => (
             <li key={fileKey(file)} className="ds-file-selector__file">
               <span className="ds-file-selector__file-icon" aria-hidden="true">
-                <Icon name="file-text" />
+                <Icon name="file-text" tone="duotone" />
               </span>
               <span className="ds-file-selector__file-text">
                 <span className="ds-file-selector__file-name">{file.name}</span>
@@ -279,6 +290,9 @@ export const FileSelector = forwardRef<HTMLInputElement, FileSelectorProps>(func
           ))}
         </ul>
       )}
+      <span className="ds-visually-hidden" aria-live="polite">
+        {announcement}
+      </span>
       {hint && (
         <p id={hintId} className="ds-field__hint">
           {hint}

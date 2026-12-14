@@ -2,12 +2,15 @@ import { forwardRef, type HTMLAttributes, type ReactNode } from 'react';
 import { cx } from '../../utils/cx';
 import './Badge.css';
 
-export type BadgeVariant = 'neutral' | 'accent' | 'success' | 'warn' | 'danger' | 'outline';
+export type BadgeVariant = 'neutral' | 'accent' | 'success' | 'warn' | 'danger' | 'outline' | 'ai';
 export type BadgeAppearance = 'subtle' | 'solid';
 export type BadgeSize = 'sm' | 'md';
 
 export interface BadgeProps extends HTMLAttributes<HTMLSpanElement> {
-  /** Colour intent. `outline` is a neutral ring with no fill. */
+  /**
+   * Colour intent. `outline` is a neutral ring with no fill. `ai` marks AI-generated content: the AI tint with
+   * gradient text, in both appearances (white text on the AI gradient would fail contrast at its light sky end).
+   */
   variant?: BadgeVariant;
   /** `subtle` = tinted fill with coloured text; `solid` = full colour fill with on-colour text. */
   appearance?: BadgeAppearance;

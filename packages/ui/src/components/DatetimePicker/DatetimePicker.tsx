@@ -89,6 +89,7 @@ export const DatetimePicker = forwardRef<HTMLDivElement, DatetimePickerProps>(fu
   const labelId = `${groupId}-label`;
   const hintId = hint ? `${groupId}-hint` : undefined;
   const errorId = error ? `${groupId}-error` : undefined;
+  // Hint and error describe each inner field (not also the group), so they are announced once, on the field.
   const describedBy = [hintId, errorId].filter(Boolean).join(' ') || undefined;
 
   const [internalValue, setInternalValue] = useState(defaultValue);
@@ -127,7 +128,6 @@ export const DatetimePicker = forwardRef<HTMLDivElement, DatetimePickerProps>(fu
       id={groupId}
       role="group"
       aria-labelledby={labelId}
-      aria-describedby={describedBy}
       className={cx('ds-field', 'ds-datetimepicker', disabled && 'ds-field--disabled', className)}
       {...rest}
     >

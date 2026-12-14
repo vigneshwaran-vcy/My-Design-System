@@ -1,0 +1,146 @@
+/*
+ * Suggested prompts.
+ *   chip  flat rounded buttons (ring + small shadow, like Secondary) that wrap onto new lines
+ *   card  surface tiles in a responsive grid, an AI-tinted icon tile, title and muted description
+ * Hover changes fill and shadow only; nothing moves.
+ */
+.ds-prompt-suggestions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-space-2);
+  font-family: var(--ds-font-family-sans);
+}
+
+.ds-prompt-suggestions__label {
+  margin: 0;
+  color: var(--ds-prompt-suggestions-label-text);
+  font-size: var(--ds-font-size-xs);
+  font-weight: var(--ds-font-weight-medium);
+  line-height: var(--ds-font-line-height-tight);
+}
+
+.ds-prompt-suggestions__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ds-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ds-prompt-suggestions--card .ds-prompt-suggestions__list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--ds-size-panel-xs)), 1fr));
+}
+
+.ds-prompt-suggestions__item {
+  display: flex;
+  min-width: 0;
+}
+
+.ds-prompt-suggestions__button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ds-space-2);
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: var(--ds-size-button-md);
+  padding: 0 var(--ds-space-3);
+  border: var(--ds-border-width-thin) solid transparent;
+  border-radius: var(--ds-radius-full);
+  background-color: var(--ds-prompt-suggestions-bg);
+  color: var(--ds-prompt-suggestions-text);
+  box-shadow: var(--ds-prompt-suggestions-shadow);
+  font: inherit;
+  font-size: var(--ds-font-size-sm);
+  font-weight: var(--ds-font-weight-medium);
+  line-height: var(--ds-font-line-height-tight);
+  text-align: start;
+  cursor: pointer;
+  outline: var(--ds-border-width-thin) solid transparent;
+  transition:
+    background-color var(--ds-motion-duration-fast) var(--ds-motion-easing-out),
+    box-shadow var(--ds-motion-duration-fast) var(--ds-motion-easing-out);
+}
+.ds-prompt-suggestions--sm .ds-prompt-suggestions__button {
+  min-height: var(--ds-size-button-sm);
+  padding: 0 var(--ds-space-2);
+  gap: var(--ds-space-1);
+}
+.ds-prompt-suggestions__button:hover:not(:disabled) {
+  background-color: var(--ds-prompt-suggestions-bg-hover);
+  box-shadow: var(--ds-prompt-suggestions-shadow-hover);
+}
+.ds-prompt-suggestions__button:active:not(:disabled) {
+  background-color: var(--ds-prompt-suggestions-bg-active);
+}
+.ds-prompt-suggestions__button:focus-visible {
+  border-color: var(--ds-prompt-suggestions-ring-focus);
+  box-shadow: var(--ds-prompt-suggestions-shadow), var(--ds-prompt-suggestions-halo-focus);
+}
+.ds-prompt-suggestions__button:disabled {
+  color: var(--ds-prompt-suggestions-text-disabled);
+  cursor: not-allowed;
+}
+
+.ds-prompt-suggestions__icon {
+  display: inline-flex;
+  flex-shrink: 0;
+  color: var(--ds-prompt-suggestions-icon-text);
+}
+
+.ds-prompt-suggestions__text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-space-1);
+  min-width: 0;
+}
+.ds-prompt-suggestions--chip .ds-prompt-suggestions__title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Card */
+.ds-prompt-suggestions--card .ds-prompt-suggestions__item {
+  display: flex;
+}
+.ds-prompt-suggestions--card .ds-prompt-suggestions__button {
+  flex: 1 1 auto;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--ds-space-3);
+  padding: var(--ds-space-4);
+  border-radius: var(--ds-radius-lg);
+  background-color: var(--ds-prompt-suggestions-card-bg);
+  box-shadow: var(--ds-prompt-suggestions-card-shadow);
+}
+.ds-prompt-suggestions--card.ds-prompt-suggestions--sm .ds-prompt-suggestions__button {
+  gap: var(--ds-space-2);
+  padding: var(--ds-space-3);
+  border-radius: var(--ds-radius-control);
+}
+.ds-prompt-suggestions--card .ds-prompt-suggestions__button:hover:not(:disabled) {
+  background-color: var(--ds-prompt-suggestions-card-bg);
+  box-shadow: var(--ds-prompt-suggestions-card-shadow-hover);
+}
+.ds-prompt-suggestions--card .ds-prompt-suggestions__button:focus-visible {
+  box-shadow: var(--ds-prompt-suggestions-card-shadow), var(--ds-prompt-suggestions-halo-focus);
+}
+.ds-prompt-suggestions--card .ds-prompt-suggestions__icon {
+  align-items: center;
+  justify-content: center;
+  width: var(--ds-size-button-md);
+  height: var(--ds-size-button-md);
+  border-radius: var(--ds-radius-md);
+  background: var(--ds-prompt-suggestions-card-icon-bg);
+  color: var(--ds-prompt-suggestions-card-icon-text);
+}
+.ds-prompt-suggestions--card.ds-prompt-suggestions--sm .ds-prompt-suggestions__icon {
+  width: var(--ds-size-button-sm);
+  height: var(--ds-size-button-sm);
+}
+.ds-prompt-suggestions--card .ds-prompt-suggestions__description {
+  color: var(--ds-prompt-suggestions-description-text);
+  font-weight: var(--ds-font-weight-regular);
+  line-height: var(--ds-font-line-height-normal);
+}

@@ -29,7 +29,6 @@
   line-height: var(--ds-font-line-height-normal);
   text-align: start;
   overflow-wrap: anywhere;
-  pointer-events: none;
   animation: ds-tooltip-in var(--ds-motion-duration-fast) var(--ds-motion-easing-out);
 }
 .ds-tooltip__bubble[hidden] {
@@ -60,6 +59,40 @@
   top: 50%;
   translate: 0 -50%;
   transform-origin: center left;
+}
+
+/*
+ * Hover bridge: a transparent strip across the gap between trigger and bubble, so moving the pointer onto the
+ * bubble never leaves the wrapper (1.4.13 Hoverable). The arrow uses ::after, so the bridge takes ::before.
+ */
+.ds-tooltip__bubble::before {
+  content: '';
+  position: absolute;
+  --tooltip-bridge: calc(var(--tooltip-offset) + var(--tooltip-arrow) + var(--ds-border-width-thin));
+}
+.ds-tooltip--top > .ds-tooltip__bubble::before {
+  top: 100%;
+  left: 0;
+  right: 0;
+  height: var(--tooltip-bridge);
+}
+.ds-tooltip--bottom > .ds-tooltip__bubble::before {
+  bottom: 100%;
+  left: 0;
+  right: 0;
+  height: var(--tooltip-bridge);
+}
+.ds-tooltip--left > .ds-tooltip__bubble::before {
+  left: 100%;
+  top: 0;
+  bottom: 0;
+  width: var(--tooltip-bridge);
+}
+.ds-tooltip--right > .ds-tooltip__bubble::before {
+  right: 100%;
+  top: 0;
+  bottom: 0;
+  width: var(--tooltip-bridge);
 }
 
 /*

@@ -6,6 +6,9 @@ import { Modal, type ModalProps } from '../Modal';
 import './Prompt.css';
 
 export type PromptVariant = 'info' | 'warn' | 'danger' | 'success';
+
+/** Spoken severity: the icon is the only signal of it, so it is named and starts the dialog's name (1.3.1). */
+const SEVERITY: Record<PromptVariant, string> = { info: 'Info', warn: 'Warning', danger: 'Error', success: 'Success' };
 export type PromptSize = 'sm' | 'md';
 
 export interface PromptProps extends Omit<ModalProps, 'size' | 'title' | 'onClose' | 'dismissible'> {
@@ -104,7 +107,7 @@ export const Prompt = forwardRef<HTMLDivElement, PromptProps>(function Prompt(
       size={size}
       title={
         <span className="ds-prompt__heading">
-          <StatusIcon variant={variant} size={iconSize} className="ds-prompt__icon" />
+          <StatusIcon variant={variant} size={iconSize} label={SEVERITY[variant]} className="ds-prompt__icon" />
           <span className="ds-prompt__title">{title}</span>
         </span>
       }

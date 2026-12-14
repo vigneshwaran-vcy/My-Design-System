@@ -119,8 +119,8 @@ describe('Calendar', () => {
         onChange={onChange}
       />,
     );
-    expect(screen.getByRole('button', { name: 'Previous month' })).toBeDisabled();
-    expect(screen.getByRole('button', { name: 'Next month' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Previous month' })).toHaveAttribute('aria-disabled', 'true');
+    expect(screen.getByRole('button', { name: 'Next month' })).toHaveAttribute('aria-disabled', 'true');
     expect(day('November 9, 2026')).toHaveAttribute('aria-disabled', 'true');
     expect(day('November 18, 2026')).toHaveAttribute('aria-disabled', 'true');
     await user.click(day('November 9, 2026'));
@@ -135,6 +135,22 @@ describe('Calendar', () => {
     expect(day('November 25, 2026')).toHaveFocus();
   });
 
+  it('keeps focus on Next month when it reaches the max month', async () => {
+    const user = userEvent.setup();
+    render(<Calendar locale="en-US" max={new Date(2026, 11, 20)} />);
+    const next = screen.getByRole('button', { name: 'Next month' });
+    next.focus();
+    await user.keyboard('{Enter}');
+    expect(screen.getByRole('heading', { name: 'December 2026' })).toBeInTheDocument();
+    expect(next).toHaveFocus();
+    expect(next).toHaveAttribute('aria-disabled', 'true');
+    expect(next).not.toBeDisabled();
+    // Activating it again at the limit does nothing.
+    await user.keyboard('{Enter}');
+    await user.click(screen.getByRole('button', { name: 'Next year' }));
+    expect(screen.getByRole('heading', { name: 'December 2026' })).toBeInTheDocument();
+  });
+
   it('selects a range with start, end and in-range styling', async () => {
     const user = userEvent.setup();
     const onRangeChange = vi.fn();
@@ -144,8 +160,10 @@ describe('Calendar', () => {
     expect(onRangeChange).toHaveBeenLastCalledWith({ start: new Date(2026, 10, 20), end: null });
     await user.click(day('November 16, 2026'));
     expect(onRangeChange).toHaveBeenLastCalledWith({ start: new Date(2026, 10, 16), end: new Date(2026, 10, 20) });
-    expect(day('November 16, 2026').closest('td')).toHaveClass('ds-calendar__cell--range-start');
-    expect(day('November 20, 2026').closest('td')).toHaveClass('ds-calendar__cell--range-end');
+    const start = screen.getByRole('button', { name: 'Monday, November 16, 2026, start of range' });
+    const end = screen.getByRole('button', { name: 'Friday, November 20, 2026, end of range' });
+    expect(start.closest('td')).toHaveClass('ds-calendar__cell--range-start');
+    expect(end.closest('td')).toHaveClass('ds-calendar__cell--range-end');
     expect(day('November 18, 2026').closest('td')).toHaveClass('ds-calendar__cell--in-range');
     expect(day('November 18, 2026').closest('td')).toHaveAttribute('aria-selected', 'true');
     expect(day('November 21, 2026').closest('td')).toHaveAttribute('aria-selected', 'false');

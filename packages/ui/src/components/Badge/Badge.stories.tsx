@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react';
 import { Icon } from '../Icon';
 import { Badge } from './Badge';
 
-const variants = ['neutral', 'accent', 'success', 'warn', 'danger', 'outline'] as const;
+const variants = ['neutral', 'accent', 'success', 'warn', 'danger', 'outline', 'ai'] as const;
 
 const meta = {
   title: 'Components/Badge',
@@ -68,4 +68,9 @@ export const WithDot: Story = {
 
 export const WithIcon: Story = {
   args: { icon: <Icon name="star" />, variant: 'accent', children: 'Featured' },
+};
+
+/** Marks AI-generated content: the AI tint with gradient text. Only for AI features. */
+export const Ai: Story = {
+  args: { variant: 'ai', icon: <Icon name="stars" />, children: 'AI generated' },
 };

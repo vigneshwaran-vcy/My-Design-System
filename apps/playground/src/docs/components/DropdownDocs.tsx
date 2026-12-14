@@ -22,12 +22,12 @@ export function DropdownDocs() {
   const [submitted, setSubmitted] = useState<string>();
 
   return (
-    <DocSection id="dropdown" eyebrow="Components" title="Dropdown" description="Pick one option from a short list. Follows the WAI-ARIA select-only combobox pattern, so it behaves like a native select with full styling control.">
+    <DocSection id="dropdown" title="Dropdown" description="Pick one option from a short list. Follows the WAI-ARIA select-only combobox pattern, so it behaves like a native select with full styling control.">
       <CodeBlock label="Dropdown import" code={`import { Dropdown, type DropdownOption } from '@my-ds/ui';`} />
 
       <SubSection title="Examples">
         <Example
-          title="Controlled (try the keyboard: arrows, Home/End, type a letter)"
+          title="Controlled"
           code={`const options = [
   { value: 'apple', label: 'Apple' },
   { value: 'banana', label: 'Banana' },

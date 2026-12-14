@@ -5,7 +5,6 @@ export function StatusIconDocs() {
   return (
     <DocSection
       id="status-icon"
-      eyebrow="Components"
       title="Status icon"
       description="The one status mark for overlays and messages: a flat solid disc in the status colour with a plain on-colour glyph. Toast and Prompt use it, and so should any banner or notice, so every message reads the same."
     >
@@ -28,11 +27,13 @@ export function StatusIconDocs() {
         </Example>
 
         <Example
-          title="Sizes — sm 24 / 12 · md 26 / 16 · lg 32 / 20 (disc / glyph)"
-          code={`<StatusIcon size="sm" />
+          title="Sizes"
+          code={`<StatusIcon size="xs" />
+<StatusIcon size="sm" />
 <StatusIcon size="md" />
 <StatusIcon size="lg" />`}
         >
+          <StatusIcon size="xs" />
           <StatusIcon size="sm" />
           <StatusIcon size="md" />
           <StatusIcon size="lg" />
@@ -40,9 +41,9 @@ export function StatusIconDocs() {
 
         <Example
           title="Where each size is used"
-          code={`// md: Toast, banners and notices (matches a small ButtonIcon)
-// lg: Prompt and modal headers
-// sm: dense lists`}
+          code={`// xs / sm: Toast and Alert, growing with their content (a banner uses xs)
+// md: a toast with an action (matches a small ButtonIcon)
+// lg: Prompt and modal headers`}
         >
           <StatusIcon size="md" variant="success" label="Saved" />
           <StatusIcon size="lg" variant="warn" label="Warning" />
@@ -54,7 +55,7 @@ export function StatusIconDocs() {
           caption="StatusIcon props (rest props, className and ref go to the span)"
           rows={[
             { name: 'variant', type: "'neutral' | 'info' | 'success' | 'warn' | 'danger'", default: "'info'", description: 'Picks the disc colour and the default glyph.' },
-            { name: 'size', type: "'sm' | 'md' | 'lg'", default: "'md'", description: 'Disc and glyph size, on the icon-button scale.' },
+            { name: 'size', type: "'xs' | 'sm' | 'md' | 'lg'", default: "'md'", description: 'Disc and glyph size, on the icon-button scale.' },
             { name: 'icon', type: 'IconName', description: 'Overrides the variant’s glyph.' },
             { name: 'label', type: 'string', description: 'Accessible name. Without it the icon is decorative and hidden from assistive tech.' },
           ]}

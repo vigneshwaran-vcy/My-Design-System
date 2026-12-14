@@ -1,0 +1,99 @@
+/*
+ * The conversation log. It fills its parent's height and scrolls; give the parent a height (or flex: 1).
+ * framed: the tinted frame (bg-frame, space-3 padding, radius xl) around an inset surface.
+ */
+.ds-chat-thread {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  height: 100%;
+  font-family: var(--ds-font-family-sans);
+}
+
+.ds-chat-thread__scroller {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: var(--ds-border-width-thin) solid transparent;
+  border-radius: var(--ds-radius-md);
+  outline: var(--ds-border-width-thin) solid transparent;
+  transition: box-shadow var(--ds-motion-duration-fast) var(--ds-motion-easing-out);
+}
+.ds-chat-thread__scroller:focus-visible {
+  border-color: var(--ds-chat-thread-ring-focus);
+  box-shadow: var(--ds-chat-thread-halo-focus);
+}
+
+.ds-chat-thread__list {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  min-height: 100%;
+  gap: var(--ds-space-6);
+  padding: var(--ds-space-4);
+}
+.ds-chat-thread--sm .ds-chat-thread__list {
+  gap: var(--ds-space-4);
+  padding: var(--ds-space-3);
+}
+
+.ds-chat-thread__empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  flex: 1 1 auto;
+  color: var(--ds-chat-thread-empty-text);
+}
+
+.ds-chat-thread--framed {
+  padding: var(--ds-space-3);
+  border-radius: var(--ds-radius-xl);
+  background-color: var(--ds-chat-thread-frame-bg);
+}
+.ds-chat-thread--framed .ds-chat-thread__scroller {
+  border-radius: calc(var(--ds-radius-xl) - var(--ds-space-3));
+  background-color: var(--ds-chat-thread-surface-bg);
+  box-shadow: var(--ds-chat-thread-surface-shadow);
+}
+.ds-chat-thread--framed .ds-chat-thread__scroller:focus-visible {
+  box-shadow: var(--ds-chat-thread-surface-shadow), var(--ds-chat-thread-halo-focus);
+}
+
+/* "Jump to latest": a small floating pill over the bottom of the log. */
+.ds-chat-thread__jump {
+  position: absolute;
+  inset-inline-start: 50%;
+  bottom: var(--ds-space-4);
+  translate: -50% 0;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ds-space-1);
+  height: var(--ds-size-button-sm);
+  padding-inline: var(--ds-space-3);
+  border: var(--ds-border-width-thin) solid transparent;
+  border-radius: var(--ds-radius-full);
+  background-color: var(--ds-chat-thread-jump-bg);
+  color: var(--ds-chat-thread-jump-text);
+  box-shadow: var(--ds-chat-thread-jump-shadow);
+  font: inherit;
+  font-size: var(--ds-font-size-xs);
+  font-weight: var(--ds-font-weight-medium);
+  cursor: pointer;
+  outline: var(--ds-border-width-thin) solid transparent;
+  transition:
+    background-color var(--ds-motion-duration-fast) var(--ds-motion-easing-out),
+    box-shadow var(--ds-motion-duration-fast) var(--ds-motion-easing-out);
+}
+.ds-chat-thread--framed .ds-chat-thread__jump {
+  bottom: var(--ds-space-6);
+}
+.ds-chat-thread__jump:hover {
+  background-color: var(--ds-chat-thread-jump-bg-hover);
+}
+.ds-chat-thread__jump:focus-visible {
+  box-shadow: var(--ds-chat-thread-jump-shadow), var(--ds-chat-thread-halo-focus);
+}

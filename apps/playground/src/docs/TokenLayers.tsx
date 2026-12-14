@@ -134,7 +134,6 @@ export function TokenLayers() {
   return (
     <DocSection
       id="layers"
-      eyebrow="Foundations"
       title="Token layers"
       description={
         <>

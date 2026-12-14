@@ -11,6 +11,8 @@
   --carousel-dot: var(--ds-space-2);
   --carousel-dot-active: var(--ds-space-6);
   --carousel-dot-hit: var(--ds-size-button-sm);
+  /* 2.5.8 Target Size: every dot button is at least 24×24 around its small visible mark. */
+  --carousel-dot-target: var(--ds-size-icon-lg);
   display: flex;
   flex-direction: column;
   gap: var(--ds-space-3);
@@ -20,8 +22,30 @@
 .ds-carousel--sm {
   --carousel-dot: var(--ds-space-1);
   --carousel-dot-active: var(--ds-space-4);
-  --carousel-dot-hit: var(--ds-size-button-xs);
+  --carousel-dot-hit: var(--ds-size-icon-lg);
   gap: var(--ds-space-2);
+}
+/*
+ * With autoplay the rotation control comes first in the DOM (before the slides) but still sits at the start
+ * of the controls row: the bottom row is [rotation][prev · dots · next], centred as one group.
+ */
+.ds-carousel--rotation {
+  display: grid;
+  grid-template-columns: 1fr auto auto 1fr;
+  grid-template-areas:
+    'viewport viewport viewport viewport'
+    '. rotation controls .';
+  column-gap: var(--ds-space-2);
+}
+.ds-carousel--rotation > .ds-carousel__viewport {
+  grid-area: viewport;
+}
+.ds-carousel--rotation > .ds-carousel__rotation {
+  grid-area: rotation;
+  align-self: center;
+}
+.ds-carousel--rotation > .ds-carousel__controls {
+  grid-area: controls;
 }
 .ds-carousel--framed {
   --carousel-radius: calc(var(--ds-radius-xl) - var(--ds-space-3));
@@ -57,7 +81,7 @@
   gap: var(--ds-space-2);
 }
 
-/* Square icon buttons (previous / next / rotation): flat soft fills with no ring or shadow, since a direction arrow needs no depth. */
+/* Square icon buttons (previous / next / rotation): ghost, so just the icon at rest and a grey fill on hover. */
 .ds-carousel .ds-carousel__control {
   min-width: var(--ds-size-button-sm);
   padding-inline: 0;
@@ -84,6 +108,8 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  box-sizing: border-box;
+  min-width: var(--carousel-dot-target);
   height: var(--carousel-dot-hit);
   margin: 0;
   padding: 0 var(--ds-space-1);

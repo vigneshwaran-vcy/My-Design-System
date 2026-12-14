@@ -12,5 +12,6 @@
   "icon-text": "{color.text.muted}",
   "shortcut-text": "{color.text.muted}",
   "separator-bg": "{color.border.default}",
-  "label-text": "{color.text.muted}"
+  "label-text": "{color.text.muted}",
+  "check-text": "{color.text.default}"
 }
