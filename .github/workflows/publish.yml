@@ -4,9 +4,14 @@ on:
   push:
     tags: ['v*']
 
+permissions:
+  contents: read
+
 jobs:
   publish:
     runs-on: ubuntu-latest
+    # The "npm" environment requires the owner's approval before this job can read NPM_TOKEN.
+    environment: npm
     permissions:
       contents: read
     steps:
@@ -20,6 +25,7 @@ jobs:
           cache: pnpm
           registry-url: https://registry.npmjs.org
       - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck
       - run: pnpm test
       - run: pnpm --filter "./packages/**" build
       - run: pnpm --filter "./packages/**" publish --no-git-checks

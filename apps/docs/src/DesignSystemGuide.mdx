@@ -3,8 +3,8 @@ import guide from '../../../DESIGN-SYSTEM.md?raw';
 
 <Meta title="Design system guide" />
 
-{/* The repository's DESIGN-SYSTEM.md, so this page always matches the file. Repo-relative links point at GitHub. */}
+{/* The repository's DESIGN-SYSTEM.md, so this page always matches the file. Repo-relative links point at GitHub. Raw HTML in the file is shown as text, never rendered. */}
 
-<Markdown>
+<Markdown options={{ disableParsingRawHTML: true }}>
   {guide.replace(/\]\((?!https?:|#)([^)]+)\)/g, '](https://github.com/vigneshwaran-vcy/My-Design-System/blob/main/$1)')}
 </Markdown>

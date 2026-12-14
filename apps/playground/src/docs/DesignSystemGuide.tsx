@@ -3,6 +3,7 @@ import { useMemo, type MouseEvent } from 'react';
 // The guide is the repository's own DESIGN-SYSTEM.md, so this page always matches the file.
 import source from '../../../../DESIGN-SYSTEM.md?raw';
 import { DocSection } from './DocBlocks';
+import { sanitizeHtml } from './sanitize';
 
 const REPO = 'https://github.com/vigneshwaran-vcy/My-Design-System/blob/main/';
 const ID_PREFIX = 'guide-';
@@ -24,12 +25,14 @@ function render(markdown: string): string {
   const body = markdown.replace(/^# .*\n/, '');
   const doc = new DOMParser().parseFromString(`<div>${marked.parse(body, { async: false })}</div>`, 'text/html');
   const root = doc.body.firstElementChild as HTMLElement;
+  sanitizeHtml(root);
 
   root.querySelectorAll('h2, h3, h4').forEach((h) => {
     h.id = ID_PREFIX + slug(h.textContent ?? '');
   });
   root.querySelectorAll('a').forEach((a) => {
     const href = a.getAttribute('href') ?? '';
+    if (!href) return;
     if (href.startsWith('#')) {
       a.dataset.anchor = ID_PREFIX + href.slice(1);
     } else {
@@ -69,7 +72,7 @@ export function DesignSystemGuide() {
 
   return (
     <DocSection id="guide" title="Design system guide">
-      {/* Trusted content: the repository's own Markdown file, bundled with the site. */}
+      {/* The repository's own Markdown file, bundled with the site and sanitised in render(). */}
       <div className="doc-guide" onClick={onClick} dangerouslySetInnerHTML={{ __html: html }} />
     </DocSection>
   );
