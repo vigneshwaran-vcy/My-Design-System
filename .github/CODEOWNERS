@@ -1,0 +1,10 @@
+# Every change needs the maintainer's review. The lines below are listed separately so they stay owned even if
+# the default line is ever relaxed: CI and release workflows, the token guardrails and the security policy.
+*                                   @vigneshwaran-vcy
+/.github/                           @vigneshwaran-vcy
+/packages/tokens/scripts/           @vigneshwaran-vcy
+/packages/ui/src/test/              @vigneshwaran-vcy
+/packages/ui/src/utils/safeHref.ts  @vigneshwaran-vcy
+/.claude/                           @vigneshwaran-vcy
+/SECURITY.md                        @vigneshwaran-vcy
+/CLAUDE.md                          @vigneshwaran-vcy
