@@ -1,0 +1,20 @@
+/*
+ * The action row under a message: ButtonIcons in a toolbar.
+ *   bare    icons on the page (default)
+ *   framed  a small surface strip with a ring edge, for actions floating over content
+ */
+.ds-message-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ds-space-1);
+  max-width: 100%;
+  flex-wrap: wrap;
+}
+
+.ds-message-actions--framed {
+  padding: calc(var(--ds-space-1) / 2);
+  border: var(--ds-border-width-thin) solid transparent;
+  border-radius: var(--ds-radius-control);
+  background-color: var(--ds-message-actions-framed-bg);
+  box-shadow: var(--ds-message-actions-framed-shadow);
+}

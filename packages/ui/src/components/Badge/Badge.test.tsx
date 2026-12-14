@@ -41,3 +41,11 @@ describe('Badge', () => {
     expect(ref.current).toHaveAttribute('title', 'hi');
   });
 });
+
+describe('Badge ai variant', () => {
+  it('marks AI content with the ai class and keeps its text', () => {
+    render(<Badge variant="ai">AI generated</Badge>);
+    const badge = screen.getByText('AI generated').closest('.ds-badge');
+    expect(badge).toHaveClass('ds-badge--ai');
+  });
+});

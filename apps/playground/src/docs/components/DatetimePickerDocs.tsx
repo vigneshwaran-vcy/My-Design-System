@@ -12,7 +12,6 @@ export function DatetimePickerDocs() {
   return (
     <DocSection
       id="datetime-picker"
-      eyebrow="Components"
       title="DatetimePicker"
       description="A Datepicker and a Timepicker side by side (stacked on narrow widths) with one label, hint and error, producing a single Date."
     >
@@ -36,7 +35,7 @@ export function DatetimePickerDocs() {
           </div>
         </Example>
 
-        <Example title="Narrow container (stacks)" code={`<div style={{ maxWidth: 'var(--ds-size-panel-sm)' }}>
+        <Example title="Narrow container" code={`<div style={{ maxWidth: 'var(--ds-size-panel-sm)' }}>
   <DatetimePicker label="Deadline" />
 </div>`}>
           <div style={{ maxWidth: 'var(--ds-size-panel-sm)', width: '100%' }}>

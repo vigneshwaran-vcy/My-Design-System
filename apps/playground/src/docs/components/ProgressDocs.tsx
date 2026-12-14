@@ -12,7 +12,7 @@ export function ProgressDocs() {
   }, []);
 
   return (
-    <DocSection id="progress" eyebrow="Components" title="Progress" description="Shows how far a task has come, as a bar or a ring. Use indeterminate when the duration is unknown.">
+    <DocSection id="progress" title="Progress" description="Shows how far a task has come, as a bar or a ring. Use indeterminate when the duration is unknown.">
       <CodeBlock label="Progress import" code={`import { Progress } from '@my-ds/ui';`} />
 
       <SubSection title="Examples">
@@ -42,7 +42,7 @@ export function ProgressDocs() {
           </div>
         </Example>
 
-        <Example title="Sizes — 4 / 8 / 12" code={`<Progress size="sm" value={50} />
+        <Example title="Sizes" code={`<Progress size="sm" value={50} />
 <Progress size="md" value={50} />
 <Progress size="lg" value={50} />`}>
           <div style={col}>
@@ -59,7 +59,7 @@ export function ProgressDocs() {
         </Example>
 
         <Example
-          title="Circle — 32 / 40 / 48"
+          title="Circle"
           code={`<Progress shape="circle" size="sm" value={25} showValue />
 <Progress shape="circle" size="md" value={60} showValue label="Onboarding" />
 <Progress shape="circle" size="lg" value={90} showValue variant="success" />

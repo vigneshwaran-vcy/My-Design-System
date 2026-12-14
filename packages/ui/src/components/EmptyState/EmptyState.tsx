@@ -1,5 +1,6 @@
 import { forwardRef, type HTMLAttributes, type ReactNode } from 'react';
 import { cx } from '../../utils/cx';
+import { IconToneProvider } from '../Icon';
 import './EmptyState.css';
 
 export type EmptyStateSize = 'sm' | 'md';
@@ -28,7 +29,8 @@ export const EmptyState = forwardRef<HTMLDivElement, EmptyStateProps>(function E
     <div ref={ref} className={cx('ds-empty-state', `ds-empty-state--${size}`, className)} {...rest}>
       {icon && (
         <span className={cx('ds-empty-state__icon', tile && 'ds-empty-state__icon--tile')} aria-hidden="true">
-          {icon}
+          {/* A visual area: icons in the tile draw in Line Duotone. */}
+          <IconToneProvider tone="duotone">{icon}</IconToneProvider>
         </span>
       )}
       <Title className="ds-empty-state__title">{title}</Title>

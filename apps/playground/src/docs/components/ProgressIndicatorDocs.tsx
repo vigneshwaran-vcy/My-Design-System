@@ -28,7 +28,6 @@ export function ProgressIndicatorDocs() {
   return (
     <DocSection
       id="progress-indicator"
-      eyebrow="Components"
       title="Progress Indicator"
       description="A stepper that shows where the user is in a multi-step flow: completed steps get a check, the current step a ring, and errors a danger marker."
     >

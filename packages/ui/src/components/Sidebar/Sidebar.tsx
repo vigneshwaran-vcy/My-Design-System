@@ -136,6 +136,17 @@ function filterItems(items: SidebarItem[], query: string): SidebarItem[] {
   });
 }
 
+/** Number of items whose own label matches (not the parents shown only to lead to them). */
+function countMatches(items: SidebarItem[], query: string): number {
+  return items.reduce(
+    (sum, item) => sum + (item.label.toLowerCase().includes(query) ? 1 : 0) + (item.items ? countMatches(item.items, query) : 0),
+    0,
+  );
+}
+
+const searchStatus = (count: number) =>
+  count === 0 ? 'No pages match' : `${count} ${count === 1 ? 'page matches' : 'pages match'}`;
+
 function highlight(label: string, query: string): ReactNode {
   const at = query ? label.toLowerCase().indexOf(query) : -1;
   if (at < 0) return label;
@@ -326,12 +337,15 @@ export const Sidebar = forwardRef<HTMLDivElement, SidebarProps>(function Sidebar
           {visible.map((section, index) => (
             <Section key={section.id} section={section} first={index === 0} headingLevel={headingLevel} />
           ))}
-          {needle && visible.length === 0 && (
-            <p className="ds-sidebar__empty" role="status">
-              No pages match “{query.trim()}”
-            </p>
-          )}
+          {needle && visible.length === 0 && <p className="ds-sidebar__empty">No pages match “{query.trim()}”</p>}
         </nav>
+
+        {searchable && (
+          // Mounted with the sidebar, not with the results, so screen readers reliably announce the count.
+          <p className="ds-sidebar__search-status" role="status" aria-live="polite">
+            {needle ? searchStatus(visible.reduce((sum, section) => sum + countMatches(section.items, needle), 0)) : ''}
+          </p>
+        )}
 
         {footer && <div className="ds-sidebar__footer">{footer}</div>}
       </div>
@@ -463,7 +477,7 @@ function Row({ item }: { item: SidebarItem }) {
     <li className="ds-sidebar__item">
       <div className="ds-sidebar__row">
         {ctx.collapsed ? (
-          <Tooltip content={item.label} placement="right" delay={0}>
+          <Tooltip content={item.label} placement="right" delay={0} describe={false}>
             {link}
           </Tooltip>
         ) : (
@@ -475,7 +489,8 @@ function Row({ item }: { item: SidebarItem }) {
             className="ds-sidebar__toggle"
             aria-expanded={open}
             aria-controls={listId}
-            aria-label={`${open ? 'Collapse' : 'Expand'} ${item.label}`}
+            // Static name; aria-expanded carries the state, so it isn't announced twice.
+            aria-label={`${item.label} subpages`}
             onClick={() => ctx.toggle(item.id)}
           >
             <Icon name="alt-arrow-right" />

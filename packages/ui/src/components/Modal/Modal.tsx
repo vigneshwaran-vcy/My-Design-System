@@ -16,6 +16,9 @@ import './Modal.css';
 
 export type ModalSize = 'sm' | 'md' | 'lg';
 
+/** Open modals, oldest first. Only the topmost one handles Escape and traps Tab, so stacked modals don't fight. */
+const openModals: object[] = [];
+
 export interface ModalProps extends Omit<HTMLAttributes<HTMLDivElement>, 'title'> {
   open: boolean;
   /** Called when the user asks to close: Escape, the scrim, or the close button. */
@@ -79,10 +82,13 @@ export const Modal = forwardRef<HTMLDivElement, ModalProps>(function Modal(
     };
   }, [open]);
 
-  // Escape closes (unless something inside already handled it); Tab cycles within the panel.
+  // Escape closes (unless something inside already handled it); Tab cycles within the panel. Topmost modal only.
   useEffect(() => {
     if (!open) return;
+    const token = {};
+    openModals.push(token);
     const handle = (event: KeyboardEvent) => {
+      if (openModals[openModals.length - 1] !== token) return;
       const panel = panelRef.current;
       if (!panel) return;
       if (event.key === 'Escape') {
@@ -114,7 +120,10 @@ export const Modal = forwardRef<HTMLDivElement, ModalProps>(function Modal(
       }
     };
     document.addEventListener('keydown', handle);
-    return () => document.removeEventListener('keydown', handle);
+    return () => {
+      document.removeEventListener('keydown', handle);
+      openModals.splice(openModals.indexOf(token), 1);
+    };
   }, [open]);
 
   if (!open || typeof document === 'undefined') return null;

@@ -2,6 +2,7 @@ import {
   forwardRef,
   isValidElement,
   useEffect,
+  useId,
   useMemo,
   useRef,
   useState,
@@ -64,6 +65,8 @@ function textOf(item: TreeNode): string {
   return '';
 }
 
+const slugId = (id: string) => id.replace(/[^a-zA-Z0-9_-]/g, '-');
+
 /** WAI-ARIA tree view with single selection and the full keyboard model. */
 export const Tree = forwardRef<HTMLUListElement, TreeProps>(function Tree(
   {
@@ -87,6 +90,7 @@ export const Tree = forwardRef<HTMLUListElement, TreeProps>(function Tree(
   });
   const [expanded, setExpanded] = useControllableState<string[]>(expandedIds, defaultExpandedIds ?? EMPTY, onExpandedChange);
   const [focusedId, setFocusedId] = useState<string | null>(null);
+  const labelBase = `ds-tree-${useId().replace(/:/g, '')}`;
   const itemRefs = useRef(new Map<string, HTMLLIElement>());
   const typeahead = useRef({ query: '', timer: 0 });
 
@@ -211,6 +215,8 @@ export const Tree = forwardRef<HTMLUListElement, TreeProps>(function Tree(
       const hasChildren = !!item.children?.length;
       const isOpen = hasChildren && expanded.includes(item.id);
       const isSelected = selected === item.id;
+      const hasMeta = item.meta !== undefined && item.meta !== null;
+      const labelId = `${labelBase}-${slugId(item.id)}`;
       return (
         <li
           key={item.id}
@@ -225,6 +231,8 @@ export const Tree = forwardRef<HTMLUListElement, TreeProps>(function Tree(
           aria-expanded={hasChildren ? isOpen : undefined}
           aria-selected={isSelected}
           aria-disabled={item.disabled || undefined}
+          // Name from its own label (and meta) only, not from every descendant in its group.
+          aria-labelledby={hasMeta ? `${labelId} ${labelId}-meta` : labelId}
           tabIndex={tabbableId === item.id ? 0 : -1}
           data-id={item.id}
           className={cx('ds-tree__item', isSelected && 'ds-tree__item--selected', item.disabled && 'ds-tree__item--disabled')}
@@ -258,8 +266,14 @@ export const Tree = forwardRef<HTMLUListElement, TreeProps>(function Tree(
                 {typeof item.icon === 'string' ? <Icon name={item.icon as IconName} /> : item.icon}
               </span>
             )}
-            <span className="ds-tree__label">{item.label}</span>
-            {item.meta !== undefined && item.meta !== null && <span className="ds-tree__meta">{item.meta}</span>}
+            <span id={`${labelBase}-${slugId(item.id)}`} className="ds-tree__label">
+              {item.label}
+            </span>
+            {hasMeta && (
+              <span id={`${labelBase}-${slugId(item.id)}-meta`} className="ds-tree__meta">
+                {item.meta}
+              </span>
+            )}
           </div>
           {hasChildren && (
             <ul role="group" className="ds-tree__group" hidden={!isOpen}>

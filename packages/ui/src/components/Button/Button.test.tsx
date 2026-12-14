@@ -22,6 +22,16 @@ describe('Button', () => {
     expect(screen.getByRole('button')).toHaveClass(`ds-button--${size}`);
   });
 
+  it.each(['positive', 'warning', 'lavender'] as const)('supports the solid %s variant', (variant) => {
+    render(<Button variant={variant}>Go</Button>);
+    expect(screen.getByRole('button')).toHaveClass(`ds-button--${variant}`);
+  });
+
+  it.each(['accent', 'positive', 'warning', 'danger', 'lavender'] as const)('toned secondary-%s also carries the secondary class', (tone) => {
+    render(<Button variant={`secondary-${tone}`}>Go</Button>);
+    expect(screen.getByRole('button')).toHaveClass('ds-button--secondary', `ds-button--secondary-${tone}`);
+  });
+
   it('supports the soft variant', () => {
     render(<Button variant="soft">Soft</Button>);
     expect(screen.getByRole('button')).toHaveClass('ds-button--soft');
@@ -95,5 +105,49 @@ describe('Button', () => {
     render(<Button ref={ref} data-testid="b" type="submit">Send</Button>);
     expect(ref.current).toBe(screen.getByTestId('b'));
     expect(ref.current).toHaveAttribute('type', 'submit');
+  });
+
+  it('stays focusable but ignores clicks while aria-disabled', async () => {
+    const onClick = vi.fn();
+    render(<Button aria-disabled="true" onClick={onClick}>Next</Button>);
+    const button = screen.getByRole('button', { name: 'Next' });
+    button.focus();
+    await userEvent.click(button);
+    expect(onClick).not.toHaveBeenCalled();
+    expect(button).toHaveFocus();
+  });
+
+  it('renders icon names in the front and tail slots, hidden and with tighter padding on that side', () => {
+    const { container } = render(
+      <Button leadingIcon="add" trailingIcon="alt-arrow-down">
+        New
+      </Button>,
+    );
+    const button = screen.getByRole('button', { name: 'New' });
+    expect(container.querySelector('.ds-button__icon--leading [data-icon="add"]')).toBeInTheDocument();
+    expect(container.querySelector('.ds-button__icon--trailing [data-icon="alt-arrow-down"]')).toBeInTheDocument();
+    expect(button).toHaveClass('ds-button--with-leading', 'ds-button--with-trailing');
+  });
+
+  it('still accepts any node in a slot', () => {
+    render(<Button trailingIcon={<span data-testid="count">3</span>}>Inbox</Button>);
+    expect(screen.getByTestId('count').closest('.ds-button__icon--trailing')).toBeInTheDocument();
+  });
+
+  it('swaps the front slot for the spinner and hides the tail while loading', () => {
+    const { container } = render(
+      <Button loading leadingIcon="add" trailingIcon="arrow-right">
+        Save
+      </Button>,
+    );
+    expect(container.querySelector('.ds-button__spinner')).toBeInTheDocument();
+    expect(container.querySelector('[data-icon]')).toBeNull();
+  });
+
+  it('becomes a square icon-only button without a label', () => {
+    render(<Button variant="ghost" leadingIcon="settings" aria-label="Settings" />);
+    const button = screen.getByRole('button', { name: 'Settings' });
+    expect(button).toHaveClass('ds-button--icon-only');
+    expect(button.querySelector('.ds-button__label')).toBeNull();
   });
 });

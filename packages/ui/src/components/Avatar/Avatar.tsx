@@ -97,7 +97,7 @@ export interface AvatarGroupProps extends HTMLAttributes<HTMLDivElement> {
 }
 
 export const AvatarGroup = forwardRef<HTMLDivElement, AvatarGroupProps>(function AvatarGroup(
-  { max, size = 'md', shape = 'circle', className, children, ...rest },
+  { max, size = 'md', shape = 'circle', className, children, 'aria-label': ariaLabel, 'aria-labelledby': ariaLabelledBy, ...rest },
   ref,
 ) {
   const items = Children.toArray(children).filter(isValidElement);
@@ -106,7 +106,13 @@ export const AvatarGroup = forwardRef<HTMLDivElement, AvatarGroupProps>(function
   const overflow = items.length - visible.length;
 
   return (
-    <div ref={ref} role="group" className={cx('ds-avatar-group', `ds-avatar-group--${size}`, className)} {...rest}>
+    <div
+      ref={ref}
+      role="group"
+      // A group needs a name: default to the head count when the caller gives none.
+      aria-label={ariaLabel ?? (ariaLabelledBy ? undefined : `${items.length} ${items.length === 1 ? 'person' : 'people'}`)}
+      aria-labelledby={ariaLabelledBy}
+      className={cx('ds-avatar-group', `ds-avatar-group--${size}`, className)} {...rest}>
       {visible.map((child, index) => (
         <span key={child.key ?? index} className="ds-avatar-group__item">
           {child}

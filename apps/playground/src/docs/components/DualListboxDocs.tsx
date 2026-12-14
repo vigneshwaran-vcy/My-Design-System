@@ -26,7 +26,6 @@ export function DualListboxDocs() {
   return (
     <DocSection
       id="dual-listbox"
-      eyebrow="Components"
       title="Dual listbox"
       description="Move options between an Available and a Selected list. Both lists are multi-select listboxes; the Selected list can be reordered."
     >
@@ -34,7 +33,7 @@ export function DualListboxDocs() {
 
       <SubSection title="Examples">
         <Example
-          title="Controlled (click, Shift/Ctrl-click, double-click to move)"
+          title="Controlled"
           code={`<DualListbox label="Languages" options={languages} value={value} onChange={setValue} />`}
         >
           <DualListbox label="Languages" options={languages} value={value} onChange={setValue} hint={`Selected: ${value.join(', ') || 'none'}`} />

@@ -25,6 +25,19 @@
   vertical-align: middle;
   user-select: none;
   gap: var(--ds-space-1);
+  position: relative;
+}
+/* Spoken key name (⌘ → "Command"): visually hidden, out of flow so it never widens the cap. */
+.ds-kbd__label {
+  position: absolute;
+  width: var(--ds-border-width-thin);
+  height: var(--ds-border-width-thin);
+  margin: calc(var(--ds-border-width-thin) * -1);
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: pre;
+  border: 0;
 }
 .ds-kbd__icon {
   flex-shrink: 0;
@@ -38,7 +51,7 @@
   font-size: var(--ds-font-size-2xs);
 }
 /* At 20px the 12px icon plus padding would outgrow the square, so an icon-only cap drops its side padding. */
-.ds-kbd--sm:has(> .ds-kbd__icon:only-child) {
+.ds-kbd--sm:has(> .ds-kbd__icon:only-of-type):not(:has(> :not(.ds-kbd__icon, .ds-kbd__label))) {
   padding-inline: 0;
 }
 

@@ -13,10 +13,26 @@ describe('DatetimePicker', () => {
 
   it('renders a labelled group with a date field and a time field', () => {
     render(<DatetimePicker label="Meeting" locale="en-US" hint="Your local time zone" />);
-    const group = screen.getByRole('group', { name: 'Meeting' });
-    expect(group).toHaveAccessibleDescription('Your local time zone');
-    expect(screen.getByRole('textbox', { name: 'Date' })).toHaveAccessibleDescription('Your local time zone');
+    expect(screen.getByRole('group', { name: 'Meeting' })).toBeInTheDocument();
+    expect(screen.getByRole('textbox', { name: 'Date' })).toHaveAccessibleDescription(
+      'Your local time zone Format: MM/DD/YYYY',
+    );
     expect(screen.getByRole('combobox', { name: 'Time' })).toBeInTheDocument();
+  });
+
+  it('describes the inner fields with hint and error, not the group as well', () => {
+    render(<DatetimePicker label="Meeting" locale="en-US" hint="Your local time zone" error="Pick a slot" />);
+    const group = screen.getByRole('group', { name: 'Meeting' });
+    expect(group).not.toHaveAttribute('aria-describedby');
+    expect(group).toHaveAccessibleDescription('');
+    expect(screen.getByRole('textbox', { name: 'Date' })).toHaveAccessibleDescription(
+      expect.stringContaining('Your local time zone'),
+    );
+    expect(screen.getByRole('textbox', { name: 'Date' })).toHaveAccessibleDescription(expect.stringContaining('Pick a slot'));
+    expect(screen.getByRole('combobox', { name: 'Time' })).toHaveAccessibleDescription(
+      expect.stringContaining('Your local time zone'),
+    );
+    expect(screen.getByRole('combobox', { name: 'Time' })).toHaveAccessibleDescription(expect.stringContaining('Pick a slot'));
   });
 
   it('shows the default value split across both fields', () => {

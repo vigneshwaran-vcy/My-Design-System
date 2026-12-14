@@ -7,10 +7,9 @@ const meta = {
   title: 'Components/Pill',
   component: Pill,
   tags: ['autodocs'],
-  args: { label: 'Acme Corporation', variant: 'neutral', size: 'md' },
+  args: { label: 'Acme Corporation', variant: 'neutral' },
   argTypes: {
     variant: { control: 'inline-radio', options: ['neutral', 'gray', 'accent', 'success', 'warn', 'danger', 'purple', 'pink', 'sky', 'dashed'] },
-    size: { control: 'inline-radio', options: ['sm', 'md'] },
   },
 } satisfies Meta<typeof Pill>;
 
@@ -73,15 +72,6 @@ export const PeopleAndPresence: Story = {
   ),
 };
 
-export const Sizes: Story = {
-  render: (args) => (
-    <div style={row}>
-      <Pill {...args} size="sm" label="Small" icon="tag" onRemove={() => {}} />
-      <Pill {...args} size="md" label="Medium" icon="tag" onRemove={() => {}} />
-    </div>
-  ),
-};
-
 export const WithMedia: Story = {
   render: (args) => (
     <div style={row}>
@@ -101,7 +91,7 @@ export const States: Story = {
   ),
 };
 
-/** A listbox of pills: Tab in once, arrows move, Backspace/Delete remove. */
+/** A grid of pills (one row per pill): Tab in once, arrows move, Backspace/Delete remove. */
 export const Container: Story = {
   render: (args) => {
     const [items, setItems] = useState(['Acme', 'Globex', 'Initech', 'Umbrella', 'Hooli']);
@@ -112,7 +102,7 @@ export const Container: Story = {
             <Pill key={name} {...args} label={name} icon="case" onRemove={() => setItems((all) => all.filter((n) => n !== name))} />
           ))}
         </PillContainer>
-        <PillContainer label="Selected accounts (framed)" variant="framed" size="sm">
+        <PillContainer label="Selected accounts (framed)" variant="framed">
           {items.map((name) => (
             <Pill key={name} label={name} variant="accent" onRemove={() => setItems((all) => all.filter((n) => n !== name))} />
           ))}

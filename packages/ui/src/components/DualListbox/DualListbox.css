@@ -10,7 +10,8 @@
   --dual-listbox-pad: var(--ds-space-1);
 }
 .ds-dual-listbox--sm {
-  --dual-listbox-row: var(--ds-size-button-xs);
+  /* 24px rows: the 2.5.8 minimum target size, since stacked options have no gap. */
+  --dual-listbox-row: var(--ds-size-icon-lg);
   --dual-listbox-font: var(--ds-font-size-xs);
   --dual-listbox-radius: var(--ds-radius-md);
 }
@@ -44,6 +45,10 @@
   line-height: var(--ds-font-line-height-tight);
 }
 
+.ds-dual-listbox__frame {
+  position: relative;
+}
+
 .ds-dual-listbox__list {
   box-sizing: border-box;
   display: flex;
@@ -74,7 +79,7 @@
 .ds-dual-listbox__list:focus-visible {
   outline: var(--ds-border-width-thick) solid transparent;
   border-color: var(--ds-dual-listbox-list-border-focus);
-  box-shadow: 0 0 0 var(--ds-border-width-thin) var(--ds-dual-listbox-list-border-focus);
+  box-shadow: var(--ds-dual-listbox-list-ring-focus);
 }
 
 .ds-dual-listbox__list--invalid,
@@ -83,7 +88,7 @@
 }
 .ds-dual-listbox__list--invalid:focus-visible {
   border-color: var(--ds-dual-listbox-list-invalid-border-focus);
-  box-shadow: 0 0 0 var(--ds-border-width-thin) var(--ds-dual-listbox-list-invalid-border-focus);
+  box-shadow: var(--ds-dual-listbox-list-invalid-ring-focus);
 }
 
 .ds-dual-listbox__list[aria-disabled='true'] {
@@ -100,12 +105,22 @@
   align-items: center;
   box-sizing: border-box;
   min-height: var(--dual-listbox-row);
-  padding-inline: var(--ds-space-3);
+  padding-inline: var(--ds-space-2);
   border-radius: calc(var(--dual-listbox-radius) - var(--dual-listbox-pad));
   line-height: var(--ds-font-line-height-tight);
   cursor: pointer;
   user-select: none;
   transition: background-color var(--ds-motion-duration-fast) var(--ds-motion-easing-out);
+}
+.ds-dual-listbox__option-check {
+  display: inline-flex;
+  flex-shrink: 0;
+  width: var(--ds-size-icon-sm);
+  margin-inline: calc(var(--ds-space-1) * -1) var(--ds-space-1);
+}
+.ds-dual-listbox__option-check svg {
+  width: var(--ds-size-icon-sm);
+  height: var(--ds-size-icon-sm);
 }
 .ds-dual-listbox__option-label {
   overflow: hidden;
@@ -135,8 +150,11 @@
 }
 
 .ds-dual-listbox__empty {
+  position: absolute;
+  inset: 0;
   display: flex;
-  flex: 1;
+  margin: 0;
+  pointer-events: none;
   align-items: center;
   justify-content: center;
   color: var(--ds-dual-listbox-empty-text);
@@ -156,6 +174,19 @@
 .ds-dual-listbox__action svg {
   width: var(--ds-size-icon-sm);
   height: var(--ds-size-icon-sm);
+}
+
+@media (forced-colors: active) {
+  .ds-dual-listbox__option--selected,
+  .ds-dual-listbox__option--selected:hover:not([aria-disabled='true']) {
+    background-color: Highlight;
+    color: HighlightText;
+    forced-color-adjust: none;
+  }
+  .ds-dual-listbox__list:focus-visible .ds-dual-listbox__option--active {
+    outline: var(--ds-border-width-thin) solid CanvasText;
+    outline-offset: calc(var(--ds-border-width-thin) * -1);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

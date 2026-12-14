@@ -50,6 +50,7 @@
 
 /* Inline help: a small round info button that shows a tooltip. */
 .ds-form-element__help {
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -103,4 +104,15 @@
   .ds-form-element__help {
     transition: none;
   }
+}
+
+/* 2.5.8: the help button stays icon-sized, but its hit area is a centred 24×24 square. */
+.ds-form-element__help::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: var(--ds-size-icon-lg);
+  height: var(--ds-size-icon-lg);
+  translate: -50% -50%;
 }

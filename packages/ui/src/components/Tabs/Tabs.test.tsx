@@ -173,4 +173,44 @@ describe('Tabs', () => {
     );
     expect(ref.current).toBe(screen.getByTestId('tabs'));
   });
+  it('falls back to the first enabled tab as the Tab stop when no tab matches the value', async () => {
+    const user = userEvent.setup();
+    renderTabs({ defaultValue: 'missing' });
+    expect(screen.getByRole('tab', { name: 'One' })).toHaveAttribute('tabindex', '0');
+    await user.tab();
+    expect(screen.getByRole('tab', { name: 'One' })).toHaveFocus();
+  });
+
+  it('falls back to the first enabled tab as the Tab stop when the selected tab is disabled', async () => {
+    const user = userEvent.setup();
+    renderTabs({ defaultValue: 'three' });
+    expect(screen.getByRole('tab', { name: 'Three' })).toHaveAttribute('tabindex', '-1');
+    await user.tab();
+    expect(screen.getByRole('tab', { name: 'One' })).toHaveFocus();
+  });
+
+  it('only points aria-controls at panels that are rendered', () => {
+    render(
+      <Tabs defaultValue="a">
+        <TabList aria-label="Views">
+          <Tab value="a">A</Tab>
+          <Tab value="b">B</Tab>
+          <Tab value="c">C</Tab>
+          <Tab value="d">D</Tab>
+        </TabList>
+        <TabPanel value="a">PA</TabPanel>
+        <TabPanel value="b">PB</TabPanel>
+        <TabPanel value="c" forceMount>PC</TabPanel>
+      </Tabs>,
+    );
+    const a = screen.getByRole('tab', { name: 'A' });
+    expect(a).toHaveAttribute('aria-controls', screen.getByRole('tabpanel', { name: 'A' }).id);
+    // Not selected and not mounted.
+    expect(screen.getByRole('tab', { name: 'B' })).not.toHaveAttribute('aria-controls');
+    // Hidden but mounted with forceMount.
+    const c = screen.getByRole('tab', { name: 'C' });
+    expect(document.getElementById(c.getAttribute('aria-controls') ?? '')).toHaveTextContent('PC');
+    // No panel at all.
+    expect(screen.getByRole('tab', { name: 'D' })).not.toHaveAttribute('aria-controls');
+  });
 });

@@ -5,7 +5,7 @@
  *   default  items separated by hairline dividers, no container
  *   framed   a tinted frame (bg-frame, padding space-3, radius xl) holding each item as an inset
  *            surface (shadow-surface ring, radius xl - space-3) so the corners stay concentric
- * Triggers never move; hover only changes the fill. Height animates via grid rows (0fr → 1fr).
+ * Triggers never move and have no hover or press fill: the chevron and the focus ring are the cues. Height animates via grid rows (0fr → 1fr).
  */
 .ds-accordion {
   --accordion-trigger-height: var(--ds-size-control-lg);
@@ -52,12 +52,6 @@
     background-color var(--ds-motion-duration-fast) var(--ds-motion-easing-out),
     color var(--ds-motion-duration-fast) var(--ds-motion-easing-out),
     box-shadow var(--ds-motion-duration-base) var(--ds-motion-easing-out);
-}
-.ds-accordion__trigger:hover:not(:disabled) {
-  background-color: var(--ds-accordion-trigger-bg-hover);
-}
-.ds-accordion__trigger:active:not(:disabled) {
-  background-color: var(--ds-accordion-trigger-bg-active);
 }
 .ds-accordion__trigger:focus-visible {
   z-index: 1;

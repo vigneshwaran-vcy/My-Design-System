@@ -29,5 +29,9 @@
   "solid-danger-color": "{color.text.onDanger}",
   "outline-color": "{color.text.default}",
   "outline-dot": "{color.text.muted}",
-  "outline-edge": "{color.border.default}"
+  "outline-edge": "{color.border.default}",
+  "ai-bg": "{gradient.aiSubtle}",
+  "ai-text": "{gradient.aiText}",
+  "ai-icon": "{color.text.accent}",
+  "ai-dot": "{gradient.ai}"
 }

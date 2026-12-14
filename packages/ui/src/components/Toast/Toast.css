@@ -39,8 +39,8 @@
 
 /*
  * Toast: a status-tinted card with a soft 2px tinted edge, the shared StatusIcon disc, a bold title over a muted
- * description, and a quiet close that lifts to a surface square on hover (26px, ButtonIcon sm). The icon sits at
- * the top and sizes with the content (sm / md / lg); the title row matches its height. The card sits on a soft
+ * description, and a quiet close that lifts to a flat surface square on hover, with no ring (26px, ButtonIcon sm).
+ * The icon sits at the top and sizes with the content (xs 20 / sm 24 / md 26); the title row matches its height. The card sits on a soft
  * shadow, the edge doing most of the work.
  * Neutral toasts stay on the plain surface. A thin countdown line in the status colour pauses on hover/focus.
  */
@@ -73,11 +73,14 @@
   animation: ds-toast-in var(--ds-motion-duration-base) var(--ds-motion-easing-out);
 }
 /* Icon, title and close share the top row; they stay at the top however tall the text below grows. */
+.ds-toast--icon-xs {
+  --toast-row: var(--ds-size-icon-md);
+}
 .ds-toast--icon-sm {
   --toast-row: var(--ds-size-icon-lg);
 }
-.ds-toast--icon-lg {
-  --toast-row: var(--ds-size-button-md);
+.ds-toast--icon-md {
+  --toast-row: var(--ds-size-button-sm);
 }
 
 .ds-toast--neutral {
@@ -171,12 +174,10 @@
   cursor: pointer;
   transition:
     background-color var(--ds-motion-duration-fast) var(--ds-motion-easing-out),
-    color var(--ds-motion-duration-fast) var(--ds-motion-easing-out),
-    box-shadow var(--ds-motion-duration-base) var(--ds-motion-easing-out);
+    color var(--ds-motion-duration-fast) var(--ds-motion-easing-out);
 }
 .ds-toast__close:hover {
   background-color: var(--ds-toast-close-bg-hover);
-  box-shadow: var(--ds-toast-close-shadow-hover);
   color: var(--ds-toast-close-text-hover);
 }
 .ds-toast__close-icon {
@@ -229,4 +230,17 @@
   .ds-toast__timer {
     display: none;
   }
+}
+
+/* Always-mounted live regions (polite + assertive) that announce each toast's text; visually hidden. */
+.ds-toast__live {
+  position: absolute;
+  width: var(--ds-border-width-thin);
+  height: var(--ds-border-width-thin);
+  margin: calc(var(--ds-border-width-thin) * -1);
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
 }

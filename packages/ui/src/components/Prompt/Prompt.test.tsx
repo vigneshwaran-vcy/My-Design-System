@@ -12,7 +12,7 @@ describe('Prompt', () => {
 
   it('is a modal alertdialog named and described by its title and description', () => {
     render(<Prompt open title="Session expired" description="Sign in again to continue." />);
-    const dialog = screen.getByRole('alertdialog', { name: 'Session expired' });
+    const dialog = screen.getByRole('alertdialog', { name: 'Warning Session expired' });
     expect(dialog).toHaveAttribute('aria-modal', 'true');
     expect(dialog).toHaveAccessibleDescription('Sign in again to continue.');
     expect(dialog).toHaveClass('ds-prompt', 'ds-prompt--warn', 'ds-prompt--sm');
@@ -119,5 +119,14 @@ describe('Prompt', () => {
     render(<Prompt ref={ref} open title="Ref" data-testid="p" />);
     expect(ref.current).toBe(screen.getByTestId('p'));
     expect(ref.current).toHaveAttribute('role', 'alertdialog');
+  });
+
+  it.each([
+    ['danger', 'Error'],
+    ['success', 'Success'],
+    ['info', 'Info'],
+  ] as const)('speaks the %s severity at the start of its name', (variant, word) => {
+    render(<Prompt open variant={variant} title="Delete file" />);
+    expect(screen.getByRole('alertdialog', { name: `${word} Delete file` })).toBeInTheDocument();
   });
 });

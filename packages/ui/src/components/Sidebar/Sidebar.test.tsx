@@ -61,18 +61,18 @@ describe('Sidebar', () => {
 
   it('expands and collapses child pages with the toggle', async () => {
     renderSidebar();
-    const toggle = screen.getByRole('button', { name: 'Expand Product' });
+    const toggle = screen.getByRole('button', { name: 'Product subpages' });
     expect(toggle).toHaveAttribute('aria-expanded', 'false');
     expect(screen.queryByRole('link', { name: 'Roadmap' })).not.toBeInTheDocument();
     await userEvent.click(toggle);
-    expect(screen.getByRole('button', { name: 'Collapse Product' })).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByRole('button', { name: 'Product subpages' })).toHaveAttribute('aria-expanded', 'true');
     expect(screen.getByRole('link', { name: 'Roadmap' })).toBeVisible();
   });
 
   it('opens the parents of the current page', () => {
     renderSidebar({ defaultValue: 'sprint' });
     expect(screen.getByRole('link', { name: 'Sprint board' })).toHaveAttribute('aria-current', 'page');
-    expect(screen.getByRole('button', { name: 'Collapse Product' })).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByRole('button', { name: 'Product subpages' })).toHaveAttribute('aria-expanded', 'true');
   });
 
   it('folds a collapsible section from its heading', async () => {
@@ -123,7 +123,7 @@ describe('Sidebar', () => {
     expect(screen.getByRole('button', { name: 'Inbox 4' })).toHaveFocus();
     screen.getByRole('button', { name: 'Product' }).focus();
     await userEvent.keyboard('{ArrowRight}');
-    expect(screen.getByRole('button', { name: 'Collapse Product' })).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByRole('button', { name: 'Product subpages' })).toHaveAttribute('aria-expanded', 'true');
     await userEvent.keyboard('{ArrowRight}');
     expect(screen.getByRole('link', { name: 'Roadmap' })).toHaveFocus();
     await userEvent.keyboard('{ArrowLeft}');
@@ -135,6 +135,31 @@ describe('Sidebar', () => {
     expect(screen.queryByRole('link', { name: 'Sprint board' })).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Product' })).toHaveClass('ds-sidebar__link--holds-current');
     expect(screen.queryByRole('heading', { name: 'Spaces' })).not.toBeInTheDocument();
+  });
+
+  it('keeps a static toggle name and lets aria-expanded carry the state', async () => {
+    renderSidebar();
+    const toggle = screen.getByRole('button', { name: 'Product subpages' });
+    await userEvent.click(toggle);
+    expect(toggle).toHaveAccessibleName('Product subpages');
+    expect(toggle).toHaveAttribute('aria-expanded', 'true');
+  });
+
+  it('announces the match count from an always-mounted polite region', async () => {
+    renderSidebar({ searchable: true });
+    const status = screen.getByRole('status');
+    expect(status).toHaveAttribute('aria-live', 'polite');
+    expect(status).toBeEmptyDOMElement();
+    await userEvent.type(screen.getByRole('searchbox', { name: 'Search' }), 'road');
+    expect(screen.getByRole('status')).toBe(status);
+    expect(status).toHaveTextContent('1 page matches');
+    await userEvent.clear(screen.getByRole('searchbox', { name: 'Search' }));
+    expect(status).toBeEmptyDOMElement();
+  });
+
+  it('does not repeat the rail tooltip as a description of the link', () => {
+    renderSidebar({ collapsed: true });
+    expect(screen.getByRole('button', { name: 'Product' })).not.toHaveAttribute('aria-describedby');
   });
 
   it('renders the workspace and user slots', () => {

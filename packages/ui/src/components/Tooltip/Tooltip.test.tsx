@@ -43,7 +43,55 @@ describe('Tooltip', () => {
     act(() => vi.advanceTimersByTime(1));
     expect(screen.getByRole('tooltip')).toBeVisible();
     await user.unhover(screen.getByRole('button'));
+    // A short grace period lets the pointer travel onto the bubble.
+    expect(screen.getByRole('tooltip')).toBeVisible();
+    act(() => vi.advanceTimersByTime(1000));
     expect(screen.getByRole('tooltip', { hidden: true })).not.toBeVisible();
+  });
+
+  it('stays open while the pointer is over the tooltip bubble (hoverable)', async () => {
+    const user = setup();
+    render(
+      <Tooltip content="Copy link" delay={0}>
+        <button>Copy</button>
+      </Tooltip>,
+    );
+    await user.hover(screen.getByRole('button'));
+    expect(screen.getByRole('tooltip')).toBeVisible();
+    await user.hover(screen.getByRole('tooltip'));
+    act(() => vi.advanceTimersByTime(1000));
+    expect(screen.getByRole('tooltip')).toBeVisible();
+    await user.unhover(screen.getByRole('tooltip'));
+    act(() => vi.advanceTimersByTime(1000));
+    expect(screen.getByRole('tooltip', { hidden: true })).not.toBeVisible();
+  });
+
+  it('hides a hover-opened tooltip on Escape without the trigger having focus (dismissible)', async () => {
+    const user = setup();
+    render(
+      <>
+        <input aria-label="Elsewhere" />
+        <Tooltip content="Copy link" delay={0}>
+          <button>Copy</button>
+        </Tooltip>
+      </>,
+    );
+    const input = screen.getByRole('textbox', { name: 'Elsewhere' });
+    act(() => input.focus());
+    await user.hover(screen.getByRole('button', { name: 'Copy' }));
+    expect(screen.getByRole('tooltip')).toBeVisible();
+    await user.keyboard('{Escape}');
+    expect(screen.getByRole('tooltip', { hidden: true })).not.toBeVisible();
+    expect(input).toHaveFocus();
+  });
+
+  it('can skip aria-describedby for label-only tips', () => {
+    render(
+      <Tooltip content="Inbox" describe={false}>
+        <button aria-label="Inbox">i</button>
+      </Tooltip>,
+    );
+    expect(screen.getByRole('button', { name: 'Inbox' })).not.toHaveAttribute('aria-describedby');
   });
 
   it('does not show if the pointer leaves before the delay elapses', async () => {

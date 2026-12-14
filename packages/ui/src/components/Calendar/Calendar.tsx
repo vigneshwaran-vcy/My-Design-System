@@ -46,6 +46,10 @@ export interface CalendarLabels {
   previousYear: string;
   nextYear: string;
   today: string;
+  /** Appended to the first day's name in range mode, e.g. "Monday, November 16, 2026, start of range". */
+  rangeStart: string;
+  /** Appended to the last day's name in range mode. */
+  rangeEnd: string;
 }
 
 const DEFAULT_LABELS: CalendarLabels = {
@@ -54,6 +58,8 @@ const DEFAULT_LABELS: CalendarLabels = {
   previousYear: 'Previous year',
   nextYear: 'Next year',
   today: 'Today',
+  rangeStart: 'start of range',
+  rangeEnd: 'end of range',
 };
 
 export interface CalendarProps extends Omit<HTMLAttributes<HTMLDivElement>, 'onChange' | 'defaultValue'> {
@@ -256,8 +262,18 @@ export const Calendar = forwardRef<HTMLDivElement, CalendarProps>(function Calen
     return compareDays(end, range.start) < 0 ? [end, range.start] : [range.start, end];
   })();
 
+  // aria-disabled (not native disabled) at min/max: the button keeps focus when it reaches the limit, so focus
+  // never drops to <body> (which would also break a surrounding dialog's Escape and focus trap).
   const navButton = (label: string, icon: 'alt-arrow-left' | 'alt-arrow-right' | 'double-alt-arrow-left' | 'double-alt-arrow-right', onClick: () => void, disabled: boolean) => (
-    <button type="button" className="ds-calendar__nav" aria-label={label} disabled={disabled} onClick={onClick}>
+    <button
+      type="button"
+      className="ds-calendar__nav"
+      aria-label={label}
+      aria-disabled={disabled || undefined}
+      onClick={() => {
+        if (!disabled) onClick();
+      }}
+    >
       <Icon name={icon} />
     </button>
   );
@@ -333,7 +349,13 @@ export const Calendar = forwardRef<HTMLDivElement, CalendarProps>(function Calen
                       type="button"
                       tabIndex={isFocusTarget ? 0 : -1}
                       data-date={key}
-                      aria-label={dayLabelFormat.format(date)}
+                      aria-label={[
+                        dayLabelFormat.format(date),
+                        mode === 'range' && isSameDay(date, range.start) && labels.rangeStart,
+                        mode === 'range' && isSameDay(date, range.end) && labels.rangeEnd,
+                      ]
+                        .filter(Boolean)
+                        .join(', ')}
                       aria-current={isSameDay(date, today) ? 'date' : undefined}
                       aria-disabled={disabled || undefined}
                       className={cx(

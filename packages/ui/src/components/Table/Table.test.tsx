@@ -2,7 +2,7 @@ import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createRef } from 'react';
 import { describe, expect, it, vi } from 'vitest';
-import { Table, TableBody, TableCaption, TableCell, TableEmpty, TableHead, TableHeader, TableRow } from './Table';
+import { Table, TableBody, TableCaption, TableCell, TableEmpty, TableFooter, TableHead, TableHeader, TableRow } from './Table';
 
 const renderTable = (props: Partial<Parameters<typeof Table>[0]> = {}) =>
   render(
@@ -48,11 +48,50 @@ describe('Table', () => {
     expect(table.parentElement).toHaveClass('ds-table-container--sticky');
   });
 
-  it('marks selected and interactive rows', () => {
+  it('marks selected rows with text in the first cell instead of aria-selected', () => {
     renderTable();
-    const row = screen.getByRole('row', { selected: true });
+    const cell = screen.getByRole('cell', { name: 'Grace Selected' });
+    const row = cell.closest('tr') as HTMLTableRowElement;
     expect(row).toHaveClass('ds-table__row--selected', 'ds-table__row--interactive');
-    expect(within(row).getByText('Grace')).toBeInTheDocument();
+    expect(row).not.toHaveAttribute('aria-selected');
+    // Only the first cell says so, and unselected rows don't.
+    expect(screen.getByRole('cell', { name: 'Member' })).toBeInTheDocument();
+    expect(screen.getByRole('cell', { name: 'Ada' })).toBeInTheDocument();
+    expect(screen.getAllByText('Selected')).toHaveLength(1);
+  });
+
+  it('makes the scroll container a focusable region named by the caption', async () => {
+    const user = userEvent.setup();
+    renderTable();
+    const region = screen.getByRole('region', { name: 'People' });
+    expect(region).toHaveClass('ds-table-container');
+    expect(region).toHaveAttribute('tabindex', '0');
+    await user.tab();
+    expect(region).toHaveFocus();
+  });
+
+  it('names the scroll region from aria-label, or "Table" by default', () => {
+    const { unmount } = render(
+      <Table aria-label="Invoices">
+        <TableBody>
+          <TableRow>
+            <TableCell>1</TableCell>
+          </TableRow>
+        </TableBody>
+      </Table>,
+    );
+    expect(screen.getByRole('region', { name: 'Invoices' })).toBeInTheDocument();
+    unmount();
+    render(
+      <Table>
+        <TableBody>
+          <TableRow>
+            <TableCell>1</TableCell>
+          </TableRow>
+        </TableBody>
+      </Table>,
+    );
+    expect(screen.getByRole('region', { name: 'Table' })).toBeInTheDocument();
   });
 
   it('aligns numeric cells to the end with tabular figures', () => {
@@ -128,7 +167,7 @@ describe('Table', () => {
     expect(onSort).toHaveBeenCalledTimes(3);
   });
 
-  it('is keyboard reachable: Tab lands on the sort button', async () => {
+  it('is keyboard reachable: Tab lands on the scroll region, then the sort button', async () => {
     const user = userEvent.setup();
     render(
       <Table>
@@ -140,7 +179,27 @@ describe('Table', () => {
       </Table>,
     );
     await user.tab();
+    expect(screen.getByRole('region', { name: 'Table' })).toHaveFocus();
+    await user.tab();
     expect(screen.getByRole('button', { name: 'Name' })).toHaveFocus();
+  });
+
+  it('spans TableEmpty across the header columns when columns is not given', () => {
+    render(
+      <Table>
+        <TableHeader>
+          <TableRow>
+            <TableHead>Name</TableHead>
+            <TableHead>Role</TableHead>
+            <TableHead colSpan={2}>Seats</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          <TableEmpty />
+        </TableBody>
+      </Table>,
+    );
+    expect(screen.getByRole('cell', { name: 'No results' })).toHaveAttribute('colspan', '4');
   });
 
   it('renders an empty state spanning all columns', () => {
@@ -176,5 +235,26 @@ describe('Table', () => {
     expect(ref.current).toBe(screen.getByRole('table'));
     expect(ref.current).toHaveClass('ds-table', 'custom');
     expect(screen.getByTestId('wrap')).toHaveClass('ds-table-container', 'wrap');
+  });
+
+  it('renders a footer row group for totals', () => {
+    render(
+      <Table>
+        <TableBody>
+          <TableRow>
+            <TableCell>Ada</TableCell>
+            <TableCell numeric>12</TableCell>
+          </TableRow>
+        </TableBody>
+        <TableFooter>
+          <TableRow>
+            <TableCell>Total</TableCell>
+            <TableCell numeric>12</TableCell>
+          </TableRow>
+        </TableFooter>
+      </Table>,
+    );
+    const footer = screen.getByText('Total').closest('tfoot');
+    expect(footer).toHaveClass('ds-table__footer');
   });
 });

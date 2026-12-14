@@ -1,4 +1,4 @@
-import { Button, Card, CardBody, CardFooter, CardHeader, Input } from '@my-ds/ui';
+import { Avatar, Button, ButtonIcon, Card, CardBody, CardDetails, CardFooter, CardHeader, Input } from '@my-ds/ui';
 import { Checklist, CodeBlock, DocSection, Example, PropsTable, SubSection } from '../DocBlocks';
 
 const demo = (variant: 'elevated' | 'outlined' | 'filled') => (
@@ -10,7 +10,7 @@ const demo = (variant: 'elevated' | 'outlined' | 'filled') => (
 
 export function CardDocs() {
   return (
-    <DocSection id="card" eyebrow="Components" title="Card" description="A surface that groups related content. Compose with CardHeader, CardBody and CardFooter.">
+    <DocSection id="card" title="Card" description="A surface that groups related content. Compose with CardHeader, CardBody and CardFooter.">
       <CodeBlock label="Card import" code={`import { Card, CardHeader, CardBody, CardFooter } from '@my-ds/ui';`} />
 
       <SubSection title="Examples">
@@ -23,7 +23,7 @@ export function CardDocs() {
         </Example>
 
         <Example
-          title="Interactive — hover to see each variant respond (outlined washes to the grey ramp)"
+          title="Interactive"
           code={`<Card variant="elevated" interactive>…</Card>
 <Card variant="outlined" interactive>…</Card>
 <Card variant="filled" interactive>…</Card>`}
@@ -34,6 +34,50 @@ export function CardDocs() {
               <CardBody>Clickable cards deepen their edge, shadow or fill.</CardBody>
             </Card>
           ))}
+        </Example>
+
+        <Example
+          title="Record row"
+          code={`<Card variant="outlined" padding="sm" as="article">
+  <CardHeader
+    compact
+    title="Acme Corporation"
+    href="/accounts/acme"
+    media={<Avatar name="Acme Corporation" size="sm" />}
+    action={<ButtonIcon variant="bare" size="xs" icon="menu-dots" label="Acme Corporation actions" />}
+  />
+  <CardDetails items={[{ label: 'Owner', value: 'Ada Lovelace' }, { label: 'Stage', value: 'Negotiation' }]} />
+</Card>`}
+        >
+          <Card variant="outlined" padding="sm" as="article" className="doc-card-demo">
+            <CardHeader
+              compact
+              title="Acme Corporation"
+              href="#card"
+              media={<Avatar name="Acme Corporation" size="sm" />}
+              action={<ButtonIcon variant="bare" size="xs" icon="menu-dots" label="Acme Corporation actions" />}
+            />
+            <CardDetails items={[{ label: 'Owner', value: 'Ada Lovelace' }, { label: 'Stage', value: 'Negotiation' }]} />
+          </Card>
+        </Example>
+
+        <Example
+          title="Plain rows in a list"
+          code={`<ul>
+  <li><Card variant="plain" padding="sm" interactive>
+    <CardHeader compact title="Grace Hopper" href="/people/grace" description="Customer since 2021" media={<Avatar name="Grace Hopper" size="sm" />} />
+  </Card></li>
+</ul>`}
+        >
+          <ul className="doc-stack" style={{ listStyle: 'none', margin: 0, padding: 0 }}>
+            {['Grace Hopper', 'Alan Turing', 'Katherine Johnson'].map((name) => (
+              <li key={name}>
+                <Card variant="plain" padding="sm" interactive>
+                  <CardHeader compact title={name} href="#card" description="Customer since 2021" media={<Avatar name={name} size="sm" />} action={<ButtonIcon variant="bare" size="xs" icon="menu-dots" label={`${name} actions`} />} />
+                </Card>
+              </li>
+            ))}
+          </ul>
         </Example>
 
         <Example title="Padding" code={`<Card padding="sm">…</Card>
@@ -47,7 +91,7 @@ export function CardDocs() {
         </Example>
 
         <Example
-          title="Composition (form landmark)"
+          title="Composition"
           code={`<Card as="form" aria-labelledby="beta-title" onSubmit={…}>
   <CardHeader title="Join the beta" titleId="beta-title" description="…" />
   <CardBody><Input label="Email" type="email" required /></CardBody>
@@ -80,7 +124,7 @@ export function CardDocs() {
         <PropsTable
           caption="Card props (plus native HTML attributes)"
           rows={[
-            { name: 'variant', type: "'elevated' | 'outlined' | 'filled'", default: "'elevated'", description: 'Shadow, border only, or tinted surface.' },
+            { name: 'variant', type: "'elevated' | 'outlined' | 'filled' | 'ai' | 'plain'", default: "'elevated'", description: 'Shadow, border only, tinted surface, AI edge, or plain (no surface, for list rows).' },
             { name: 'padding', type: "'none' | 'sm' | 'md' | 'lg'", default: "'md'", description: 'Inner padding 0 / 12 / 16 / 24.' },
             { name: 'as', type: "'div' | 'section' | 'article' | 'form'", default: "'div'", description: 'Semantic element.' },
           ]}
@@ -89,18 +133,26 @@ export function CardDocs() {
           caption="CardHeader props"
           rows={[
             { name: 'title', type: 'ReactNode', description: 'Required heading text.' },
-            { name: 'titleAs', type: "'h2' | 'h3' | 'h4'", default: "'h3'", description: 'Heading level — match the page outline.' },
+            { name: 'titleAs', type: "'h2' … 'h6'", default: "'h3'", description: 'Heading level — match the page outline.' },
             { name: 'titleId', type: 'string', description: 'Id for aria-labelledby on the Card.' },
             { name: 'description', type: 'ReactNode', description: 'Muted supporting text.' },
-            { name: 'action', type: 'ReactNode', description: 'Trailing slot, e.g. a ghost Button.' },
+            { name: 'media', type: 'ReactNode', description: 'Leading avatar, icon tile or image.' },
+            { name: 'href', type: 'string', description: 'Turns the title into a link (unsafe URL schemes are dropped). The link and actions are the click targets, not the whole card.' },
+            { name: 'linkProps', type: 'AnchorHTMLAttributes', description: 'target, rel and other anchor props for href.' },
+            { name: 'compact', type: 'boolean', default: 'false', description: 'Row-sized 14px title for list items and records, instead of the 18px card heading.' },
+            { name: 'action', type: 'ReactNode', description: 'Trailing slot, e.g. a ghost Button or a bare xs ButtonIcon.' },
           ]}
+        />
+        <PropsTable
+          caption="CardDetails props (plus native <dl> attributes)"
+          rows={[{ name: 'items', type: '{ label, value }[]', description: 'Key/value lines, rendered as a <dl> of <dt>/<dd> pairs.' }]}
         />
       </SubSection>
 
       <SubSection title="Accessibility">
         <Checklist
           items={[
-            'Cards are not interactive; put links and buttons inside rather than making the whole card clickable.',
+            'Put links and buttons inside the card; with a record row, the title link and the actions are the click targets, so there are no nested interactive elements.',
             'Use as="section" or "article" with aria-labelledby={titleId} when the card is a landmark.',
             'Pick titleAs so headings stay in order with the rest of the page.',
           ]}

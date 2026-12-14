@@ -73,6 +73,8 @@ export const Carousel = forwardRef<HTMLElement, CarouselProps>(function Carousel
     onMouseLeave,
     onFocus,
     onBlur,
+    'aria-label': ariaLabel,
+    'aria-labelledby': ariaLabelledBy,
     ...rest
   },
   ref,
@@ -148,12 +150,24 @@ export const Carousel = forwardRef<HTMLElement, CarouselProps>(function Carousel
   };
 
   const buttonSize = size === 'sm' ? 'xs' : 'sm';
+  const atStart = !loop && current === 0;
+  const atEnd = !loop && current === count - 1;
+  const showRotation = autoPlay && count > 1;
 
   return (
     <section
       ref={ref}
       aria-roledescription="carousel"
-      className={cx('ds-carousel', `ds-carousel--${variant}`, `ds-carousel--${size}`, className)}
+      // A region needs a name; "Carousel" unless the caller names it.
+      aria-label={ariaLabel ?? (ariaLabelledBy ? undefined : 'Carousel')}
+      aria-labelledby={ariaLabelledBy}
+      className={cx(
+        'ds-carousel',
+        `ds-carousel--${variant}`,
+        `ds-carousel--${size}`,
+        showRotation && 'ds-carousel--rotation',
+        className,
+      )}
       data-playing={rotating || undefined}
       onMouseEnter={(event) => {
         onMouseEnter?.(event);
@@ -167,6 +181,18 @@ export const Carousel = forwardRef<HTMLElement, CarouselProps>(function Carousel
       onBlur={handleBlur}
       {...rest}
     >
+      {/* Rotation control comes first in the DOM (APG carousel), so it is reached before the moving slides. */}
+      {showRotation && (
+        <Button
+          variant="ghost"
+          size={buttonSize}
+          className="ds-carousel__control ds-carousel__rotation"
+          aria-label={playing ? 'Stop automatic slide show' : 'Start automatic slide show'}
+          onClick={() => setStopped(playing)}
+        >
+          <Icon name={playing ? 'pause' : 'play'} />
+        </Button>
+      )}
       <div className="ds-carousel__viewport">
         <div
           id={trackId}
@@ -187,25 +213,17 @@ export const Carousel = forwardRef<HTMLElement, CarouselProps>(function Carousel
 
       {count > 1 && (
         <div className="ds-carousel__controls">
-          {autoPlay && (
-            <Button
-              variant="ghost"
-              size={buttonSize}
-              className="ds-carousel__control ds-carousel__rotation"
-              aria-label={playing ? 'Stop automatic slide show' : 'Start automatic slide show'}
-              onClick={() => setStopped(playing)}
-            >
-              <Icon name={playing ? 'pause' : 'play'} />
-            </Button>
-          )}
           <Button
-            variant="soft"
+            variant="ghost"
             size={buttonSize}
             className="ds-carousel__control"
             aria-label="Previous slide"
             aria-controls={trackId}
-            disabled={!loop && current === 0}
-            onClick={() => go(current - 1)}
+            // aria-disabled keeps focus on the button when it reaches the first slide (Button ignores the click).
+            aria-disabled={atStart || undefined}
+            onClick={() => {
+              if (!atStart) go(current - 1);
+            }}
           >
             <Icon name="alt-arrow-left" />
           </Button>
@@ -225,13 +243,15 @@ export const Carousel = forwardRef<HTMLElement, CarouselProps>(function Carousel
             ))}
           </div>
           <Button
-            variant="soft"
+            variant="ghost"
             size={buttonSize}
             className="ds-carousel__control"
             aria-label="Next slide"
             aria-controls={trackId}
-            disabled={!loop && current === count - 1}
-            onClick={() => go(current + 1)}
+            aria-disabled={atEnd || undefined}
+            onClick={() => {
+              if (!atEnd) go(current + 1);
+            }}
           >
             <Icon name="alt-arrow-right" />
           </Button>
@@ -267,7 +287,6 @@ export const CarouselSlide = forwardRef<HTMLDivElement, CarouselSlideProps>(func
       ref={setRefs}
       id={ctx.id}
       role="tabpanel"
-      aria-roledescription="slide"
       aria-label={ariaLabel ?? ctx.label}
       aria-hidden={!ctx.active || undefined}
       className={cx('ds-carousel__slide', ctx.active && 'ds-carousel__slide--active', className)}

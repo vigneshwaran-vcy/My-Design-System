@@ -3,12 +3,12 @@ import { Checklist, CodeBlock, DocSection, Example, PropsTable, SubSection } fro
 
 export function TooltipDocs() {
   return (
-    <DocSection id="tooltip" eyebrow="Components" title="Tooltip" description="A short text hint shown on hover and keyboard focus. Supplementary only: never hide essential actions or information in a tooltip.">
+    <DocSection id="tooltip" title="Tooltip" description="A short text hint shown on hover and keyboard focus. Supplementary only: never hide essential actions or information in a tooltip.">
       <CodeBlock label="Tooltip import" code={`import { Tooltip } from '@my-ds/ui';`} />
 
       <SubSection title="Examples">
         <Example
-          title="Basic — hover or focus the button"
+          title="Basic"
           code={`<Tooltip content="Copy link to clipboard">
   <Button variant="secondary">Copy link</Button>
 </Tooltip>`}
@@ -33,7 +33,7 @@ export function TooltipDocs() {
         </Example>
 
         <Example
-          title="Rich tip — picture, title and instruction"
+          title="Rich tip"
           code={`<Tooltip
   title="Quick search"
   media={<img src="/tips/search.png" alt="" />}
@@ -93,7 +93,7 @@ export function TooltipDocs() {
         </Example>
 
         <Example
-          title="Disabled child — wrap it in a focusable span"
+          title="Disabled child"
           code={`<Tooltip content="You need edit access to publish">
   <span tabIndex={0} style={{ display: 'inline-flex' }}>
     <Button disabled>Publish</Button>

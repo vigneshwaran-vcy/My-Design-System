@@ -7,7 +7,7 @@ export function InputDocs() {
   const error = email && !email.includes('@') ? 'Enter a valid email address.' : undefined;
 
   return (
-    <DocSection id="input" eyebrow="Components" title="Input" description="Single-line text entry with a built-in label, hint and error message.">
+    <DocSection id="input" title="Input" description="Single-line text entry with a built-in label, hint and error message.">
       <CodeBlock label="Input import" code={`import { Input } from '@my-ds/ui';`} />
 
       <SubSection title="Examples">
@@ -17,7 +17,7 @@ export function InputDocs() {
           </div>
         </Example>
 
-        <Example title="Validation (type a valid email)" code={`<Input
+        <Example title="Validation" code={`<Input
   label="Email"
   required
   value={email}

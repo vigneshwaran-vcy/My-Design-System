@@ -1,0 +1,12 @@
+{
+  "frame-bg": "{color.bg.frame}",
+  "surface-bg": "{color.bg.surface}",
+  "surface-shadow": "{shadow.surface}",
+  "empty-text": "{color.text.muted}",
+  "ring-focus": "{color.border.focus}",
+  "halo-focus": "{shadow.focus}",
+  "jump-bg": "{color.bg.surface}",
+  "jump-text": "{color.text.default}",
+  "jump-shadow": "{shadow.overlay}",
+  "jump-bg-hover": "{color.bg.neutral.faint}"
+}

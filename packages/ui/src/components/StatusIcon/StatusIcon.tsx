@@ -4,11 +4,11 @@ import { Icon, type IconName } from '../Icon';
 import './StatusIcon.css';
 
 export type StatusIconVariant = 'neutral' | 'info' | 'success' | 'warn' | 'danger';
-export type StatusIconSize = 'sm' | 'md' | 'lg';
+export type StatusIconSize = 'xs' | 'sm' | 'md' | 'lg';
 
 export interface StatusIconProps extends Omit<HTMLAttributes<HTMLSpanElement>, 'children'> {
   variant?: StatusIconVariant;
-  /** sm 24 / 12 · md 26 / 16 · lg 32 / 20 (disc / glyph). md matches a small ButtonIcon. */
+  /** xs 20 / 12 · sm 24 / 12 · md 26 / 16 · lg 32 / 20 (disc / glyph). md matches a small ButtonIcon. */
   size?: StatusIconSize;
   /** Overrides the variant's glyph. */
   icon?: IconName;

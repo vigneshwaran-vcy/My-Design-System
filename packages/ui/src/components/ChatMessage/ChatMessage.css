@@ -1,0 +1,179 @@
+/*
+ * A chat message. Users: right-aligned tinted bubble. Assistant and system: left-aligned, text on the page with an
+ * AI mark avatar. The streaming caret blinks after the last token; it stops blinking under reduced motion.
+ */
+.ds-chat-message {
+  --chat-message-avatar: var(--ds-size-avatar-sm);
+
+  display: flex;
+  align-items: flex-start;
+  gap: var(--ds-space-3);
+  width: 100%;
+  color: var(--ds-chat-message-text);
+  font-family: var(--ds-font-family-sans);
+  font-size: var(--ds-font-size-sm);
+  line-height: var(--ds-font-line-height-normal);
+}
+
+.ds-chat-message--sm {
+  --chat-message-avatar: var(--ds-size-avatar-xs);
+  gap: var(--ds-space-2);
+}
+
+.ds-chat-message--user {
+  flex-direction: row-reverse;
+}
+
+.ds-chat-message__avatar {
+  display: flex;
+  flex-shrink: 0;
+}
+
+/* The assistant's AI mark: the AI gradient fill with a white sparkle. */
+.ds-chat-message__mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--chat-message-avatar);
+  height: var(--chat-message-avatar);
+  border-radius: var(--ds-radius-full);
+  background: var(--ds-chat-message-mark-bg);
+  color: var(--ds-chat-message-mark-text);
+}
+
+.ds-chat-message__main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-space-2);
+  min-width: 0;
+  flex: 1 1 auto;
+}
+.ds-chat-message--sm .ds-chat-message__main {
+  gap: var(--ds-space-1);
+}
+.ds-chat-message--user .ds-chat-message__main {
+  align-items: flex-end;
+}
+
+.ds-chat-message__header {
+  display: flex;
+  gap: var(--ds-space-2);
+  /* Line the name up with the middle of the avatar. */
+  min-height: var(--chat-message-avatar);
+  align-items: center;
+  line-height: var(--ds-font-line-height-tight);
+}
+.ds-chat-message__name {
+  font-weight: var(--ds-font-weight-semibold);
+}
+.ds-chat-message__time {
+  color: var(--ds-chat-message-time-text);
+  font-size: var(--ds-font-size-xs);
+}
+
+.ds-chat-message__body {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.ds-chat-message__body > :first-child {
+  margin-top: 0;
+}
+.ds-chat-message__body > :last-child {
+  margin-bottom: 0;
+}
+.ds-chat-message__body :where(p, ul, ol, pre) {
+  margin-block: 0 var(--ds-space-2);
+}
+.ds-chat-message__body :where(pre, code) {
+  font-family: var(--ds-font-family-mono);
+  font-size: var(--ds-font-size-xs);
+}
+.ds-chat-message__body :where(pre) {
+  overflow-x: auto;
+  padding: var(--ds-space-3);
+  border-radius: var(--ds-radius-md);
+  background-color: var(--ds-chat-message-code-bg);
+}
+.ds-chat-message__body :where(:not(pre) > code) {
+  padding: 0 var(--ds-space-1);
+  border-radius: var(--ds-radius-sm);
+  background-color: var(--ds-chat-message-code-bg);
+}
+
+.ds-chat-message--bubble .ds-chat-message__body {
+  max-width: min(100%, var(--ds-size-panel-xl));
+  padding: var(--ds-space-2) var(--ds-space-3);
+  border: var(--ds-border-width-thin) solid transparent;
+  border-radius: var(--ds-radius-lg);
+  background-color: var(--ds-chat-message-bubble-bg);
+}
+.ds-chat-message--user.ds-chat-message--bubble .ds-chat-message__body {
+  border-end-end-radius: var(--ds-radius-sm);
+}
+.ds-chat-message--assistant.ds-chat-message--bubble .ds-chat-message__body,
+.ds-chat-message--system.ds-chat-message--bubble .ds-chat-message__body {
+  border-end-start-radius: var(--ds-radius-sm);
+}
+.ds-chat-message--pending .ds-chat-message__body {
+  display: flex;
+  align-items: center;
+  min-height: var(--chat-message-avatar);
+}
+
+/* System notes: quiet, smaller, muted. */
+.ds-chat-message--system {
+  color: var(--ds-chat-message-system-text);
+  font-size: var(--ds-font-size-xs);
+}
+
+/* Streaming caret: a slim bar after the last character. */
+.ds-chat-message__caret {
+  display: inline-block;
+  width: var(--ds-border-width-thick);
+  height: calc(var(--ds-font-size-sm) * var(--ds-font-line-height-tight));
+  margin-inline-start: var(--ds-space-1);
+  border-radius: var(--ds-radius-sm);
+  background-color: var(--ds-chat-message-caret-bg);
+  vertical-align: text-bottom;
+  animation: ds-chat-message-caret calc(var(--ds-motion-duration-base) * 4) steps(1, end) infinite;
+}
+@keyframes ds-chat-message-caret {
+  50% {
+    opacity: 0;
+  }
+}
+
+.ds-chat-message__error {
+  display: flex;
+  align-items: center;
+  gap: var(--ds-space-1);
+  margin: 0;
+  color: var(--ds-chat-message-error-text);
+  font-size: var(--ds-font-size-xs);
+  line-height: var(--ds-font-line-height-tight);
+}
+
+.ds-chat-message__reasoning,
+.ds-chat-message__footer,
+.ds-chat-message__actions {
+  max-width: 100%;
+}
+/* Actions sit tight under the text (they carry their own 26px hit area). */
+.ds-chat-message__actions {
+  margin-top: calc(var(--ds-space-1) * -1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ds-chat-message__caret {
+    animation: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .ds-chat-message__caret {
+    background-color: CanvasText;
+  }
+  .ds-chat-message__mark {
+    border: var(--ds-border-width-thin) solid CanvasText;
+  }
+}

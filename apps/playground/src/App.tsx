@@ -1,4 +1,4 @@
-import { ButtonIcon, Icon, Kbd, Menu, type IconName, type MenuItem } from '@my-ds/ui';
+import { ButtonIcon, Icon, Menu, type IconName, type MenuItem } from '@my-ds/ui';
 import { useEffect, useMemo, useRef, useState, type ComponentType, type KeyboardEvent } from 'react';
 import { AlertDocs } from './docs/components/AlertDocs';
 import { StatusIconDocs } from './docs/components/StatusIconDocs';
@@ -24,6 +24,7 @@ import { SkeletonDocs } from './docs/components/SkeletonDocs';
 import { SpinnerDocs } from './docs/components/SpinnerDocs';
 import { SwitchDocs } from './docs/components/SwitchDocs';
 import { TableDocs } from './docs/components/TableDocs';
+import { DataTableDocs } from './docs/components/DataTableDocs';
 import { TabsDocs } from './docs/components/TabsDocs';
 import { TextareaDocs } from './docs/components/TextareaDocs';
 import { ToastDocs } from './docs/components/ToastDocs';
@@ -45,23 +46,33 @@ import { ProgressIndicatorDocs } from './docs/components/ProgressIndicatorDocs';
 import { PromptDocs } from './docs/components/PromptDocs';
 import { SegmentedControlDocs } from './docs/components/SegmentedControlDocs';
 import { SliderDocs } from './docs/components/SliderDocs';
-import { TileDocs } from './docs/components/TileDocs';
 import { TimepickerDocs } from './docs/components/TimepickerDocs';
 import { TreeDocs } from './docs/components/TreeDocs';
 import { SidebarDocs } from './docs/components/SidebarDocs';
+import { ChatMessageDocs } from './docs/components/ChatMessageDocs';
+import { ChatThreadDocs } from './docs/components/ChatThreadDocs';
+import { PromptSuggestionsDocs } from './docs/components/PromptSuggestionsDocs';
+import { MessageActionsDocs } from './docs/components/MessageActionsDocs';
+import { ReasoningDocs } from './docs/components/ReasoningDocs';
+import { AgentStepsDocs } from './docs/components/AgentStepsDocs';
+import { CitationDocs } from './docs/components/CitationDocs';
+import { ApprovalRequestDocs } from './docs/components/ApprovalRequestDocs';
+import { AiChatExampleDocs } from './docs/components/AiChatExampleDocs';
 import { Foundations, foundationsNav } from './docs/Foundations';
+import { DesignSystemGuide } from './docs/DesignSystemGuide';
 import { Overview } from './docs/Overview';
 
 type Theme = 'light' | 'dark';
 
 const NAV = [
-  { title: 'Getting started', items: [['overview', 'Overview']] },
+  { title: 'Getting started', items: [['overview', 'Overview'], ['guide', 'Design system guide']] },
   { title: 'Foundations', items: foundationsNav },
   { title: 'Forms', items: [['button', 'Button'], ['input', 'Input'], ['textarea', 'Textarea'], ['dropdown', 'Dropdown'], ['checkbox', 'Checkbox'], ['radio-group', 'Radio group'], ['switch', 'Switch'], ['chat-input', 'ChatInput'], ['button-group', 'Button group'], ['button-icon', 'Button icon'], ['segmented-control', 'Segmented control'], ['slider', 'Slider'], ['form-element', 'Form element'], ['file-selector', 'File selector'], ['color-picker', 'Color picker'], ['dual-listbox', 'Dual listbox']] },
   { title: 'Date & time', items: [['calendar', 'Calendar'], ['datepicker', 'Datepicker'], ['timepicker', 'Timepicker'], ['datetime-picker', 'Datetime picker']] },
   { title: 'Overlays', items: [['modal', 'Modal'], ['popover', 'Popover'], ['menu', 'Menu'], ['tooltip', 'Tooltip'], ['toast', 'Toast'], ['prompt', 'Prompt']] },
-  { title: 'Data display', items: [['card', 'Card'], ['table', 'Table'], ['badge', 'Badge'], ['avatar', 'Avatar'], ['tabs', 'Tabs'], ['kbd', 'Kbd'], ['separator', 'Separator'], ['pill', 'Pills'], ['tile', 'Tiles'], ['dynamic-icon', 'Dynamic icons'], ['accordion', 'Accordion'], ['tree', 'Tree'], ['carousel', 'Carousel']] },
+  { title: 'Data display', items: [['card', 'Card'], ['table', 'Table'], ['data-table', 'Data table'], ['badge', 'Badge'], ['avatar', 'Avatar'], ['tabs', 'Tabs'], ['kbd', 'Kbd'], ['separator', 'Separator'], ['pill', 'Pills'], ['dynamic-icon', 'Dynamic icons'], ['accordion', 'Accordion'], ['tree', 'Tree'], ['carousel', 'Carousel']] },
   { title: 'Feedback', items: [['alert', 'Alert'], ['progress', 'Progress'], ['spinner', 'Spinner'], ['status-icon', 'Status icon'], ['skeleton', 'Skeleton'], ['empty-state', 'Empty state']] },
+  { title: 'AI', items: [['ai-chat-example', 'AI chat example'], ['chat-message', 'ChatMessage'], ['chat-thread', 'ChatThread'], ['prompt-suggestions', 'Prompt suggestions'], ['message-actions', 'Message actions'], ['reasoning', 'Reasoning'], ['agent-steps', 'Agent steps'], ['citation', 'Citation'], ['approval-request', 'Approval request']] },
   { title: 'Navigation', items: [['breadcrumb', 'Breadcrumb'], ['pagination', 'Pagination'], ['sidebar', 'Sidebar'], ['progress-indicator', 'Progress indicator']] },
 ] as const;
 
@@ -95,13 +106,13 @@ const COMPONENT_PAGES: Record<string, ComponentType> = {
   'prompt': PromptDocs,
   'card': CardDocs,
   'table': TableDocs,
+  'data-table': DataTableDocs,
   'badge': BadgeDocs,
   'avatar': AvatarDocs,
   'tabs': TabsDocs,
   'kbd': KbdDocs,
   'separator': SeparatorDocs,
   'pill': PillDocs,
-  'tile': TileDocs,
   'dynamic-icon': DynamicIconDocs,
   'accordion': AccordionDocs,
   'tree': TreeDocs,
@@ -116,6 +127,15 @@ const COMPONENT_PAGES: Record<string, ComponentType> = {
   'pagination': PaginationDocs,
   sidebar: SidebarDocs,
   'progress-indicator': ProgressIndicatorDocs,
+  'ai-chat-example': AiChatExampleDocs,
+  'chat-message': ChatMessageDocs,
+  'chat-thread': ChatThreadDocs,
+  'prompt-suggestions': PromptSuggestionsDocs,
+  'message-actions': MessageActionsDocs,
+  reasoning: ReasoningDocs,
+  'agent-steps': AgentStepsDocs,
+  citation: CitationDocs,
+  'approval-request': ApprovalRequestDocs,
 };
 
 const PAGES = NAV.flatMap((g) => g.items.map(([id, label]) => ({ id: id as string, label: label as string, group: g.title as string })));
@@ -157,6 +177,7 @@ const GROUP_ICONS: Record<string, IconName> = {
   'Data display': 'chart-2',
   Feedback: 'bell',
   Navigation: 'map-point',
+  AI: 'stars',
 };
 
 /** A saved list of strings; private windows may block storage, so every read and write is guarded. */
@@ -182,12 +203,6 @@ function readRail() {
     return false;
   }
 }
-
-/** ⌘ on Apple devices, Ctrl elsewhere. */
-const MOD = /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘' : 'Ctrl ';
-
-const isTyping = (target: EventTarget | null) =>
-  target instanceof HTMLElement && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName));
 
 export function App() {
   // Always open in the light theme; dark is opt-in via the theme switch.
@@ -237,7 +252,7 @@ export function App() {
         </header>
 
         <main id="main" className="pg__main">
-          {active === 'overview' ? <Overview /> : FOUNDATION_IDS.has(active) ? <Foundations active={active} /> : <Page />}
+          {active === 'overview' ? <Overview /> : active === 'guide' ? <DesignSystemGuide /> : FOUNDATION_IDS.has(active) ? <Foundations active={active} /> : <Page />}
 
           <nav className="pg__pager" aria-label="Previous and next page">
             {previous ? (
@@ -267,9 +282,8 @@ export function App() {
 
 /**
  * Left panel, modelled on the Notion / ClickUp / Align UI sidebars:
- * a workspace header, search (⌘K or "/"), pinned Favorites, icon-led groups whose pages hang off a
- * tree line, and a footer of shortcuts. It collapses to a rail of group icons with fly-out menus
- * (⌘\), and on phones it is a drawer.
+ * a workspace header, search, pinned Favorites and icon-led groups whose pages hang off a tree line.
+ * It collapses to a rail of group icons with fly-out menus, and on phones it is a drawer.
  */
 function Sidebar({ active, open, rail, onClose, onRailChange }: {
   active: string;
@@ -325,29 +339,15 @@ function Sidebar({ active, open, rail, onClose, onRailChange }: {
     else if (l.bottom > b.bottom) list.scrollTop += l.bottom - b.bottom + l.height;
   }, [active, collapsed, showRail]);
 
-  // "/" or ⌘K searches from anywhere, ⌘\ collapses or expands the panel, Escape closes the phone drawer.
+  // Escape closes the phone drawer.
   useEffect(() => {
+    if (!open) return;
     const onKeyDown = (event: globalThis.KeyboardEvent) => {
-      const mod = event.metaKey || event.ctrlKey;
-      if ((event.key === '/' && !isTyping(event.target)) || (mod && event.key.toLowerCase() === 'k')) {
-        event.preventDefault();
-        if (showRail) {
-          wantSearch.current = true;
-          onRailChange(false);
-        } else {
-          searchRef.current?.focus();
-          searchRef.current?.select();
-        }
-      } else if (mod && event.key === '\\') {
-        event.preventDefault();
-        onRailChange(!rail);
-      } else if (event.key === 'Escape' && open) {
-        onClose();
-      }
+      if (event.key === 'Escape') onClose();
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [open, rail, showRail, onClose, onRailChange]);
+  }, [open, onClose]);
 
   useEffect(() => {
     if (showRail || !(open || wantSearch.current)) return;
@@ -358,11 +358,11 @@ function Sidebar({ active, open, rail, onClose, onRailChange }: {
   if (showRail) {
     return (
       <aside className="pg__sidebar pg__sidebar--rail">
-        <ButtonIcon variant="bare" icon="sidebar-minimalistic" label={`Expand sidebar (${MOD}\\)`} onClick={() => onRailChange(false)} />
+        <ButtonIcon variant="bare" icon="sidebar-minimalistic" label="Expand sidebar" onClick={() => onRailChange(false)} />
         <ButtonIcon
           variant="bare"
           icon="search"
-          label={`Search pages (${MOD}K)`}
+          label="Search pages"
           onClick={() => {
             wantSearch.current = true;
             onRailChange(false);
@@ -442,7 +442,7 @@ function Sidebar({ active, open, rail, onClose, onRailChange }: {
             variant="bare"
             size="sm"
             icon="sidebar-minimalistic"
-            label={`Collapse sidebar (${MOD}\\)`}
+            label="Collapse sidebar"
             onClick={() => onRailChange(true)}
           />
           <ButtonIcon className="pg__close" variant="bare" size="sm" icon="close" label="Close navigation" onClick={onClose} />
@@ -460,7 +460,6 @@ function Sidebar({ active, open, rail, onClose, onRailChange }: {
             onChange={(e) => setQuery(e.target.value)}
             onKeyDown={onSearchKeyDown}
           />
-          {!query && <Kbd className="pg__search-key" size="sm">{MOD}K</Kbd>}
         </div>
       </div>
 
@@ -512,10 +511,6 @@ function Sidebar({ active, open, rail, onClose, onRailChange }: {
         })}
       </nav>
 
-      <div className="pg__sidebar-foot">
-        <span className="pg__hint"><Kbd size="sm">/</Kbd> Search</span>
-        <span className="pg__hint"><Kbd size="sm">{MOD}\</Kbd> Collapse</span>
-      </div>
     </aside>
   );
 }

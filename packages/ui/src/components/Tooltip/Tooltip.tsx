@@ -8,19 +8,20 @@ import {
   type FocusEvent,
   type HTMLAttributes,
   type KeyboardEvent,
-  type MouseEvent,
   type ReactElement,
   type ReactNode,
 } from 'react';
+import { tokens } from '@my-ds/tokens';
 import { cx } from '../../utils/cx';
 import './Tooltip.css';
+
+/** Grace period before a hover-opened tip hides, so the pointer can travel from the trigger onto the bubble. */
+const HIDE_DELAY = Number.parseFloat(tokens.motion.duration.base) || 0;
 
 export type TooltipPlacement = 'top' | 'bottom' | 'left' | 'right';
 
 type ChildProps = {
   'aria-describedby'?: string;
-  onMouseEnter?: (event: MouseEvent<HTMLElement>) => void;
-  onMouseLeave?: (event: MouseEvent<HTMLElement>) => void;
   onFocus?: (event: FocusEvent<HTMLElement>) => void;
   onBlur?: (event: FocusEvent<HTMLElement>) => void;
   onKeyDown?: (event: KeyboardEvent<HTMLElement>) => void;
@@ -44,11 +45,16 @@ export interface TooltipProps extends Omit<HTMLAttributes<HTMLDivElement>, 'cont
    * A disabled button fires no mouse or focus events, so wrap it in a `<span tabIndex={0}>` first.
    */
   children: ReactElement<ChildProps>;
+  /**
+   * Link the tip to the child with `aria-describedby` (default). Turn off for label-only tips that just repeat
+   * the child's accessible name (e.g. an icon rail), so screen readers don't read the name twice.
+   */
+  describe?: boolean;
 }
 
 /** Text hint shown on hover and keyboard focus. Rest props, `className` and the ref go to the tooltip bubble. */
 export const Tooltip = forwardRef<HTMLDivElement, TooltipProps>(function Tooltip(
-  { content, placement = 'top', delay = 300, arrow = true, title, media, children, id, className, ...rest },
+  { content, placement = 'top', delay = 300, arrow = true, title, media, describe = true, children, id, className, ...rest },
   ref,
 ) {
   const autoId = useId();
@@ -56,6 +62,8 @@ export const Tooltip = forwardRef<HTMLDivElement, TooltipProps>(function Tooltip
   const [open, setOpen] = useState(false);
   const rich = Boolean(title || media);
   const timer = useRef<number>();
+  const hovered = useRef(false);
+  const focused = useRef(false);
 
   const clearTimer = () => {
     window.clearTimeout(timer.current);
@@ -73,26 +81,43 @@ export const Tooltip = forwardRef<HTMLDivElement, TooltipProps>(function Tooltip
 
   useEffect(() => clearTimer, []);
 
+  // 1.4.13 Dismissible: Escape hides an open tip wherever focus is, without moving focus or the pointer.
+  useEffect(() => {
+    if (!open) return undefined;
+    const onKey = (event: globalThis.KeyboardEvent) => {
+      if (event.key === 'Escape') hide();
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [open]);
+
   const childProps = children.props;
-  const describedBy = [childProps['aria-describedby'], tooltipId].filter(Boolean).join(' ');
+  const describedBy = [childProps['aria-describedby'], describe ? tooltipId : undefined].filter(Boolean).join(' ') || undefined;
+
+  // Hover lives on the wrapper, which contains both the trigger and the bubble (1.4.13 Hoverable).
+  const handleMouseEnter = () => {
+    hovered.current = true;
+    if (open) clearTimer();
+    else show(delay);
+  };
+  const handleMouseLeave = () => {
+    hovered.current = false;
+    if (focused.current) return;
+    clearTimer();
+    if (open) timer.current = window.setTimeout(() => setOpen(false), HIDE_DELAY);
+  };
 
   const child = cloneElement(children, {
     'aria-describedby': describedBy,
-    onMouseEnter: (event: MouseEvent<HTMLElement>) => {
-      childProps.onMouseEnter?.(event);
-      show(delay);
-    },
-    onMouseLeave: (event: MouseEvent<HTMLElement>) => {
-      childProps.onMouseLeave?.(event);
-      hide();
-    },
     onFocus: (event: FocusEvent<HTMLElement>) => {
       childProps.onFocus?.(event);
+      focused.current = true;
       show(0);
     },
     onBlur: (event: FocusEvent<HTMLElement>) => {
       childProps.onBlur?.(event);
-      hide();
+      focused.current = false;
+      if (!hovered.current) hide();
     },
     onKeyDown: (event: KeyboardEvent<HTMLElement>) => {
       childProps.onKeyDown?.(event);
@@ -104,7 +129,7 @@ export const Tooltip = forwardRef<HTMLDivElement, TooltipProps>(function Tooltip
   });
 
   return (
-    <span className={cx('ds-tooltip', `ds-tooltip--${placement}`)}>
+    <span className={cx('ds-tooltip', `ds-tooltip--${placement}`)} onMouseEnter={handleMouseEnter} onMouseLeave={handleMouseLeave}>
       {child}
       <div
         ref={ref}

@@ -9,7 +9,6 @@ export function FileSelectorDocs() {
   return (
     <DocSection
       id="file-selector"
-      eyebrow="Components"
       title="File selector"
       description="Click anywhere in the zone (or press Enter or Space on it) to pick files, or drop them onto it. The inline variant keeps a compact button. Selected files are listed with their size and a remove button."
     >

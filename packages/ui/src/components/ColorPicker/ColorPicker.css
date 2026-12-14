@@ -151,20 +151,23 @@
 .ds-color-picker__code:hover {
   box-shadow: var(--ds-color-picker-code-shadow-hover);
 }
-.ds-color-picker__code:has(.ds-color-picker__code-input:focus) {
+.ds-color-picker__code:has(.ds-color-picker__code-input:focus-visible) {
+  outline: var(--ds-border-width-thick) solid transparent;
   border-color: var(--ds-color-picker-code-border-focus);
-  box-shadow: 0 0 0 var(--ds-border-width-thin) var(--ds-color-picker-code-border-focus);
+  box-shadow: var(--ds-color-picker-code-ring-focus);
 }
 .ds-color-picker__code--invalid,
-.ds-color-picker__code--invalid:has(.ds-color-picker__code-input:focus) {
+.ds-color-picker__code--invalid:has(.ds-color-picker__code-input:focus-visible) {
   border-color: var(--ds-color-picker-code-border-invalid);
 }
-.ds-color-picker__code--invalid:has(.ds-color-picker__code-input:focus) {
-  box-shadow: 0 0 0 var(--ds-border-width-thin) var(--ds-color-picker-code-border-invalid);
+.ds-color-picker__code--invalid:has(.ds-color-picker__code-input:focus-visible) {
+  box-shadow: var(--ds-color-picker-code-invalid-ring-focus);
 }
+/* 24px square (2.5.8 Target Size): the preview doubles as the button that opens the native colour panel. */
 .ds-color-picker__preview {
-  width: var(--ds-size-button-xs);
-  height: var(--ds-size-button-xs);
+  flex-shrink: 0;
+  width: var(--ds-size-icon-lg);
+  height: var(--ds-size-icon-lg);
   border-radius: var(--ds-radius-sm);
 }
 .ds-color-picker__preview--button {
@@ -233,7 +236,7 @@
 .ds-color-picker__eyedropper:focus-visible {
   outline: var(--ds-border-width-thick) solid transparent;
   border-color: var(--ds-color-picker-code-border-focus);
-  box-shadow: 0 0 0 var(--ds-border-width-thin) var(--ds-color-picker-code-border-focus);
+  box-shadow: var(--ds-color-picker-code-ring-focus);
 }
 .ds-color-picker__code-error {
   margin: 0;

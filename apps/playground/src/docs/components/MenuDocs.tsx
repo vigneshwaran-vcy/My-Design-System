@@ -51,12 +51,12 @@ export function MenuDocs() {
   const [last, setLast] = useState<string>();
 
   return (
-    <DocSection id="menu" eyebrow="Components" title="Menu" description="An action menu opened from a button, following the WAI-ARIA menu button pattern. Use it for commands, not for picking a value: that is Dropdown.">
+    <DocSection id="menu" title="Menu" description="An action menu opened from a button, following the WAI-ARIA menu button pattern. Use it for commands, not for picking a value: that is Dropdown.">
       <CodeBlock label="Menu import" code={`import { Menu, type MenuItem } from '@my-ds/ui';`} />
 
       <SubSection title="Examples">
         <Example
-          title="Actions — try arrows, Home/End, typing a letter, Enter, Escape"
+          title="Actions"
           code={`const items: MenuItem[] = [
   { id: 'rename', label: 'Rename', icon: <Icon name="pen" />, shortcut: '⌘R' },
   { id: 'duplicate', label: 'Duplicate', icon: <Icon name="copy" />, shortcut: '⌘D' },
@@ -73,7 +73,7 @@ export function MenuDocs() {
         </Example>
 
         <Example
-          title="Submenus — hover, click, Enter or → opens; ← or Escape goes back"
+          title="Submenus"
           code={`const items: MenuItem[] = [
   { id: 'open', label: 'Open', shortcut: '⌘O' },
   {
@@ -97,7 +97,7 @@ export function MenuDocs() {
         </Example>
 
         <Example
-          title="Aligned to the end — icon-only trigger"
+          title="Aligned to the end"
           code={`<Menu placement="bottom-end" trigger={<Button variant="ghost" aria-label="More options"><Icon name="menu-dots" /></Button>} items={items} />`}
         >
           <div style={{ marginLeft: 'auto' }}>

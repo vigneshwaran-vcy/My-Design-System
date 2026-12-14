@@ -99,8 +99,15 @@ describe('ColorPicker', () => {
     render(<ColorPicker label="Brand" disabled error="Low contrast" name="brand" />);
     const trigger = screen.getByRole('button', { name: /Brand/ });
     expect(trigger).toBeDisabled();
-    expect(trigger).toHaveAttribute('aria-invalid', 'true');
+    // aria-invalid is not allowed on a button; the error is announced through the description.
+    expect(trigger).not.toHaveAttribute('aria-invalid');
     expect(trigger).toHaveAccessibleDescription('Low contrast');
+  });
+
+  it('announces required through the label text, not aria-required on the button', () => {
+    render(<ColorPicker label="Brand" required />);
+    const trigger = screen.getByRole('button', { name: /^Brand \(required\)/ });
+    expect(trigger).not.toHaveAttribute('aria-required');
   });
 
   it('normalises hex values and builds default swatches from tokens', () => {

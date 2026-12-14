@@ -80,14 +80,15 @@
   width: var(--ds-size-icon-sm);
   height: var(--ds-size-icon-sm);
 }
-.ds-calendar__nav:hover:not(:disabled) {
+.ds-calendar__nav:hover:not(:disabled, [aria-disabled='true']) {
   background-color: var(--ds-calendar-nav-bg-hover);
   color: var(--ds-calendar-nav-text-hover);
 }
-.ds-calendar__nav:active:not(:disabled) {
+.ds-calendar__nav:active:not(:disabled, [aria-disabled='true']) {
   background-color: var(--ds-calendar-nav-bg-active);
 }
-.ds-calendar__nav:disabled {
+.ds-calendar__nav:disabled,
+.ds-calendar__nav[aria-disabled='true'] {
   color: var(--ds-calendar-nav-text-disabled);
   cursor: not-allowed;
 }

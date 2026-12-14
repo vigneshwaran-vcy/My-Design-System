@@ -8,7 +8,7 @@ export type KbdSize = 'sm' | 'md';
 export interface KbdProps extends HTMLAttributes<HTMLElement> {
   /**
    * Keys of a shortcut, e.g. `['cmd', 'K']`. Each becomes its own keycap; well-known names map
-   * to their symbol (cmd → ⌘, shift → ⇧ …) with an aria-label giving the full word.
+   * to their symbol (cmd → ⌘, shift → ⇧ …) with visually hidden text giving the full word.
    * When set, `children` is ignored.
    */
   keys?: string[];
@@ -73,21 +73,48 @@ const SYMBOL_KEYS: Record<string, string> = {
 
 const glyph = (icon: IconName, key = icon) => <Icon key={key} name={icon} className="ds-kbd__icon" />;
 
-/** Keycap content for one key: its icon when it has one, otherwise its text. */
+/** Visually hidden spoken name; the icon/symbol beside it is aria-hidden. */
+const spokenLabel = (text: string, key?: string) => (
+  <span key={key} className="ds-kbd__label">
+    {text}
+  </span>
+);
+
+/**
+ * Keycap content for one key: its icon when it has one, otherwise its text. A key with a spoken name
+ * (⌘ → "Command", Esc → "Escape") renders that name as visually hidden text, since `aria-label` is not
+ * allowed on `<kbd>` and the icon is aria-hidden.
+ */
 function KeyContent({ keyName }: { keyName: string }) {
-  const { symbol, icon } = resolveKey(keyName);
-  return icon ? glyph(icon) : <>{symbol}</>;
+  const { symbol, icon, label } = resolveKey(keyName);
+  if (icon) {
+    return (
+      <>
+        {glyph(icon)}
+        {spokenLabel(label ?? symbol)}
+      </>
+    );
+  }
+  if (label && label !== symbol) {
+    return (
+      <>
+        <span aria-hidden="true">{symbol}</span>
+        {spokenLabel(label)}
+      </>
+    );
+  }
+  return <>{symbol}</>;
 }
 
-/** Swaps symbol characters in a plain string for icons; returns the content and a spoken label when it changed. */
-function withGlyphs(text: string): { content: ReactNode[]; label?: string } {
+/**
+ * Swaps symbol characters in a plain string for icons, each followed by its visually hidden spoken name
+ * (padded with spaces so "⌘K" reads "Command K").
+ */
+function withGlyphs(text: string): ReactNode[] {
   const content: ReactNode[] = [];
-  const spoken: string[] = [];
-  let swapped = false;
   let run = '';
   const flush = () => {
     if (run) content.push(run);
-    if (run) spoken.push(run);
     run = '';
   };
   [...text].forEach((char, i) => {
@@ -96,14 +123,13 @@ function withGlyphs(text: string): { content: ReactNode[]; label?: string } {
     if (known?.icon) {
       flush();
       content.push(glyph(known.icon, `${known.icon}-${i}` as IconName));
-      spoken.push(known.label ?? char);
-      swapped = true;
+      content.push(spokenLabel(` ${known.label ?? char} `, `label-${i}`));
     } else {
       run += char;
     }
   });
   flush();
-  return { content, label: swapped ? spoken.join(' ') : undefined };
+  return content;
 }
 
 export const Kbd = forwardRef<HTMLElement, KbdProps>(function Kbd(
@@ -116,7 +142,6 @@ export const Kbd = forwardRef<HTMLElement, KbdProps>(function Kbd(
     return (
       <span ref={ref} className={cx('ds-kbd-group', `ds-kbd-group--${size}`, className)} {...rest}>
         {keys.map((key, i) => {
-          const { label } = resolveKey(key);
           return (
             <Fragment key={`${key}-${i}`}>
               {i > 0 && separator !== null && separator !== undefined && (
@@ -124,7 +149,7 @@ export const Kbd = forwardRef<HTMLElement, KbdProps>(function Kbd(
                   {separator}
                 </span>
               )}
-              <kbd className={capClass} aria-label={label}>
+              <kbd className={capClass}>
                 <KeyContent keyName={key} />
               </kbd>
             </Fragment>
@@ -134,10 +159,9 @@ export const Kbd = forwardRef<HTMLElement, KbdProps>(function Kbd(
     );
   }
 
-  const parsed = typeof children === 'string' ? withGlyphs(children) : undefined;
   return (
-    <kbd ref={ref} className={cx(capClass, className)} aria-label={parsed?.label} {...rest}>
-      {parsed ? parsed.content : children}
+    <kbd ref={ref} className={cx(capClass, className)} {...rest}>
+      {typeof children === 'string' ? withGlyphs(children) : children}
     </kbd>
   );
 });

@@ -16,7 +16,8 @@
   gap: var(--ds-space-1);
   min-width: var(--ds-size-panel-xs);
   max-width: var(--ds-size-panel-md);
-  max-height: calc(var(--ds-size-control-lg) * 8);
+  /* Fixed menus also cap to the viewport space left beside the trigger (--menu-space, set in Menu.tsx). */
+  max-height: min(calc(var(--ds-size-control-lg) * 8), var(--menu-space, calc(var(--ds-size-control-lg) * 8)));
   margin: 0;
   padding: var(--ds-space-1);
   overflow-y: auto;
@@ -26,6 +27,7 @@
   box-shadow: var(--ds-menu-list-shadow);
   color: var(--ds-menu-list-text);
   font-family: var(--ds-font-family-sans);
+  text-align: start;
   outline: none;
   animation: ds-menu-in var(--ds-motion-duration-base) var(--ds-motion-easing-out);
 }
@@ -65,7 +67,7 @@
   gap: var(--ds-space-2);
   box-sizing: border-box;
   min-height: var(--ds-size-control-md);
-  padding: var(--ds-space-1) var(--ds-space-3);
+  padding: var(--ds-space-1) var(--ds-space-2);
   border-radius: var(--ds-radius-md);
   color: var(--ds-menu-item-text);
   font-size: var(--ds-font-size-sm);
@@ -77,12 +79,17 @@
 }
 /* Active = the item with roving focus (keyboard or pointer); no separate hover state so the two never fight. */
 .ds-menu__item--active {
+  outline: var(--ds-border-width-thick) solid transparent;
+  outline-offset: calc(var(--ds-border-width-thick) * -1);
   background-color: var(--ds-menu-item-active-bg);
 }
 .ds-menu__item:active:not([aria-disabled='true']) {
   background-color: var(--ds-menu-item-bg-active);
 }
 .ds-menu__item:focus-visible {
+  /* Transparent outline: invisible normally, drawn in the system colour in forced-colors mode. */
+  outline: var(--ds-border-width-thick) solid transparent;
+  outline-offset: calc(var(--ds-border-width-thick) * -1);
   box-shadow: inset 0 0 0 var(--ds-border-width-thick) var(--ds-menu-item-ring-focus);
 }
 .ds-menu__item[aria-disabled='true'] {
@@ -123,6 +130,21 @@
   white-space: nowrap;
 }
 
+/* Check mark slot of a checkbox item: always reserves its width so checked and unchecked labels line up. */
+.ds-menu__check {
+  display: inline-flex;
+  flex-shrink: 0;
+  width: var(--ds-size-icon-sm);
+  height: var(--ds-size-icon-sm);
+  align-items: center;
+  justify-content: center;
+  color: var(--ds-menu-check-text);
+}
+.ds-menu__check .ds-icon {
+  width: 100%;
+  height: 100%;
+}
+
 /* Shortcut: subtle plain text (no keycaps) at row-label size, medium weight so the glyphs don't look thin. */
 .ds-menu__shortcut {
   flex-shrink: 0;
@@ -157,13 +179,28 @@
   background-color: var(--ds-menu-separator-bg);
 }
 
+/* strategy="fixed": Menu.tsx sets the viewport coordinates, so overflow containers cannot clip the panel. */
+.ds-menu > .ds-menu__list--fixed {
+  position: fixed;
+}
+
 /* Submenu panel: same surface as the menu, positioned beside its parent row by Menu.tsx. */
 .ds-menu > .ds-menu__list--sub {
   min-width: var(--ds-size-panel-xs);
 }
 
+/* A labelled section (role="group"): lays its rows out like the list itself. */
+.ds-menu__group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-space-1);
+}
+.ds-menu__group > * {
+  flex-shrink: 0;
+}
+
 .ds-menu__label {
-  padding: var(--ds-space-2) var(--ds-space-3) var(--ds-space-1);
+  padding: var(--ds-space-2) var(--ds-space-2) var(--ds-space-1);
   color: var(--ds-menu-label-text);
   font-size: var(--ds-font-size-xs);
   font-weight: var(--ds-font-weight-medium);
@@ -171,7 +208,7 @@
 }
 
 /* A label opening the list needs no extra air above it. */
-.ds-menu__label:first-child {
+.ds-menu__group:first-child > .ds-menu__label {
   padding-block-start: var(--ds-space-1);
 }
 

@@ -277,7 +277,8 @@
   gap: var(--ds-space-1);
   box-sizing: border-box;
   min-width: 0;
-  min-height: var(--ds-size-button-xs);
+  /* 2.5.8: the heading toggle is a pointer target, so at least 24px tall. */
+  min-height: var(--ds-size-icon-lg);
   padding-inline: var(--ds-space-2);
   color: var(--ds-sidebar-heading-text);
   font-size: var(--sidebar-heading-font-size);
@@ -325,8 +326,9 @@
   flex-shrink: 0;
   align-items: center;
   justify-content: center;
-  width: var(--ds-size-button-xs);
-  height: var(--ds-size-button-xs);
+  /* 2.5.8: 24×24 minimum target. */
+  width: var(--ds-size-icon-lg);
+  height: var(--ds-size-icon-lg);
   margin: 0;
   padding: 0;
   border: var(--ds-border-width-thin) solid transparent;
@@ -539,8 +541,9 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: calc(var(--sidebar-row-height) - var(--ds-space-2));
-  height: calc(var(--sidebar-row-height) - var(--ds-space-2));
+  /* 2.5.8: never below 24×24, also in the sm density (26px rows). */
+  width: max(var(--ds-size-icon-lg), calc(var(--sidebar-row-height) - var(--ds-space-2)));
+  height: max(var(--ds-size-icon-lg), calc(var(--sidebar-row-height) - var(--ds-space-2)));
   margin-block: auto;
   padding: 0;
   border: var(--ds-border-width-thin) solid transparent;
@@ -631,4 +634,17 @@
   .ds-sidebar__toggle > svg {
     transition: none;
   }
+}
+
+/* Always-mounted polite region that announces the search result count (4.1.3); visually hidden. */
+.ds-sidebar__search-status {
+  position: absolute;
+  width: var(--ds-border-width-thin);
+  height: var(--ds-border-width-thin);
+  margin: calc(var(--ds-border-width-thin) * -1);
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
 }

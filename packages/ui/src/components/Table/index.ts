@@ -1,10 +1,11 @@
-export { Table, TableBody, TableCaption, TableCell, TableEmpty, TableHead, TableHeader, TableRow } from './Table';
+export { Table, TableBody, TableCaption, TableCell, TableEmpty, TableFooter, TableHead, TableHeader, TableRow } from './Table';
 export type {
   TableBodyProps,
   TableCaptionProps,
   TableCellAlign,
   TableCellProps,
   TableEmptyProps,
+  TableFooterProps,
   TableHeaderProps,
   TableHeadProps,
   TableProps,

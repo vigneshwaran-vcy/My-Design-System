@@ -8,7 +8,6 @@ export function SliderDocs() {
   return (
     <DocSection
       id="slider"
-      eyebrow="Components"
       title="Slider"
       description="Pick a single value from a range. A fully themed native range input: the filled track follows the value and the thumb is a white knob with a coloured rim."
     >

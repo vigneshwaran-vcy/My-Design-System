@@ -25,8 +25,8 @@ describe('Pagination', () => {
     render(<Pagination page={1} pageCount={5} onPageChange={() => {}} />);
     const nav = screen.getByRole('navigation', { name: 'Pagination' });
     expect(nav).toHaveClass('ds-pagination', 'ds-pagination--md');
-    expect(within(nav).getByRole('button', { name: 'Previous page' })).toBeDisabled();
-    expect(within(nav).getByRole('button', { name: 'Next page' })).toBeEnabled();
+    expect(within(nav).getByRole('button', { name: 'Previous page' })).toHaveAttribute('aria-disabled', 'true');
+    expect(within(nav).getByRole('button', { name: 'Next page' })).not.toHaveAttribute('aria-disabled');
     expect(within(nav).getByRole('button', { name: 'Go to page 2' })).toBeInTheDocument();
   });
 
@@ -58,7 +58,7 @@ describe('Pagination', () => {
 
   it('disables next on the last page and renders aria-hidden ellipses', () => {
     const { container } = render(<Pagination page={10} pageCount={10} onPageChange={() => {}} />);
-    expect(screen.getByRole('button', { name: 'Next page' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Next page' })).toHaveAttribute('aria-disabled', 'true');
     const ellipses = container.querySelectorAll('.ds-pagination__ellipsis');
     expect(ellipses).toHaveLength(1);
     expect(ellipses[0]).toHaveAttribute('aria-hidden', 'true');
@@ -93,7 +93,9 @@ describe('Pagination', () => {
     const user = userEvent.setup();
     const onPageChange = vi.fn();
     render(<Pagination page={1} pageCount={3} onPageChange={onPageChange} />);
-    await user.tab(); // previous is disabled, so focus lands on page 1
+    await user.tab(); // previous is aria-disabled but stays focusable
+    expect(screen.getByRole('button', { name: 'Previous page' })).toHaveFocus();
+    await user.tab();
     expect(screen.getByRole('button', { name: 'Page 1' })).toHaveFocus();
     await user.tab();
     expect(screen.getByRole('button', { name: 'Go to page 2' })).toHaveFocus();
@@ -110,5 +112,20 @@ describe('Pagination', () => {
     render(<Pagination ref={ref} page={1} pageCount={2} onPageChange={() => {}} className="custom" data-testid="p" />);
     expect(ref.current).toBe(screen.getByTestId('p'));
     expect(ref.current).toHaveClass('ds-pagination', 'custom');
+  });
+
+  it('keeps focus on Next when it reaches the last page, and ignores further clicks', async () => {
+    const user = userEvent.setup();
+    const onPageChange = vi.fn();
+    const { rerender } = render(<Pagination page={2} pageCount={3} onPageChange={onPageChange} showFirstLast />);
+    const next = screen.getByRole('button', { name: 'Next page' });
+    await user.click(next);
+    expect(onPageChange).toHaveBeenLastCalledWith(3);
+    rerender(<Pagination page={3} pageCount={3} onPageChange={onPageChange} showFirstLast />);
+    expect(next).toHaveFocus();
+    expect(next).toHaveAttribute('aria-disabled', 'true');
+    expect(screen.getByRole('button', { name: 'Last page' })).toHaveAttribute('aria-disabled', 'true');
+    await user.click(next);
+    expect(onPageChange).toHaveBeenCalledTimes(1);
   });
 });

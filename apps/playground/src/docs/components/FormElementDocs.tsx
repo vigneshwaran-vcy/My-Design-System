@@ -9,7 +9,6 @@ export function FormElementDocs() {
   return (
     <DocSection
       id="form-element"
-      eyebrow="Components"
       title="Form element"
       description="A generic field wrapper: label, required marker, inline help, help text and error around any control. It wires the id and aria-describedby / aria-invalid / aria-required onto the control for you."
     >
@@ -17,7 +16,7 @@ export function FormElementDocs() {
 
       <SubSection title="Examples">
         <Example
-          title="Wrapping a native control (cloned)"
+          title="Wrapping a native control"
           code={`<FormElement label="Account name" hint="Shown on invoices." required>
   <input className="ds-input ds-input--outline ds-input--md" />
 </FormElement>`}
@@ -43,7 +42,7 @@ export function FormElementDocs() {
         </Example>
 
         <Example
-          title="Render prop (spread the wiring where it belongs)"
+          title="Render prop"
           code={`<FormElement label="Notes" hint="Optional">
   {(props, { labelId }) => <textarea {...props} className="ds-input ds-input--outline ds-input--md" />}
 </FormElement>`}

@@ -23,7 +23,7 @@ describe('DualListbox', () => {
     expect(source()).toHaveAttribute('aria-multiselectable', 'true');
     expect(names(source())).toEqual(['Alpha', 'Bravo', 'Charlie', 'Echo']);
     expect(names(target())).toEqual(['Delta']);
-    expect(screen.getByRole('button', { name: 'Move selection to Selected' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Move selection to Selected' })).toHaveAttribute('aria-disabled', 'true');
   });
 
   it('moves with click, Ctrl-click and Shift-click selection', async () => {
@@ -111,5 +111,46 @@ describe('DualListbox', () => {
     expect(target()).toHaveAccessibleDescription('Pick more');
     expect(container.querySelectorAll('input[name="letters"]')).toHaveLength(1);
     expect(ref.current).toBe(screen.getByRole('group'));
+  });
+
+  it('describes an empty list from outside the listbox', () => {
+    render(<DualListbox label="Letters" options={options} />);
+    expect(within(target()).queryAllByRole('presentation')).toHaveLength(0);
+    expect(target()).toHaveAccessibleDescription('Nothing selected');
+    expect(target().querySelector('li')).toBeNull();
+  });
+
+  it('keeps focus on a move button that disables itself (aria-disabled)', async () => {
+    const user = userEvent.setup();
+    const onChange = vi.fn();
+    render(<DualListbox label="Letters" options={options} onChange={onChange} />);
+    await user.click(screen.getByRole('option', { name: 'Alpha' }));
+    const moveRight = screen.getByRole('button', { name: 'Move selection to Selected' });
+    await user.click(moveRight);
+    expect(onChange).toHaveBeenCalledTimes(1);
+    expect(moveRight).toHaveFocus();
+    expect(moveRight).toHaveAttribute('aria-disabled', 'true');
+    await user.click(moveRight);
+    expect(onChange).toHaveBeenCalledTimes(1);
+  });
+
+  it('marks selected options with a check, not colour alone', async () => {
+    const user = userEvent.setup();
+    render(<DualListbox label="Letters" options={options} />);
+    const alpha = screen.getByRole('option', { name: 'Alpha' });
+    expect(alpha.querySelector('svg')).toBeNull();
+    await user.click(alpha);
+    expect(alpha).toHaveAttribute('aria-selected', 'true');
+    expect(alpha.querySelector('.ds-dual-listbox__option-check svg')).not.toBeNull();
+  });
+
+  it('announces each reorder with the item name and position', async () => {
+    const user = userEvent.setup();
+    render(<DualListbox label="Letters" options={options} defaultValue={['a', 'b', 'd']} reorderable />);
+    await user.click(screen.getByRole('option', { name: 'Delta' }));
+    await user.click(screen.getByRole('button', { name: 'Move selection up' }));
+    expect(screen.getByText('Delta moved up, position 2 of 3')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Move selection up' }));
+    expect(screen.getByText('Delta moved up, position 1 of 3')).toBeInTheDocument();
   });
 });

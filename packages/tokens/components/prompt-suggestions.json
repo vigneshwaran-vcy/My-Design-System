@@ -1,0 +1,19 @@
+{
+  "label-text": "{color.text.muted}",
+  "bg": "{color.bg.surface}",
+  "text": "{color.text.default}",
+  "shadow": "{shadow.flat}",
+  "bg-hover": "{color.bg.neutral.faint}",
+  "shadow-hover": "{shadow.flatHover}",
+  "bg-active": "{color.bg.neutral.hover}",
+  "text-disabled": "{color.text.disabled}",
+  "ring-focus": "{color.border.focus}",
+  "halo-focus": "{shadow.focus}",
+  "icon-text": "{color.text.muted}",
+  "card-bg": "{color.bg.surface}",
+  "card-shadow": "{shadow.surface}",
+  "card-shadow-hover": "{shadow.surfaceHover}",
+  "card-icon-bg": "{gradient.aiSubtle}",
+  "card-icon-text": "{color.text.accent}",
+  "description-text": "{color.text.muted}"
+}

@@ -9,7 +9,7 @@ export function CheckboxDocs() {
   const [agreed, setAgreed] = useState(false);
 
   return (
-    <DocSection id="checkbox" eyebrow="Components" title="Checkbox" description="Toggle one option on or off, or pick several from a list. A custom-drawn box over a native checkbox, so forms, keyboards and screen readers all keep working.">
+    <DocSection id="checkbox" title="Checkbox" description="Toggle one option on or off, or pick several from a list. A custom-drawn box over a native checkbox, so forms, keyboards and screen readers all keep working.">
       <CodeBlock label="Checkbox import" code={`import { Checkbox } from '@my-ds/ui';`} />
 
       <SubSection title="Examples">
@@ -32,7 +32,7 @@ export function CheckboxDocs() {
         </Example>
 
         <Example
-          title="Indeterminate (select all)"
+          title="Indeterminate"
           code={`<Checkbox
   label="Select all"
   checked={all}
@@ -50,7 +50,7 @@ export function CheckboxDocs() {
           </div>
         </Example>
 
-        <Example title="Invalid (controlled)" code={`<Checkbox
+        <Example title="Invalid" code={`<Checkbox
   label="I agree to the terms"
   checked={agreed}
   onChange={setAgreed}
@@ -93,7 +93,8 @@ export function CheckboxDocs() {
             { name: 'defaultChecked', type: 'boolean', default: 'false', description: 'Initial state when uncontrolled.' },
             { name: 'onChange', type: '(checked: boolean, event) => void', description: 'Called with the next checked value.' },
             { name: 'indeterminate', type: 'boolean', default: 'false', description: 'Shows a dash and sets el.indeterminate plus aria-checked="mixed".' },
-            { name: 'invalid', type: 'boolean', default: 'false', description: 'Marks the box invalid without a message.' },
+            { name: 'invalid', type: 'boolean', default: 'false', description: 'Marks the box invalid; shows an error icon and invalidMessage as the error text.' },
+            { name: 'invalidMessage', type: 'ReactNode', default: "'Invalid'", description: 'Error text for invalid when no error is given, so the error is always described in words.' },
             { name: 'error', type: 'ReactNode', description: 'Sets aria-invalid, red edge, and announces the message.' },
             { name: 'size', type: "'sm' | 'md'", default: "'md'", description: 'Box 14 / 16 (size-checkbox) with xs / sm text.' },
             { name: 'disabled', type: 'boolean', default: 'false', description: 'Native disabled; not focusable.' },

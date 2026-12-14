@@ -26,7 +26,6 @@ export function CarouselDocs() {
   return (
     <DocSection
       id="carousel"
-      eyebrow="Components"
       title="Carousel"
       description="Shows one slide at a time from a short set, with previous/next buttons and dots to pick a slide. Autoplay is optional and pauses whenever the user hovers or focuses it."
     >
@@ -88,7 +87,7 @@ export function CarouselDocs() {
       <SubSection title="Accessibility">
         <Checklist
           items={[
-            'Follows the WAI-ARIA tabbed carousel: a region with aria-roledescription="carousel"; slides are role="tabpanel" with aria-roledescription="slide" and an "N of M" label.',
+            'Follows the WAI-ARIA tabbed carousel: a region with aria-roledescription="carousel", named "Carousel" unless you pass aria-label; slides are role="tabpanel" with an "N of M" label.',
             'Dots are a tablist: Left/Right move and show the slide, Home/End jump; only the current dot is in the tab order.',
             'Previous/next are labelled buttons. The rotation control comes first and reads "Stop/Start automatic slide show".',
             'Rotation pauses on hover and on keyboard focus inside, and never starts on its own under prefers-reduced-motion (slide transition is off too).',

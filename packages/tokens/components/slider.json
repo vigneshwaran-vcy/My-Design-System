@@ -11,10 +11,10 @@
   "input-thumb-bg": "{color.text.onAccent}",
   "input-thumb-shadow": "{shadow.knob}",
   "input-track-bg-hover": "{color.bg.track.hover}",
-  "input-thumb-border-focus": "{color.border.focus}",
+  "input-thumb-border-focus": "{color.border.ring}",
   "input-thumb-shadow-focus": "{shadow.knob}",
-  "input-thumb-halo-focus": "{shadow.focus}",
+  "input-thumb-halo-focus": "{shadow.ring}",
   "invalid-input-thumb-border-focus": "{color.border.danger}",
   "invalid-input-thumb-shadow-focus": "{shadow.knob}",
-  "invalid-input-thumb-halo-focus": "{shadow.focusDanger}"
+  "invalid-input-thumb-halo-focus": "{shadow.ringDanger}"
 }

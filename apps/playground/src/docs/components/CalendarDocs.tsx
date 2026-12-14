@@ -14,7 +14,6 @@ export function CalendarDocs() {
   return (
     <DocSection
       id="calendar"
-      eyebrow="Components"
       title="Calendar"
       description="A month grid for picking a day or a range. Follows the WAI-ARIA date grid pattern with localised month and weekday names, and powers Datepicker and DatetimePicker."
     >
@@ -22,7 +21,7 @@ export function CalendarDocs() {
 
       <SubSection title="Examples">
         <Example
-          title="Single day (try the keyboard: arrows, Home/End, PageUp/PageDown, Shift+PageUp)"
+          title="Single day"
           code={`const [value, setValue] = useState<Date | null>(new Date());
 
 <Calendar value={value} onChange={setValue} showTodayButton />`}

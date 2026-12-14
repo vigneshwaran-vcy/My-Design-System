@@ -51,4 +51,9 @@ describe('Separator', () => {
     expect(ref.current).toBe(screen.getByTestId('sep'));
     expect(ref.current).toHaveClass('ds-separator', 'custom');
   });
+
+  it('names a meaningful separator from a node label too', () => {
+    render(<Separator decorative={false} label={<strong>Older</strong>} />);
+    expect(screen.getByRole('separator', { name: 'Older' })).toBeInTheDocument();
+  });
 });

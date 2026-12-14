@@ -8,7 +8,7 @@ export function AlertDocs() {
   const [open, setOpen] = useState(true);
 
   return (
-    <DocSection id="alert" eyebrow="Components" title="Alert" description="An inline message tied to a page or section: a status-tinted surface with a soft edge, the shared status icon, an optional title, message, action and dismiss button. Alert, Toast and Prompt share one message style; use a toast for transient feedback and a prompt when the user must answer.">
+    <DocSection id="alert" title="Alert" description="An inline message tied to a page or section: a status-tinted surface with a soft edge, the shared status icon, an optional title, message, action and dismiss button. Alert, Toast and Prompt share one message style; use a toast for transient feedback and a prompt when the user must answer.">
       <CodeBlock label="Alert import" code={`import { Alert } from '@my-ds/ui';`} />
 
       <SubSection title="Examples">
@@ -69,7 +69,7 @@ export function AlertDocs() {
         </Example>
 
         <Example
-          title="Banner — a full-width ribbon for the top of the product"
+          title="Banner"
           code={`<Alert banner variant="info" title="New: saved views" action={<Button variant="secondary" size="sm">See what's new</Button>} dismissible>
   Pin your favourite filters to the sidebar.
 </Alert>`}
@@ -121,7 +121,7 @@ export function AlertDocs() {
       <SubSection title="Accessibility">
         <Checklist
           items={[
-            'danger and warn render role="alert" (assertive); info, success and neutral render role="status" (polite).',
+            'danger renders role="alert" (assertive); warn, info, success and neutral render role="status" (polite). Pass returnFocusRef so focus has somewhere to go after dismiss.',
             'Icons are aria-hidden; meaning is carried by the title and message, never by colour alone.',
             'The dismiss button is a native <button> with aria-label="Dismiss" and a visible focus ring.',
             'Keep an action inside the alert small (size="sm") so it does not compete with the primary page action.',

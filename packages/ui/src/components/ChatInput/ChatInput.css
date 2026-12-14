@@ -52,7 +52,7 @@
   --chat-input-fill: var(--ds-chat-input-box-fill-focus);
   --chat-input-edge: var(--ds-chat-input-box-edge-focus);
   outline: var(--ds-border-width-thick) solid transparent;
-  /* AI gradient edge + neutral surface shadow + soft focus halo; no coloured glow. */
+  /* AI gradient edge + neutral surface shadow + the soft 3px focus ring shared by every field; no glow. */
   box-shadow: var(--ds-chat-input-box-shadow-focus), var(--ds-chat-input-box-halo-focus);
 }
 
@@ -175,13 +175,14 @@
 /* Remove: small dark disc on the chip's corner, shown on hover and focus (always on touch). */
 .ds-chat-input__attachment-remove {
   position: absolute;
-  top: calc(var(--ds-space-2) * -1);
-  inset-inline-end: calc(var(--ds-space-2) * -1);
+  /* 24×24 target (2.5.8), centred where the old 20px button sat. */
+  top: calc(var(--ds-space-2) * -1 - var(--ds-border-width-thick));
+  inset-inline-end: calc(var(--ds-space-2) * -1 - var(--ds-border-width-thick));
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: var(--ds-size-icon-md);
-  height: var(--ds-size-icon-md);
+  width: var(--ds-size-icon-lg);
+  height: var(--ds-size-icon-lg);
   padding: 0;
   border: 0;
   border-radius: var(--ds-radius-full);

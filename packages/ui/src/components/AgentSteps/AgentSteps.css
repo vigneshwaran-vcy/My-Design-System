@@ -1,0 +1,234 @@
+/*
+ * Agent steps: a vertical rail of status markers joined by a 1px line, each with a title row that can open to show
+ * the tool's input and output. Markers: pending = hollow ring, running = turning AI conic ring, done = check on a
+ * success tint, error = × on a danger tint, skipped = − on grey. Status is also spoken as text.
+ */
+.ds-agent-steps {
+  --agent-steps-row: var(--ds-size-button-md);
+  --agent-steps-marker: var(--ds-size-icon-md);
+  --agent-steps-gap: var(--ds-space-1);
+
+  display: flex;
+  flex-direction: column;
+  gap: var(--agent-steps-gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--ds-agent-steps-text);
+  font-family: var(--ds-font-family-sans);
+  font-size: var(--ds-font-size-sm);
+}
+.ds-agent-steps--sm {
+  --agent-steps-row: var(--ds-size-button-sm);
+  --agent-steps-marker: var(--ds-size-icon-sm);
+}
+
+.ds-agent-steps--framed {
+  padding: var(--ds-space-3);
+  border: var(--ds-border-width-thin) solid transparent;
+  border-radius: var(--ds-radius-lg);
+  background-color: var(--ds-agent-steps-framed-bg);
+  box-shadow: var(--ds-agent-steps-framed-shadow);
+}
+
+.ds-agent-steps__step {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--agent-steps-marker) minmax(0, 1fr);
+  column-gap: var(--ds-space-3);
+}
+
+/* The rail: from under this marker to just above the next one. */
+.ds-agent-steps__step:not(:last-child)::before {
+  content: '';
+  position: absolute;
+  inset-inline-start: calc(var(--agent-steps-marker) / 2 - var(--ds-border-width-thin) / 2);
+  top: calc((var(--agent-steps-row) + var(--agent-steps-marker)) / 2 + var(--ds-space-1));
+  bottom: calc(var(--ds-space-1) - var(--agent-steps-gap) - (var(--agent-steps-row) - var(--agent-steps-marker)) / 2);
+  width: var(--ds-border-width-thin);
+  background-color: var(--ds-agent-steps-rail-bg);
+}
+
+.ds-agent-steps__marker {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: var(--agent-steps-marker);
+  height: var(--agent-steps-marker);
+  margin-top: calc((var(--agent-steps-row) - var(--agent-steps-marker)) / 2);
+  border: var(--ds-border-width-thin) solid transparent;
+  border-radius: var(--ds-radius-full);
+}
+.ds-agent-steps__step--pending .ds-agent-steps__marker {
+  border: var(--ds-border-width-thick) solid var(--ds-agent-steps-pending-border);
+}
+.ds-agent-steps__step--done .ds-agent-steps__marker {
+  background-color: var(--ds-agent-steps-done-bg);
+  color: var(--ds-agent-steps-done-text);
+}
+.ds-agent-steps__step--error .ds-agent-steps__marker {
+  background-color: var(--ds-agent-steps-error-bg);
+  color: var(--ds-agent-steps-error-text);
+}
+.ds-agent-steps__step--skipped .ds-agent-steps__marker {
+  background-color: var(--ds-agent-steps-skipped-bg);
+  color: var(--ds-agent-steps-skipped-text);
+}
+
+.ds-agent-steps__ring {
+  width: 100%;
+  height: 100%;
+  border-radius: var(--ds-radius-full);
+  background: var(--ds-agent-steps-running-ring);
+  mask: radial-gradient(
+    farthest-side,
+    transparent calc(100% - var(--ds-border-width-thick)),
+    currentColor calc(100% - var(--ds-border-width-thick))
+  );
+  animation: ds-agent-steps-spin calc(var(--ds-motion-duration-base) * 4) linear infinite;
+}
+@keyframes ds-agent-steps-spin {
+  to {
+    rotate: 1turn;
+  }
+}
+
+.ds-agent-steps__content {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.ds-agent-steps__head {
+  display: flex;
+  align-items: center;
+  gap: var(--ds-space-2);
+  box-sizing: border-box;
+  width: calc(100% + var(--ds-space-2) * 2);
+  min-height: var(--agent-steps-row);
+  margin: 0;
+  padding: 0 var(--ds-space-2);
+  margin-inline-start: calc(var(--ds-space-2) * -1);
+  border: var(--ds-border-width-thin) solid transparent;
+  border-radius: var(--ds-radius-md);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  line-height: var(--ds-font-line-height-tight);
+  text-align: start;
+  outline: var(--ds-border-width-thin) solid transparent;
+  transition: background-color var(--ds-motion-duration-fast) var(--ds-motion-easing-out);
+}
+button.ds-agent-steps__head {
+  cursor: pointer;
+}
+button.ds-agent-steps__head:hover {
+  background-color: var(--ds-agent-steps-head-bg-hover);
+}
+button.ds-agent-steps__head:focus-visible {
+  border-color: var(--ds-agent-steps-ring-focus);
+  box-shadow: var(--ds-agent-steps-halo-focus);
+}
+
+.ds-agent-steps__tool {
+  display: inline-flex;
+  flex-shrink: 0;
+  color: var(--ds-agent-steps-tool-text);
+}
+.ds-agent-steps__title {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-weight: var(--ds-font-weight-medium);
+  overflow-wrap: anywhere;
+}
+.ds-agent-steps__step--pending .ds-agent-steps__title,
+.ds-agent-steps__step--skipped .ds-agent-steps__title {
+  color: var(--ds-agent-steps-pending-text);
+  font-weight: var(--ds-font-weight-regular);
+}
+.ds-agent-steps__step--error .ds-agent-steps__title {
+  color: var(--ds-agent-steps-error-title-text);
+}
+.ds-agent-steps__meta {
+  flex-shrink: 0;
+  color: var(--ds-agent-steps-meta-text);
+  font-size: var(--ds-font-size-xs);
+  font-variant-numeric: tabular-nums;
+}
+.ds-agent-steps__chevron {
+  flex-shrink: 0;
+  color: var(--ds-agent-steps-meta-text);
+  transition: rotate var(--ds-motion-duration-fast) var(--ds-motion-easing-out);
+}
+.ds-agent-steps__step--open .ds-agent-steps__chevron {
+  rotate: 0.5turn;
+}
+
+.ds-agent-steps__description {
+  margin: 0 0 var(--ds-space-1);
+  color: var(--ds-agent-steps-description-text);
+  line-height: var(--ds-font-line-height-normal);
+}
+
+.ds-agent-steps__panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-space-2);
+  padding-block: var(--ds-space-1) var(--ds-space-2);
+}
+.ds-agent-steps__panel[hidden] {
+  display: none;
+}
+.ds-agent-steps__section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-space-1);
+}
+.ds-agent-steps__section-label {
+  margin: 0;
+  color: var(--ds-agent-steps-meta-text);
+  font-size: var(--ds-font-size-xs);
+  font-weight: var(--ds-font-weight-medium);
+}
+.ds-agent-steps__code {
+  max-height: var(--ds-size-panel-xs);
+  margin: 0;
+  overflow: auto;
+  padding: var(--ds-space-2) var(--ds-space-3);
+  border: var(--ds-border-width-thin) solid transparent;
+  border-radius: var(--ds-radius-md);
+  background-color: var(--ds-agent-steps-code-bg);
+  color: var(--ds-agent-steps-code-text);
+  font-family: var(--ds-font-family-mono);
+  font-size: var(--ds-font-size-xs);
+  line-height: var(--ds-font-line-height-normal);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  outline: var(--ds-border-width-thin) solid transparent;
+}
+.ds-agent-steps__code:focus-visible {
+  border-color: var(--ds-agent-steps-ring-focus);
+  box-shadow: var(--ds-agent-steps-halo-focus);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ds-agent-steps__ring {
+    animation: none;
+  }
+  .ds-agent-steps__chevron {
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .ds-agent-steps__marker {
+    border-color: CanvasText;
+  }
+  .ds-agent-steps__ring {
+    background: CanvasText;
+  }
+  .ds-agent-steps__step:not(:last-child)::before {
+    background-color: CanvasText;
+  }
+}

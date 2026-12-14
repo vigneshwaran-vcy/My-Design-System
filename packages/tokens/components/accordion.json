@@ -1,8 +1,6 @@
 {
   "text": "{color.text.default}",
   "trigger-text": "{color.text.default}",
-  "trigger-bg-hover": "{color.bg.neutral.hover}",
-  "trigger-bg-active": "{color.bg.neutral.active}",
   "trigger-ring-focus": "{color.border.focus}",
   "trigger-halo-focus": "{shadow.focus}",
   "trigger-text-disabled": "{color.text.disabled}",

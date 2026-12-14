@@ -1,0 +1,12 @@
+{
+  "trigger-text": "{color.text.muted}",
+  "trigger-bg-hover": "{color.bg.neutral.hover}",
+  "trigger-text-hover": "{color.text.default}",
+  "ring-focus": "{color.border.focus}",
+  "halo-focus": "{shadow.focus}",
+  "ring-bg": "{gradient.aiConic}",
+  "thinking-text": "{gradient.aiText}",
+  "rule-border": "{color.border.default}",
+  "panel-text": "{color.text.muted}",
+  "framed-bg": "{color.bg.neutral.faint}"
+}

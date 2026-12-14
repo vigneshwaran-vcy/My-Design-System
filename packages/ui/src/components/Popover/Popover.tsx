@@ -5,6 +5,7 @@ import {
   useId,
   useRef,
   type HTMLAttributes,
+  type FocusEvent,
   type KeyboardEvent,
   type MouseEvent,
   type ReactElement,
@@ -31,7 +32,7 @@ export interface PopoverProps extends Omit<HTMLAttributes<HTMLDivElement>, 'titl
   onOpenChange?: (open: boolean) => void;
   /** Corner of the trigger the panel grows from. */
   placement?: PopoverPlacement;
-  /** Optional heading; it also labels the dialog. Without it, pass `aria-label`. */
+  /** Optional heading; it also labels the dialog. Without it (and without `aria-label`) the trigger names the dialog. */
   title?: ReactNode;
   children: ReactNode;
 }
@@ -39,6 +40,7 @@ export interface PopoverProps extends Omit<HTMLAttributes<HTMLDivElement>, 'titl
 /**
  * Non-modal dialog anchored to its trigger. Rest props, `className` and the ref go to the panel (`role="dialog"`).
  * Focus moves into the panel on open and returns to the trigger on close (Escape, selecting, or a programmatic close).
+ * Tabbing (or otherwise moving focus) out of the trigger + panel closes it without pulling focus back.
  */
 export const Popover = forwardRef<HTMLDivElement, PopoverProps>(function Popover(
   {
@@ -103,6 +105,12 @@ export const Popover = forwardRef<HTMLDivElement, PopoverProps>(function Popover
     }
   };
 
+  // Non-modal: when focus moves somewhere outside the trigger + panel, close and leave focus where it went.
+  const handleBlur = (event: FocusEvent<HTMLDivElement>) => {
+    const next = event.relatedTarget as Node | null;
+    if (open && next && !rootRef.current?.contains(next)) close('outside');
+  };
+
   const triggerEl = cloneElement(trigger, {
     id: triggerId,
     'aria-haspopup': 'dialog',
@@ -117,7 +125,7 @@ export const Popover = forwardRef<HTMLDivElement, PopoverProps>(function Popover
   } as Partial<TriggerProps> & Record<string, unknown>);
 
   return (
-    <div ref={rootRef} className={cx('ds-popover', `ds-popover--${placement}`)} onKeyDown={handleKeyDown}>
+    <div ref={rootRef} className={cx('ds-popover', `ds-popover--${placement}`)} onKeyDown={handleKeyDown} onBlur={handleBlur}>
       {triggerEl}
       <div
         ref={(node) => {
@@ -127,7 +135,8 @@ export const Popover = forwardRef<HTMLDivElement, PopoverProps>(function Popover
         }}
         id={panelId}
         role="dialog"
-        aria-labelledby={rest['aria-label'] ? undefined : titleId}
+        // Name: aria-label, else the title, else the trigger's text.
+        aria-labelledby={rest['aria-label'] ? undefined : (titleId ?? triggerId)}
         tabIndex={-1}
         hidden={!open}
         className={cx('ds-popover__panel', className)}

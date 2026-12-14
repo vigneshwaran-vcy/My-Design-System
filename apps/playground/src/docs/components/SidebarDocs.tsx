@@ -273,7 +273,6 @@ export function SidebarDocs() {
   return (
     <DocSection
       id="sidebar"
-      eyebrow="Components"
       title="Sidebar"
       description="The app's left panel, built from data, after Notion, ClickUp and Align UI: a workspace switcher, search, sections of pages with nested trees, counts and coloured space tiles, an account footer, and an icon rail when collapsed."
     >
@@ -283,7 +282,7 @@ export function SidebarDocs() {
       />
 
       <SubSection title="Sample workspace">
-        <Example title="Product team workspace (try search, the space toggles and the collapse button)" code={DATA_CODE}>
+        <Example title="Product team workspace" code={DATA_CODE}>
           <AppDemo />
         </Example>
       </SubSection>
@@ -302,7 +301,7 @@ export function SidebarDocs() {
           </div>
         </Example>
 
-        <Example title="Compact (size sm)" code={`<Sidebar size="sm" sections={sections} />`}>
+        <Example title="Compact" code={`<Sidebar size="sm" sections={sections} />`}>
           <div className="demo-frame">
             <Sidebar
               size="sm"

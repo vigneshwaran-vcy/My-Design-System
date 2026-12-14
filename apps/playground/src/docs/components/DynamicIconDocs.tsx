@@ -8,7 +8,6 @@ export function DynamicIconDocs() {
   return (
     <DocSection
       id="dynamic-icon"
-      eyebrow="Components"
       title="Dynamic Icon"
       description="Small animated glyphs that show a live status at a glance: work in progress, someone typing, a trend, a strength or score. Animations stop under prefers-reduced-motion; each state still reads when static."
     >
@@ -64,7 +63,7 @@ export function DynamicIconDocs() {
         </Example>
 
         <Example
-          title="Waffle (ripples on hover / focus of its button)"
+          title="Waffle"
           code={`<ButtonIcon variant="bare" label="App launcher" icon={<DynamicIcon variant="waffle" size="sm" />} />`}
         >
           <ButtonIcon variant="bare" label="App launcher" icon={<DynamicIcon variant="waffle" size="sm" />} />
@@ -72,7 +71,7 @@ export function DynamicIconDocs() {
         </Example>
 
         <Example
-          title="Sizes — 16 / 20 / 24"
+          title="Sizes"
           code={`<DynamicIcon variant="eq" size="sm" />
 <DynamicIcon variant="eq" size="md" />
 <DynamicIcon variant="eq" size="lg" />`}

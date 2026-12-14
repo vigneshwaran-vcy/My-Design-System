@@ -145,11 +145,6 @@ code {
   border-color: var(--ds-color-border-focus);
   box-shadow: var(--ds-shadow-focus);
 }
-.pg__search-key {
-  position: absolute;
-  inset-inline-end: var(--ds-space-2);
-  pointer-events: none;
-}
 
 /* Page list */
 .pg__nav {
@@ -325,22 +320,6 @@ code {
   .pg__nav-star {
     opacity: var(--ds-opacity-40);
   }
-}
-
-/* Footer: keyboard shortcuts. */
-.pg__sidebar-foot {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--ds-space-1) var(--ds-space-3);
-  padding: var(--ds-space-2) var(--ds-space-4);
-  border-top: var(--ds-border-width-thin) solid var(--ds-color-border);
-  color: var(--ds-color-text-muted);
-  font-size: var(--ds-font-size-xs);
-}
-.pg__hint {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--ds-space-1);
 }
 
 /* Collapsed: a rail of group icons; each opens a fly-out of its pages. */
@@ -570,11 +549,7 @@ code {
   .pg__close {
     display: inline-flex;
   }
-  .pg__collapse,
-  .pg__sidebar-foot {
-    display: none;
-  }
-  .pg__search-key {
+  .pg__collapse {
     display: none;
   }
   /* Larger touch targets. */
@@ -624,13 +599,35 @@ code {
   display: flex;
   flex-direction: column;
   gap: var(--ds-space-2);
+}
+.doc-section__header > .doc-lead {
   max-width: calc(var(--ds-space-16) * 10);
 }
-.doc-eyebrow {
+.doc-section__title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ds-space-3);
+}
+/* The AI guide's Markdown: scrolls inside the modal, wraps long lines. */
+.doc-ai-guide__markdown {
   margin: 0;
-  color: var(--ds-color-text-muted);
-  font-size: var(--ds-font-size-sm);
-  font-weight: var(--ds-font-weight-medium);
+  max-height: calc(var(--ds-size-panel-md) * 1.5);
+  overflow: auto;
+  padding: var(--ds-space-3);
+  border-radius: var(--ds-radius-md);
+  background-color: var(--ds-color-bg-subtle);
+  color: var(--ds-color-text);
+  font-family: var(--ds-font-family-mono);
+  font-size: var(--ds-font-size-xs);
+  line-height: var(--ds-font-line-height-normal);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.doc-ai-guide__markdown:focus-visible {
+  outline: var(--ds-border-width-thick) solid var(--ds-color-border-focus);
+  outline-offset: var(--ds-border-width-thin);
 }
 .doc-section__title {
   margin: 0;
@@ -697,6 +694,11 @@ code {
   margin: 0;
   padding: var(--ds-space-3) var(--ds-space-4);
   overflow-x: auto;
+  border-radius: inherit;
+}
+.doc-code pre:focus-visible {
+  outline: var(--ds-border-width-thick) solid var(--ds-color-border-focus);
+  outline-offset: calc(var(--ds-border-width-thick) * -1);
 }
 .doc-code code {
   font-size: var(--ds-font-size-sm);
@@ -1320,7 +1322,7 @@ ul.ly-stack li {
   overflow: hidden;
   font-family: var(--ds-font-family-mono);
   font-size: var(--ds-font-size-xs);
-  opacity: 0.8;
+  opacity: var(--ds-opacity-80);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -1668,4 +1670,93 @@ ul.ly-stack li {
   padding: var(--ds-space-6) var(--ds-space-4);
   color: var(--ds-color-text-muted);
   font-size: var(--ds-font-size-sm);
+}
+
+/*
+ * Design system guide: DESIGN-SYSTEM.md rendered as a long-form page. Sections are divided by a hairline; tables
+ * and code reuse .doc-table and .doc-code.
+ */
+.doc-guide {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-space-3);
+  max-width: calc(var(--ds-space-16) * 12);
+  color: var(--ds-color-text);
+  font-size: var(--ds-font-size-sm);
+  line-height: var(--ds-font-line-height-normal);
+}
+.doc-guide > * {
+  margin: 0;
+}
+.doc-guide h2 {
+  margin-top: var(--ds-space-6);
+  padding-top: var(--ds-space-6);
+  border-top: var(--ds-border-width-thin) solid var(--ds-color-border);
+  font-size: var(--ds-font-size-xl);
+  font-weight: var(--ds-font-weight-semibold);
+  line-height: var(--ds-font-line-height-heading);
+  letter-spacing: var(--ds-font-tracking-tight);
+  scroll-margin-top: var(--ds-space-16);
+}
+.doc-guide h3 {
+  margin-top: var(--ds-space-3);
+  font-size: var(--ds-font-size-md);
+  font-weight: var(--ds-font-weight-semibold);
+  line-height: var(--ds-font-line-height-tight);
+  scroll-margin-top: var(--ds-space-16);
+}
+.doc-guide hr {
+  display: none;
+}
+.doc-guide p,
+.doc-guide li {
+  color: var(--ds-color-text-muted);
+}
+.doc-guide strong {
+  color: var(--ds-color-text);
+  font-weight: var(--ds-font-weight-semibold);
+}
+.doc-guide ul,
+.doc-guide ol {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-space-1);
+  padding-inline-start: var(--ds-space-6);
+}
+.doc-guide li > ul {
+  margin-top: var(--ds-space-1);
+}
+.doc-guide a {
+  color: var(--ds-color-text-accent);
+  /* Links inside prose are underlined, so they aren't told apart by colour alone (1.4.1). */
+  text-decoration: underline;
+  text-underline-offset: var(--ds-space-1);
+  text-decoration-thickness: var(--ds-border-width-thin);
+}
+.doc-guide a:hover {
+  text-decoration-thickness: var(--ds-border-width-thick);
+}
+.doc-guide :not(pre) > code {
+  padding: 0 var(--ds-space-1);
+  border-radius: var(--ds-radius-sm);
+  background: var(--ds-color-bg-subtle);
+  color: var(--ds-color-text);
+  font-family: var(--ds-font-family-mono);
+  font-size: var(--ds-font-size-xs);
+}
+.doc-guide pre code {
+  font-family: var(--ds-font-family-mono);
+}
+.doc-guide .doc-table td,
+.doc-guide .doc-table th {
+  vertical-align: top;
+}
+.doc-guide .doc-table thead th {
+  text-transform: none;
+}
+.doc-guide .doc-table td {
+  color: var(--ds-color-text-muted);
+}
+.doc-guide .doc-table td:first-child {
+  color: var(--ds-color-text);
 }

@@ -48,12 +48,15 @@ Dark mode follows the operating system by default. To force a theme, set `data-t
 ## Components
 
 Accordion, Alert, Avatar, Badge, Breadcrumb, Button, ButtonGroup, ButtonIcon, Calendar, Card, Carousel,
-ChatInput, Checkbox, ColorPicker, Datepicker, DatetimePicker, Dropdown, DualListbox, DynamicIcon, EmptyState,
+ChatInput, Checkbox, ColorPicker, DataTable, Datepicker, DatetimePicker, Dropdown, DualListbox, DynamicIcon, EmptyState,
 FileSelector, FormElement, Icon, Input, Kbd, Menu, Modal, Pagination, Pill, Popover, Progress,
-ProgressIndicator, Prompt, Radio, ScopedTabs, SegmentedControl, Separator, Sidebar, Skeleton, Slider, Spinner,
-Switch, Table, Tabs, Textarea, Tile, Timepicker, Toast, Tooltip, Tree, VerticalNavigation.
+ProgressIndicator, Prompt, Radio, SegmentedControl, Separator, Sidebar, Skeleton, Slider, Spinner, StatusIcon,
+Switch, Table, Tabs, Textarea, Timepicker, Toast, Tooltip, Tree.
 
-Live examples and every prop: <https://vigneshwaran-vcy.github.io/My-Design-System/>
+Some export sub-parts too: `TableFooter`, `IconToneProvider`, `CardHeader`, `TabList`… (see `src/index.ts`).
+
+What each one is for, with variants and sizes: see the design system overview in the repository
+(`DESIGN-SYSTEM.md`). Live examples and every prop: <https://vigneshwaran-vcy.github.io/My-Design-System/>
 
 ## Icons
 

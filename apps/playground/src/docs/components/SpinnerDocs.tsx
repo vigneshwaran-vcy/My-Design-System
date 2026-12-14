@@ -3,11 +3,11 @@ import { Checklist, CodeBlock, DocSection, Example, PropsTable, SubSection } fro
 
 export function SpinnerDocs() {
   return (
-    <DocSection id="spinner" eyebrow="Components" title="Spinner" description="An indeterminate loading indicator: a rotating ring that inherits the text colour. Use it inline next to text or in place of content that is still arriving; for a button use its loading prop.">
+    <DocSection id="spinner" title="Spinner" description="An indeterminate loading indicator: a rotating ring that inherits the text colour. Use it inline next to text or in place of content that is still arriving; for a button use its loading prop.">
       <CodeBlock label="Spinner import" code={`import { Spinner } from '@my-ds/ui';`} />
 
       <SubSection title="Examples">
-        <Example title="Sizes — 12 / 16 / 20 / 24" code={`<Spinner size="xs" />
+        <Example title="Sizes" code={`<Spinner size="xs" />
 <Spinner size="sm" />
 <Spinner size="md" />
 <Spinner size="lg" />`}>

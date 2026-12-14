@@ -132,4 +132,31 @@ describe('Popover', () => {
     expect(panel).toHaveClass('ds-popover__panel', 'extra');
     expect(panel.parentElement).toHaveClass('ds-popover', 'ds-popover--top-end');
   });
+
+  it('is named by its trigger when it has no title or aria-label', async () => {
+    const user = userEvent.setup();
+    renderPopover({ title: undefined });
+    await user.click(screen.getByRole('button', { name: 'Open' }));
+    expect(screen.getByRole('dialog', { name: 'Open' })).toBeVisible();
+  });
+
+  it('closes when focus moves outside, without pulling focus back', async () => {
+    const user = userEvent.setup();
+    renderPopover();
+    await user.click(screen.getByRole('button', { name: 'Open' }));
+    expect(screen.getByRole('button', { name: 'Inside' })).toHaveFocus();
+    await user.tab();
+    expect(screen.getByRole('button', { name: 'After' })).toHaveFocus();
+    expect(screen.getByRole('dialog', { hidden: true })).not.toBeVisible();
+    expect(screen.getByRole('button', { name: 'Open' })).toHaveAttribute('aria-expanded', 'false');
+  });
+
+  it('stays open while focus moves between the panel and its trigger', async () => {
+    const user = userEvent.setup();
+    renderPopover();
+    await user.click(screen.getByRole('button', { name: 'Open' }));
+    await user.tab({ shift: true });
+    expect(screen.getByRole('button', { name: 'Open' })).toHaveFocus();
+    expect(screen.getByRole('dialog', { name: 'Details' })).toBeVisible();
+  });
 });

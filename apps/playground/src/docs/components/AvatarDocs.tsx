@@ -5,7 +5,7 @@ const photo = 'https://i.pravatar.cc/128?img=47';
 
 export function AvatarDocs() {
   return (
-    <DocSection id="avatar" eyebrow="Components" title="Avatar" description="Represents a person or workspace with a photo, falling back to tinted initials. Group them with AvatarGroup to show who is involved.">
+    <DocSection id="avatar" title="Avatar" description="Represents a person or workspace with a photo, falling back to tinted initials. Group them with AvatarGroup to show who is involved.">
       <CodeBlock label="Avatar import" code={`import { Avatar, AvatarGroup } from '@my-ds/ui';`} />
 
       <SubSection title="Examples">
@@ -23,7 +23,7 @@ export function AvatarDocs() {
           <Avatar />
         </Example>
 
-        <Example title="Sizes — 24 / 32 / 40 / 48 / 64" code={`<Avatar size="xs" name="Ada Lovelace" />
+        <Example title="Sizes" code={`<Avatar size="xs" name="Ada Lovelace" />
 <Avatar size="sm" … /> <Avatar size="md" … /> <Avatar size="lg" … /> <Avatar size="xl" … />`}>
           {(['xs', 'sm', 'md', 'lg', 'xl'] as const).map((size) => (
             <Avatar key={size} size={size} name="Ada Lovelace" />
@@ -58,7 +58,7 @@ export function AvatarDocs() {
         </Example>
 
         <Example
-          title="AvatarGroup (project members)"
+          title="AvatarGroup"
           code={`<AvatarGroup max={3} aria-label="Project members">
   <Avatar name="Ada Lovelace" src="/ada.jpg" />
   <Avatar name="Grace Hopper" />

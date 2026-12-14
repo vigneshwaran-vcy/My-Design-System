@@ -30,6 +30,25 @@ describe('Checkbox', () => {
     expect(screen.getByRole('checkbox')).toBeInvalid();
   });
 
+  it('shows an error icon (not only a red border) when invalid without a message', () => {
+    const { container, rerender } = render(<Checkbox label="Updates" invalid />);
+    const icon = container.querySelector('.ds-checkbox__invalid-icon');
+    expect(icon).toBeInTheDocument();
+    expect(icon).toHaveAttribute('aria-hidden', 'true');
+    // The icon does not leak into the accessible name.
+    expect(screen.getByRole('checkbox', { name: 'Updates' })).toBeInTheDocument();
+    rerender(<Checkbox label="Updates" />);
+    expect(container.querySelector('.ds-checkbox__invalid-icon')).not.toBeInTheDocument();
+  });
+
+  it('gives a hidden-label checkbox the enlarged hit-area class and still toggles from the label', async () => {
+    const user = userEvent.setup();
+    const { container } = render(<Checkbox label="Select row" hideLabel />);
+    expect(container.firstChild).toHaveClass('ds-checkbox--hide-label');
+    await user.click(container.querySelector('.ds-checkbox__label') as HTMLElement);
+    expect(screen.getByRole('checkbox', { name: 'Select row' })).toBeChecked();
+  });
+
   it('toggles uncontrolled and reports the next value', async () => {
     const user = userEvent.setup();
     const onChange = vi.fn();
@@ -79,7 +98,8 @@ describe('Checkbox', () => {
     const ref = createRef<HTMLInputElement>();
     render(<Checkbox ref={ref} label="Select all" indeterminate />);
     expect(ref.current?.indeterminate).toBe(true);
-    expect(screen.getByRole('checkbox')).toHaveAttribute('aria-checked', 'mixed');
+    // The native property carries "mixed"; no redundant aria-checked on a native checkbox.
+    expect(screen.getByRole('checkbox')).not.toHaveAttribute('aria-checked');
     expect(screen.getByRole('checkbox')).toBePartiallyChecked();
   });
 
@@ -100,5 +120,12 @@ describe('Checkbox', () => {
     expect(ref.current).toHaveAttribute('name', 'updates');
     expect(ref.current).toHaveAttribute('value', 'yes');
     expect(ref.current?.closest('.ds-checkbox')).toHaveClass('ds-checkbox--sm', 'extra');
+  });
+
+  it('describes an invalid box in words even without an error message', () => {
+    render(<Checkbox label="Accept terms" invalid />);
+    const box = screen.getByRole('checkbox', { name: 'Accept terms' });
+    expect(box).toHaveAttribute('aria-invalid', 'true');
+    expect(box).toHaveAccessibleDescription('Invalid');
   });
 });

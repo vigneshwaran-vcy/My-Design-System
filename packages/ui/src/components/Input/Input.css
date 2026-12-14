@@ -32,7 +32,7 @@
   width: 100%;
   box-sizing: border-box;
   height: var(--ds-size-control-md);
-  padding-inline: var(--ds-space-3);
+  padding-inline: var(--ds-space-2);
   /* The visible edge is the 1px ring in shadow-control; the transparent border shows in forced-colors mode. */
   border: var(--ds-border-width-thin) solid transparent;
   border-radius: var(--ds-radius-md);
@@ -64,7 +64,7 @@
 }
 .ds-input--lg {
   height: var(--ds-size-control-lg);
-  padding-inline: var(--ds-space-4);
+  padding-inline: var(--ds-space-2);
   font-size: var(--ds-font-size-md);
   border-radius: var(--ds-radius-control);
 }
@@ -72,12 +72,12 @@
 .ds-input:hover:not(:disabled, :focus-visible, .ds-input--filled) {
   box-shadow: var(--ds-input-shadow-hover);
 }
-/* Active: 2px brand edge (1px border + 1px ring); the transparent outline keeps focus visible in forced-colors mode. */
+/* Focus: the edge turns the ring colour and a soft 3px ring sits outside (shadcn); the transparent outline keeps focus visible in forced-colors mode. */
 .ds-input:focus-visible {
   outline: var(--ds-border-width-thick) solid transparent;
   border-color: var(--ds-input-border-focus);
   background-color: var(--ds-input-bg-focus);
-  box-shadow: 0 0 0 var(--ds-border-width-thin) var(--ds-input-border-focus);
+  box-shadow: var(--ds-input-ring-focus);
 }
 
 .ds-input--invalid,
@@ -86,7 +86,7 @@
 }
 .ds-input--invalid:focus-visible {
   border-color: var(--ds-input-invalid-border-focus);
-  box-shadow: 0 0 0 var(--ds-border-width-thin) var(--ds-input-invalid-border-focus);
+  box-shadow: var(--ds-input-invalid-ring-focus);
 }
 
 .ds-input:disabled {

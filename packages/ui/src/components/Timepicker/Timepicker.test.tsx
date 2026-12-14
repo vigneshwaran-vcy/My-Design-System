@@ -10,7 +10,7 @@ describe('Timepicker', () => {
     const combo = screen.getByRole('combobox', { name: 'Start time' });
     expect(combo).toHaveAttribute('aria-expanded', 'false');
     expect(combo).toHaveAttribute('aria-autocomplete', 'list');
-    expect(combo).toHaveAccessibleDescription('Local time');
+    expect(combo).toHaveAccessibleDescription('Local time Format: hh:mm AM/PM, for example 2:30 PM');
     expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
   });
 
@@ -84,6 +84,31 @@ describe('Timepicker', () => {
     expect(options.map((o) => o.textContent)).toEqual(['9:30 AM', '9:30 PM']);
     await user.keyboard('{Enter}');
     expect(onChange).toHaveBeenCalledWith('09:30');
+  });
+
+  it('reports collapsed while a typed filter has no matching times', async () => {
+    const user = userEvent.setup();
+    render(<Timepicker label="Time" locale="en-US" />);
+    const combo = screen.getByRole('combobox', { name: 'Time' });
+    const toggle = screen.getByRole('button', { name: 'Show times' });
+    await user.type(combo, '9');
+    expect(combo).toHaveAttribute('aria-expanded', 'true');
+    expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    await user.type(combo, 'zz');
+    expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+    expect(combo).toHaveAttribute('aria-expanded', 'false');
+    expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  });
+
+  it('exposes the expected time format through the input description', () => {
+    const { rerender } = render(<Timepicker label="Time" locale="en-US" />);
+    expect(screen.getByRole('combobox', { name: 'Time' })).toHaveAccessibleDescription(
+      'Format: hh:mm AM/PM, for example 2:30 PM',
+    );
+    rerender(<Timepicker label="Time" locale="en-US" hour12={false} />);
+    expect(screen.getByRole('combobox', { name: 'Time' })).toHaveAccessibleDescription(
+      'Format: HH:mm (24-hour), for example 14:30',
+    );
   });
 
   it('parses free-typed times that are not on the step', async () => {

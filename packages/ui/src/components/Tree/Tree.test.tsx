@@ -144,4 +144,23 @@ describe('Tree', () => {
     expect(ref.current).toHaveClass('ds-tree', 'ds-tree--framed', 'ds-tree--sm', 'x');
     container.querySelectorAll('.ds-tree__icon, .ds-tree__toggle').forEach((el) => expect(el).toHaveAttribute('aria-hidden', 'true'));
   });
+
+  it('names each treeitem from its own label (and meta), not its descendants', () => {
+    renderTree({ defaultExpandedIds: ['docs'] });
+    expect(screen.getByRole('treeitem', { name: 'Documents' })).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByRole('treeitem', { name: 'Notes.txt 2 KB' })).toBeInTheDocument();
+  });
+
+  it('toggles a branch when its chevron is clicked, without selecting it', async () => {
+    const user = userEvent.setup();
+    const onSelectedChange = vi.fn();
+    renderTree({ onSelectedChange });
+    const docs = screen.getByRole('treeitem', { name: 'Documents' });
+    const toggle = docs.querySelector('.ds-tree__toggle') as HTMLElement;
+    await user.click(toggle);
+    expect(docs).toHaveAttribute('aria-expanded', 'true');
+    expect(onSelectedChange).not.toHaveBeenCalled();
+    await user.click(toggle);
+    expect(docs).toHaveAttribute('aria-expanded', 'false');
+  });
 });

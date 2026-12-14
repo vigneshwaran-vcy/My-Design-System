@@ -8,6 +8,8 @@
   "zone-dragging-shadow": "{shadow.focus}",
   "zone-dragging-text": "{color.text.accent}",
   "invalid-zone-border": "{color.border.danger}",
+  "invalid-zone-border-focus": "{color.border.danger}",
+  "invalid-zone-ring-focus": "{shadow.ringDanger}",
   "zone-disabled-bg": "{color.bg.disabled}",
   "zone-disabled-border": "{color.border.default}",
   "zone-disabled-text": "{color.text.disabled}",
@@ -19,7 +21,9 @@
   "file-name-text": "{color.text.default}",
   "file-size-text": "{color.text.muted}",
   "zone-bg-hover": "{color.bg.neutral.hover}",
-  "zone-border-focus": "{color.border.focus}",
+  "zone-bg-active": "{color.bg.neutral.active}",
+  "zone-border-focus": "{color.border.ring}",
+  "zone-ring-focus": "{shadow.ring}",
   "zone-icon-text": "{color.text.disabled}",
   "zone-action-text": "{color.text.accent}"
 }

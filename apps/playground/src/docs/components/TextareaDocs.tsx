@@ -7,7 +7,7 @@ export function TextareaDocs() {
   const [feedback, setFeedback] = useState('');
 
   return (
-    <DocSection id="textarea" eyebrow="Components" title="Textarea" description="Multi-line text entry with the same label, hint and error wiring as Input, plus auto-resize and a character count.">
+    <DocSection id="textarea" title="Textarea" description="Multi-line text entry with the same label, hint and error wiring as Input, plus auto-resize and a character count.">
       <CodeBlock label="Textarea import" code={`import { Textarea } from '@my-ds/ui';`} />
 
       <SubSection title="Examples">
@@ -17,7 +17,7 @@ export function TextareaDocs() {
           </div>
         </Example>
 
-        <Example title="Auto-resize (type a few lines)" code={`<Textarea label="Notes" rows={2} autoResize maxRows={6} />`}>
+        <Example title="Auto-resize" code={`<Textarea label="Notes" rows={2} autoResize maxRows={6} />`}>
           <div className="doc-stack">
             <Textarea label="Notes" rows={2} autoResize maxRows={6} placeholder="Grows up to 6 rows, then scrolls." />
           </div>
@@ -35,7 +35,7 @@ export function TextareaDocs() {
           </div>
         </Example>
 
-        <Example title="Validation (required)" code={`<Textarea
+        <Example title="Validation" code={`<Textarea
   label="Feedback"
   required
   value={feedback}

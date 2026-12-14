@@ -157,4 +157,43 @@ describe('Modal', () => {
     );
     expect(screen.getByRole('button', { name: 'Close' })).toBeInTheDocument();
   });
+
+  it('only the topmost of stacked modals handles Escape and Tab', async () => {
+    const user = userEvent.setup();
+    const onCloseOuter = vi.fn();
+    function Stacked() {
+      const [outer, setOuter] = useState(true);
+      const [inner, setInner] = useState(false);
+      return (
+        <Modal
+          open={outer}
+          title="Outer"
+          onClose={() => {
+            onCloseOuter();
+            setOuter(false);
+          }}
+          footer={<button onClick={() => setInner(true)}>Open inner</button>}
+        >
+          <Modal open={inner} title="Inner" onClose={() => setInner(false)} footer={<button>Inner action</button>}>
+            <button>Inner first</button>
+          </Modal>
+        </Modal>
+      );
+    }
+    render(<Stacked />);
+    await user.click(screen.getByRole('button', { name: 'Open inner' }));
+    const innerDialog = screen.getByRole('dialog', { name: 'Inner' });
+    expect(screen.getByRole('button', { name: 'Inner first' })).toHaveFocus();
+    await user.tab();
+    expect(screen.getByRole('button', { name: 'Inner action' })).toHaveFocus();
+    await user.tab();
+    expect(innerDialog.contains(document.activeElement)).toBe(true);
+    await user.keyboard('{Escape}');
+    expect(screen.queryByRole('dialog', { name: 'Inner' })).not.toBeInTheDocument();
+    expect(screen.getByRole('dialog', { name: 'Outer' })).toBeInTheDocument();
+    expect(onCloseOuter).not.toHaveBeenCalled();
+    expect(screen.getByRole('button', { name: 'Open inner' })).toHaveFocus();
+    await user.keyboard('{Escape}');
+    expect(onCloseOuter).toHaveBeenCalledOnce();
+  });
 });

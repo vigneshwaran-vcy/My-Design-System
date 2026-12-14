@@ -1,5 +1,6 @@
-import { Button } from '@my-ds/ui';
-import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
+import { Button, Icon, Modal } from '@my-ds/ui';
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
+import { buildAiGuide, guideFileName } from './aiGuide';
 
 /**
  * The docs site shows one page at a time. A parent that renders several sections (Foundations)
@@ -7,24 +8,88 @@ import { createContext, useContext, useEffect, useState, type ReactNode } from '
  */
 export const SectionVisibility = createContext<(id: string) => boolean>(() => true);
 
-export function DocSection({ id, eyebrow, title, description, children }: {
+export function DocSection({ id, title, description, children }: {
   id: string;
-  eyebrow?: string;
   title: string;
   description?: ReactNode;
   children: ReactNode;
 }) {
   const visible = useContext(SectionVisibility);
+  const sectionRef = useRef<HTMLElement>(null);
   if (!visible(id)) return null;
   return (
-    <section id={id} className="doc-section" aria-labelledby={`${id}-title`}>
+    <section ref={sectionRef} id={id} className="doc-section" aria-labelledby={`${id}-title`}>
       <header className="doc-section__header">
-        {eyebrow && <p className="doc-eyebrow">{eyebrow}</p>}
-        <h2 id={`${id}-title`} className="doc-section__title">{title}</h2>
+        <div className="doc-section__title-row">
+          <h2 id={`${id}-title`} className="doc-section__title">{title}</h2>
+          <AiGuideButton title={title} sectionRef={sectionRef} />
+        </div>
         {description && <p className="doc-lead">{description}</p>}
       </header>
       {children}
     </section>
+  );
+}
+
+/**
+ * "AI guide": the page as Markdown for AI coding assistants (built from the rendered page, so it never drifts),
+ * to copy into a prompt or download as `<name>.ai.md`.
+ */
+function AiGuideButton({ title, sectionRef }: { title: string; sectionRef: RefObject<HTMLElement> }) {
+  const [markdown, setMarkdown] = useState<string | null>(null);
+  const [copied, setCopied] = useState(false);
+
+  useEffect(() => {
+    if (!copied) return;
+    const t = setTimeout(() => setCopied(false), 1200);
+    return () => clearTimeout(t);
+  }, [copied]);
+
+  const open = () => sectionRef.current && setMarkdown(buildAiGuide(sectionRef.current));
+  const download = () => {
+    if (!markdown) return;
+    const url = URL.createObjectURL(new Blob([markdown], { type: 'text/markdown' }));
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = guideFileName(title);
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  return (
+    <div className="doc-ai-guide">
+      <Button variant="secondary" size="sm" leadingIcon={<Icon name="magic-stick-3" />} onClick={open}>
+        AI guide
+      </Button>
+      <Modal
+        open={markdown !== null}
+        onClose={() => setMarkdown(null)}
+        size="lg"
+        // The footer has no Cancel, so keep the × as the visible way out.
+        showClose
+        title={`${title}: guide for AI`}
+        description="Markdown for AI coding assistants: when to use it, rules, examples, props and accessibility. Paste it into a prompt or save it next to your code."
+        footer={
+          <>
+            <Button variant="secondary" leadingIcon={<Icon name="download" />} onClick={download}>
+              Download .md
+            </Button>
+            <Button
+              variant="primary"
+              leadingIcon={<Icon name={copied ? 'check' : 'copy'} />}
+              onClick={() => markdown && navigator.clipboard?.writeText(markdown).then(() => setCopied(true))}
+            >
+              <span aria-live="polite">{copied ? 'Copied' : 'Copy markdown'}</span>
+            </Button>
+          </>
+        }
+      >
+        {/* Focusable so keyboard users can scroll it (WCAG 2.1.1). */}
+        <pre className="doc-ai-guide__markdown" tabIndex={0} role="region" aria-label={`${title} AI guide in Markdown`}>
+          <code>{markdown}</code>
+        </pre>
+      </Modal>
+    </div>
   );
 }
 
@@ -61,7 +126,8 @@ export function CopyButton({ value, label }: { value: string; label: string }) {
 export function CodeBlock({ code, label = 'code' }: { code: string; label?: string }) {
   return (
     <div className="doc-code">
-      <pre>
+      {/* Focusable so keyboard users can scroll long lines (WCAG 2.1.1). */}
+      <pre tabIndex={0} role="region" aria-label={`${label} example`}>
         <code>{code}</code>
       </pre>
       <div className="doc-code__copy">

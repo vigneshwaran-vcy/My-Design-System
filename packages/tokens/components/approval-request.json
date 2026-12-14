@@ -1,0 +1,15 @@
+{
+  "bg": "{color.bg.surface}",
+  "text": "{color.text.default}",
+  "ai-edge": "{gradient.ai}",
+  "shadow": "{shadow.surface}",
+  "outlined-shadow": "{shadow.flat}",
+  "icon-bg": "{gradient.aiSubtle}",
+  "icon-text": "{color.text.accent}",
+  "description-text": "{color.text.muted}",
+  "code-bg": "{color.bg.subtle}",
+  "ring-focus": "{color.border.focus}",
+  "halo-focus": "{shadow.focus}",
+  "approved-text": "{color.text.success}",
+  "denied-text": "{color.text.muted}"
+}

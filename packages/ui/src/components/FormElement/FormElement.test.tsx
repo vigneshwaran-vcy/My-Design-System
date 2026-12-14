@@ -67,4 +67,26 @@ describe('FormElement', () => {
     expect(ref.current).toHaveClass('ds-form-element--horizontal', 'ds-form-element--lg', 'ds-field--disabled');
     expect(screen.getByRole('textbox')).toBeDisabled();
   });
+
+  it('hideLabel hides only the label, keeping a focusable help button visible', () => {
+    render(
+      <FormElement label="Tax ID" hideLabel inlineHelp="Your VAT number">
+        <input />
+      </FormElement>,
+    );
+    expect(screen.getByRole('textbox', { name: 'Tax ID' })).toBeInTheDocument();
+    const help = screen.getByRole('button', { name: 'More information' });
+    expect(help.closest('.ds-visually-hidden')).toBeNull();
+    expect(screen.getByText('Tax ID').closest('label')).toHaveClass('ds-visually-hidden');
+  });
+
+  it('hideLabel without inline help hides the whole label row', () => {
+    const { container } = render(
+      <FormElement label="Search" hideLabel>
+        <input />
+      </FormElement>,
+    );
+    expect(screen.getByRole('textbox', { name: 'Search' })).toBeInTheDocument();
+    expect(container.querySelector('.ds-form-element__label-row')).toHaveClass('ds-visually-hidden');
+  });
 });

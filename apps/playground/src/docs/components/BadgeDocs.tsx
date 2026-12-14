@@ -6,12 +6,12 @@ const variants = ['neutral', 'accent', 'success', 'warn', 'danger', 'outline'] a
 export function BadgeDocs() {
 
   return (
-    <DocSection id="badge" eyebrow="Components" title="Badge" description="A small label for status, counts and categories. Subtle by default; solid for high-emphasis states; outline for neutral metadata. It is never interactive: for a removable value (a filter, tag or recipient) use Pill.">
+    <DocSection id="badge" title="Badge" description="A small label for status, counts and categories. Subtle by default; solid for high-emphasis states; outline for neutral metadata. It is never interactive: for a removable value (a filter, tag or recipient) use Pill.">
       <CodeBlock label="Badge import" code={`import { Badge } from '@my-ds/ui';`} />
 
       <SubSection title="Examples">
         <Example
-          title="Variants (subtle)"
+          title="Variants"
           code={`<Badge>Neutral</Badge>
 <Badge variant="accent">Accent</Badge>
 <Badge variant="success">Success</Badge>
@@ -35,7 +35,7 @@ export function BadgeDocs() {
           ))}
         </Example>
 
-        <Example title="Sizes — 16 / 20" code={`<Badge size="sm">Small</Badge>
+        <Example title="Sizes" code={`<Badge size="sm">Small</Badge>
 <Badge size="md">Medium</Badge>`}>
           <Badge size="sm" variant="accent">Small</Badge>
           <Badge size="md" variant="accent">Medium</Badge>
@@ -58,13 +58,19 @@ export function BadgeDocs() {
           <Badge icon={<Icon name="star" />} variant="accent">Featured</Badge>
           <Badge icon={<Icon name="flag" />} variant="warn" appearance="solid">Flagged</Badge>
         </Example>
+
+        <Example title="AI generated" code={`<Badge variant="ai" icon={<Icon name="stars" />}>AI generated</Badge>
+<Badge variant="ai" size="sm" dot>AI summary</Badge>`}>
+          <Badge variant="ai" icon={<Icon name="stars" />}>AI generated</Badge>
+          <Badge variant="ai" size="sm" dot>AI summary</Badge>
+        </Example>
       </SubSection>
 
       <SubSection title="Props">
         <PropsTable
           caption="Badge props (plus all native <span> attributes)"
           rows={[
-            { name: 'variant', type: "'neutral' | 'accent' | 'success' | 'warn' | 'danger' | 'outline'", default: "'neutral'", description: 'Colour intent. outline is a neutral ring with no fill.' },
+            { name: 'variant', type: "'neutral' | 'accent' | 'success' | 'warn' | 'danger' | 'outline' | 'ai'", default: "'neutral'", description: 'Colour intent. outline is a neutral ring with no fill. ai marks AI-generated content (AI tint with gradient text, the same in both appearances); use it only for AI features.' },
             { name: 'appearance', type: "'subtle' | 'solid'", default: "'subtle'", description: 'subtle = tinted bg-*-subtle with coloured text; solid = bg-* fill with text-on-*.' },
             { name: 'size', type: "'sm' | 'md'", default: "'md'", description: 'Height 16 / 20; font-size-2xs / xs.' },
             { name: 'dot', type: 'boolean', default: 'false', description: 'Leading status dot in the variant colour.' },

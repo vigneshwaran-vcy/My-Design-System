@@ -119,3 +119,28 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
+
+/*
+ * AI: marks AI-generated content. The AI tint with gradient text and a gradient dot, the same in both appearances
+ * (white text on the AI gradient fails contrast at its sky end). The icon takes a solid accent so it stays crisp.
+ */
+.ds-badge--ai {
+  --badge-color: var(--ds-badge-ai-icon);
+  background-color: transparent;
+  background-image: var(--ds-badge-ai-bg);
+}
+.ds-badge--ai .ds-badge__dot {
+  background: var(--ds-badge-ai-dot);
+}
+.ds-badge--ai .ds-badge__label {
+  background: var(--ds-badge-ai-text);
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+}
+@media (forced-colors: active) {
+  .ds-badge--ai .ds-badge__label {
+    background: none;
+    color: CanvasText;
+  }
+}

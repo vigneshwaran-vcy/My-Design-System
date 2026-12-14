@@ -6,7 +6,7 @@ export function PopoverDocs() {
   const [open, setOpen] = useState(false);
 
   return (
-    <DocSection id="popover" eyebrow="Components" title="Popover" description="A non-modal dialog anchored to its trigger, for small forms, details and confirmations that should not take over the page. For menus of actions use Menu; for blocking flows use Modal.">
+    <DocSection id="popover" title="Popover" description="A non-modal dialog anchored to its trigger, for small forms, details and confirmations that should not take over the page. For menus of actions use Menu; for blocking flows use Modal.">
       <CodeBlock label="Popover import" code={`import { Popover } from '@my-ds/ui';`} />
 
       <SubSection title="Examples">
@@ -22,7 +22,7 @@ export function PopoverDocs() {
         </Example>
 
         <Example
-          title="With a form — focus moves to the first field"
+          title="With a form"
           code={`<Popover trigger={<Button variant="secondary">Rename</Button>} title="Rename page">
   <Input label="Title" size="sm" defaultValue="Roadmap 2025" />
   <Button size="sm">Save</Button>

@@ -54,7 +54,7 @@ function ActionButtons() {
 export function ToastDocs() {
   return (
     <ToastProvider>
-      <DocSection id="toast" eyebrow="Components" title="Toast" description="Brief, non-blocking notifications that confirm an action or report a result. Mount one ToastProvider near the root of the app and call useToast() anywhere below it.">
+      <DocSection id="toast" title="Toast" description="Brief, non-blocking notifications that confirm an action or report a result. Mount one ToastProvider near the root of the app and call useToast() anywhere below it.">
         <CodeBlock
           label="Toast import"
           code={`import { ToastProvider, useToast } from '@my-ds/ui';
@@ -96,7 +96,7 @@ dismissAll();`}
             caption="ToastProvider props"
             rows={[
               { name: 'position', type: "'bottom-right' | 'top-right' | 'bottom-center'", default: "'bottom-right'", description: 'Where the fixed viewport sits (layer-toast). Top stacks keep the newest nearest the edge.' },
-              { name: 'duration', type: 'number', default: '5000', description: 'Default auto-dismiss time in ms for toasts that do not set their own.' },
+              { name: 'duration', type: 'number', default: '8000', description: 'Default auto-dismiss time in ms for toasts that do not set their own. Toasts with an action never auto-dismiss.' },
               { name: 'limit', type: 'number', default: '5', description: 'Maximum toasts shown at once; the oldest are dropped first.' },
             ]}
           />
@@ -117,7 +117,7 @@ dismissAll();`}
           <Checklist
             items={[
               'Viewport is role="region" aria-label="Notifications" so screen-reader users can jump to it.',
-              'Each toast is role="status" (polite live region); the danger variant is role="alert".',
+              'The provider keeps two always-mounted live regions and announces each toast with its severity ("Error: …"); danger is assertive, the rest polite. Each visible toast is a group named by its title.',
               'Auto-dismiss pauses while hovered or focused, so keyboard users can reach the action and close buttons.',
               'Close button is a ghost Button with aria-label="Dismiss"; decorative icons are aria-hidden.',
               'Status-tinted card with a soft 2px edge, a flat status disc, and a countdown line that pauses on hover and focus; slide-in and countdown respect prefers-reduced-motion.',

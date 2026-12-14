@@ -8,7 +8,7 @@ const meta = {
   args: { variant: 'info', size: 'md' },
   argTypes: {
     variant: { control: 'inline-radio', options: ['neutral', 'info', 'success', 'warn', 'danger'] },
-    size: { control: 'inline-radio', options: ['sm', 'md', 'lg'] },
+    size: { control: 'inline-radio', options: ['xs', 'sm', 'md', 'lg'] },
   },
 } satisfies Meta<typeof StatusIcon>;
 
@@ -32,6 +32,7 @@ export const Variants: Story = {
 export const Sizes: Story = {
   render: (args) => (
     <div style={row}>
+      <StatusIcon {...args} size="xs" />
       <StatusIcon {...args} size="sm" />
       <StatusIcon {...args} size="md" />
       <StatusIcon {...args} size="lg" />

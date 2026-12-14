@@ -122,8 +122,13 @@ export const FormElement = forwardRef<HTMLDivElement, FormElementProps>(function
       )}
       {...rest}
     >
-      <div className={cx('ds-form-element__label-row', hideLabel && 'ds-visually-hidden')}>
-        <label id={labelId} htmlFor={id} className="ds-field__label ds-form-element__label">
+      {/* hideLabel hides only the label: an inline help button stays visible (it is focusable, so never hidden). */}
+      <div className={cx('ds-form-element__label-row', hideLabel && !inlineHelp && 'ds-visually-hidden')}>
+        <label
+          id={labelId}
+          htmlFor={id}
+          className={cx('ds-field__label', 'ds-form-element__label', hideLabel && 'ds-visually-hidden')}
+        >
           {label}
           {required && (
             <abbr className="ds-field__required ds-form-element__required" title="required" aria-hidden="true">

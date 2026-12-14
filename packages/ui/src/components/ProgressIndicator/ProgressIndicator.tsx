@@ -105,7 +105,7 @@ export const ProgressIndicator = forwardRef<HTMLOListElement, ProgressIndicatorP
           <li
             key={step.id}
             className={cx('ds-progress-indicator__step', `ds-progress-indicator__step--${status}`)}
-            aria-current={status === 'current' ? 'step' : undefined}
+            aria-current={status === 'current' || index === currentIndex ? 'step' : undefined}
             data-status={status}
           >
             {clickable ? (

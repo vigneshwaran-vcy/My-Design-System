@@ -3,7 +3,7 @@ import { Checklist, CodeBlock, DocSection, Example, PropsTable, SubSection } fro
 
 export function SkeletonDocs() {
   return (
-    <DocSection id="skeleton" eyebrow="Components" title="Skeleton" description="A placeholder that mirrors the shape of content while it loads. Keep layouts stable: match the real component's size.">
+    <DocSection id="skeleton" title="Skeleton" description="A placeholder that mirrors the shape of content while it loads. Keep layouts stable: match the real component's size.">
       <CodeBlock label="Skeleton import" code={`import { Skeleton } from '@my-ds/ui';`} />
 
       <SubSection title="Examples">
@@ -20,7 +20,7 @@ export function SkeletonDocs() {
           </div>
         </Example>
 
-        <Example title="Paragraph (lines)" code={`<Skeleton lines={3} label="Loading description" />`}>
+        <Example title="Paragraph" code={`<Skeleton lines={3} label="Loading description" />`}>
           <div style={{ width: '100%' }}>
             <Skeleton lines={3} label="Loading description" />
           </div>

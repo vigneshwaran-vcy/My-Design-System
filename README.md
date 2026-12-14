@@ -5,9 +5,11 @@ A React + TypeScript design system: design tokens and a component library, docum
 | Package | What it is |
 |---|---|
 | [`@my-ds/tokens`](packages/tokens) | Colours, spacing, sizes, radii and shadows as CSS variables and JS (light + dark) |
-| [`@my-ds/ui`](packages/ui) | 51 React components built only on those tokens |
+| [`@my-ds/ui`](packages/ui) | 50 React components built only on those tokens |
 
 Docs: <https://vigneshwaran-vcy.github.io/My-Design-System/>
+
+Overview of the whole system (principles, foundations, every component, usage rules): [DESIGN-SYSTEM.md](DESIGN-SYSTEM.md)
 
 ## Develop
 

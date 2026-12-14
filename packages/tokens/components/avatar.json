@@ -19,5 +19,6 @@
   "status-busy-bg": "{color.bg.danger.default}",
   "status-away-bg": "{color.bg.warn.default}",
   "group-item-gap": "{color.bg.surface}",
-  "group-item-shadow": "{shadow.inset}"
+  "group-item-shadow": "{shadow.inset}",
+  "status-mark-bg": "{color.bg.surface}"
 }

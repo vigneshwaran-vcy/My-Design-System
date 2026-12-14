@@ -97,7 +97,7 @@ export function ChatInputDocs() {
   const [draft, setDraft] = useState('');
 
   return (
-    <DocSection id="chat-input" eyebrow="Components" title="ChatInput" description="Multi-line message composer for chat and AI prompts. Grows with its content, sends on Enter, and turns its send button into a stop button while a reply is generating.">
+    <DocSection id="chat-input" title="ChatInput" description="Multi-line message composer for chat and AI prompts. Grows with its content, sends on Enter, and turns its send button into a stop button while a reply is generating.">
       <CodeBlock label="ChatInput import" code={`import { ChatInput } from '@my-ds/ui';`} />
 
       <SubSection title="Examples">

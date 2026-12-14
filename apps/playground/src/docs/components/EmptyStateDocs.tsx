@@ -6,12 +6,12 @@ const panel = { width: '100%', border: 'var(--ds-border-width-thin) dashed var(-
 
 export function EmptyStateDocs() {
   return (
-    <DocSection id="empty-state" eyebrow="Components" title="EmptyState" description="What a table, list or panel shows when there is nothing to display: an icon tile, a short title, a muted explanation and the action that fills it.">
+    <DocSection id="empty-state" title="EmptyState" description="What a table, list or panel shows when there is nothing to display: an icon tile, a short title, a muted explanation and the action that fills it.">
       <CodeBlock label="EmptyState import" code={`import { EmptyState } from '@my-ds/ui';`} />
 
       <SubSection title="Examples">
         <Example
-          title="First-run (primary + secondary action)"
+          title="First-run"
           code={`<EmptyState
   icon={<Icon name="folder" />}
   title="No projects yet"
@@ -32,7 +32,7 @@ export function EmptyStateDocs() {
         </Example>
 
         <Example
-          title="No results (filtered table)"
+          title="No results"
           code={`<EmptyState
   icon={<Icon name="search" />}
   title='No results for "quarterly"'

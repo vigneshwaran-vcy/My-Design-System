@@ -12,7 +12,6 @@ export function DatepickerDocs() {
   return (
     <DocSection
       id="datepicker"
-      eyebrow="Components"
       title="Datepicker"
       description="A date field: type a date in the locale's format, or open a calendar dialog to pick one. The value is a Date (local midnight) or null."
     >
@@ -20,7 +19,7 @@ export function DatepickerDocs() {
 
       <SubSection title="Examples">
         <Example
-          title="Controlled (type a date in the format shown, or press Alt+↓ to open the calendar)"
+          title="Controlled"
           code={`const [value, setValue] = useState<Date | null>(new Date());
 
 <Datepicker label="Start date" value={value} onChange={setValue} />`}

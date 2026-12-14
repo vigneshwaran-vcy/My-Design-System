@@ -126,17 +126,38 @@
 .ds-avatar--square .ds-avatar__status {
   transform: translate(30%, 30%);
 }
+/*
+ * Each presence has its own shape as well as its colour (1.4.1 Use of Color):
+ * online = solid dot · busy = solid dot with a bar (minus) · away = ring, half filled · offline = empty ring.
+ */
+.ds-avatar__status {
+  --avatar-status-inner: calc(var(--avatar-status-size) - 2 * var(--ds-border-width-thick));
+  --avatar-status-ring: max(var(--ds-border-width-thin), calc(var(--avatar-status-inner) / 4));
+}
 .ds-avatar__status--online {
   background-color: var(--ds-avatar-status-online-bg);
-}
-.ds-avatar__status--offline {
-  background-color: var(--ds-avatar-status-offline-bg);
 }
 .ds-avatar__status--busy {
   background-color: var(--ds-avatar-status-busy-bg);
 }
+.ds-avatar__status--busy::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: calc(var(--avatar-status-inner) - 2 * var(--avatar-status-ring));
+  height: var(--avatar-status-ring);
+  border-radius: var(--ds-radius-full);
+  background-color: var(--ds-avatar-status-mark-bg);
+  translate: -50% -50%;
+}
 .ds-avatar__status--away {
-  background-color: var(--ds-avatar-status-away-bg);
+  background: linear-gradient(to right, var(--ds-avatar-status-away-bg) 50%, var(--ds-avatar-status-mark-bg) 50%);
+  box-shadow: inset 0 0 0 var(--avatar-status-ring) var(--ds-avatar-status-away-bg);
+}
+.ds-avatar__status--offline {
+  background-color: var(--ds-avatar-status-mark-bg);
+  box-shadow: inset 0 0 0 var(--avatar-status-ring) var(--ds-avatar-status-offline-bg);
 }
 
 /* Group: overlapping stack with a surface-coloured ring separating each avatar. */

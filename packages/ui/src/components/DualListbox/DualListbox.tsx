@@ -162,7 +162,12 @@ export const DualListbox = forwardRef<HTMLDivElement, DualListboxProps>(function
       [next[i], next[j]] = [next[j], next[i]];
     }
     setValue(next);
-    setAnnouncement(`Moved ${delta === -1 ? 'up' : 'down'}`);
+    // Name the items and their new position so repeated moves are announced again.
+    const movedNames = [...picked].map((v) => textOf(byValue.get(v)!));
+    const firstIndex = next.findIndex((v) => picked.has(v));
+    setAnnouncement(
+      `${movedNames.join(', ')} moved ${delta === -1 ? 'up' : 'down'}, position ${firstIndex + 1} of ${next.length}`,
+    );
   };
 
   const handleClick = (side: Side, option: DualListboxOption, event: MouseEvent) => {
@@ -249,64 +254,72 @@ export const DualListbox = forwardRef<HTMLDivElement, DualListboxProps>(function
     const items = lists[side];
     const picked = highlighted(side);
     const current = items.some((o) => o.value === active[side]) ? active[side] : null;
+    const emptyId = `${rootId}-${side}-empty`;
+    const listDescribedBy = [describedBy, items.length === 0 && emptyId].filter(Boolean).join(' ') || undefined;
     return (
       <div className={cx('ds-dual-listbox__pane', `ds-dual-listbox__pane--${side}`)}>
         <span id={headingId} className="ds-dual-listbox__heading">
           {heading}
         </span>
-        <ul
-          role="listbox"
-          aria-multiselectable="true"
-          aria-labelledby={`${headingId}`}
-          aria-describedby={describedBy}
-          aria-required={side === 'target' && required ? true : undefined}
-          aria-invalid={error ? true : undefined}
-          aria-disabled={disabled || undefined}
-          aria-activedescendant={current ? optionId(current) : undefined}
-          tabIndex={disabled ? -1 : 0}
-          className={cx(
-            'ds-dual-listbox__list',
-            `ds-dual-listbox__list--${variant}`,
-            error && 'ds-dual-listbox__list--invalid',
-          )}
-          onFocus={() => {
-            if (!current) {
-              const first = picked[0] ?? enabledIn(side)[0]?.value ?? null;
-              update(side, { active: first, anchor: first });
-            }
-          }}
-          onKeyDown={(event) => handleKeyDown(side, event)}
-        >
+        <div className="ds-dual-listbox__frame">
+          <ul
+            role="listbox"
+            aria-multiselectable="true"
+            aria-labelledby={`${headingId}`}
+            aria-describedby={listDescribedBy}
+            aria-required={side === 'target' && required ? true : undefined}
+            aria-invalid={error ? true : undefined}
+            aria-disabled={disabled || undefined}
+            aria-activedescendant={current ? optionId(current) : undefined}
+            tabIndex={disabled ? -1 : 0}
+            className={cx(
+              'ds-dual-listbox__list',
+              `ds-dual-listbox__list--${variant}`,
+              error && 'ds-dual-listbox__list--invalid',
+            )}
+            onFocus={() => {
+              if (!current) {
+                const first = picked[0] ?? enabledIn(side)[0]?.value ?? null;
+                update(side, { active: first, anchor: first });
+              }
+            }}
+            onKeyDown={(event) => handleKeyDown(side, event)}
+          >
+            {items.map((option) => (
+              <li
+                key={option.value}
+                id={optionId(option.value)}
+                title={textOf(option)}
+                role="option"
+                aria-selected={picked.includes(option.value)}
+                aria-disabled={option.disabled || undefined}
+                className={cx(
+                  'ds-dual-listbox__option',
+                  option.value === current && 'ds-dual-listbox__option--active',
+                  picked.includes(option.value) && 'ds-dual-listbox__option--selected',
+                )}
+                // Keep focus on the listbox (aria-activedescendant) while clicking.
+                onMouseDown={(event) => {
+                  event.preventDefault();
+                  (event.currentTarget.parentElement as HTMLElement | null)?.focus();
+                }}
+                onClick={(event) => handleClick(side, option, event)}
+                onDoubleClick={() => !option.disabled && move(side, [option.value])}
+              >
+                <span className="ds-dual-listbox__option-check" aria-hidden="true">
+                  {picked.includes(option.value) && <Icon name="check" />}
+                </span>
+                <span className="ds-dual-listbox__option-label">{option.label}</span>
+              </li>
+            ))}
+          </ul>
+          {/* Outside the listbox (a listbox may only own options); drawn over the empty list. */}
           {items.length === 0 && (
-            <li role="presentation" className="ds-dual-listbox__empty">
+            <p id={emptyId} className="ds-dual-listbox__empty">
               {side === 'source' ? 'No more options' : 'Nothing selected'}
-            </li>
+            </p>
           )}
-          {items.map((option) => (
-            <li
-              key={option.value}
-              id={optionId(option.value)}
-              title={textOf(option)}
-              role="option"
-              aria-selected={picked.includes(option.value)}
-              aria-disabled={option.disabled || undefined}
-              className={cx(
-                'ds-dual-listbox__option',
-                option.value === current && 'ds-dual-listbox__option--active',
-                picked.includes(option.value) && 'ds-dual-listbox__option--selected',
-              )}
-              // Keep focus on the listbox (aria-activedescendant) while clicking.
-              onMouseDown={(event) => {
-                event.preventDefault();
-                (event.currentTarget.parentElement as HTMLElement | null)?.focus();
-              }}
-              onClick={(event) => handleClick(side, option, event)}
-              onDoubleClick={() => !option.disabled && move(side, [option.value])}
-            >
-              <span className="ds-dual-listbox__option-label">{option.label}</span>
-            </li>
-          ))}
-        </ul>
+        </div>
       </div>
     );
   };
@@ -347,7 +360,7 @@ export const DualListbox = forwardRef<HTMLDivElement, DualListboxProps>(function
             className="ds-dual-listbox__action"
             aria-label={`Move selection to ${selectedLabel}`}
             title={`Move selection to ${selectedLabel}`}
-            disabled={!canRight}
+            aria-disabled={!canRight || undefined}
             onClick={() => move('source')}
           >
             <Icon name="alt-arrow-right" />
@@ -358,7 +371,7 @@ export const DualListbox = forwardRef<HTMLDivElement, DualListboxProps>(function
             className="ds-dual-listbox__action"
             aria-label={`Move selection to ${sourceLabel}`}
             title={`Move selection to ${sourceLabel}`}
-            disabled={!canLeft}
+            aria-disabled={!canLeft || undefined}
             onClick={() => move('target')}
           >
             <Icon name="alt-arrow-left" />
@@ -373,7 +386,7 @@ export const DualListbox = forwardRef<HTMLDivElement, DualListboxProps>(function
               className="ds-dual-listbox__action"
               aria-label="Move selection up"
               title="Move selection up"
-              disabled={!canLeft}
+              aria-disabled={!canLeft || undefined}
               onClick={() => reorder(-1)}
             >
               <Icon name="alt-arrow-up" />
@@ -384,7 +397,7 @@ export const DualListbox = forwardRef<HTMLDivElement, DualListboxProps>(function
               className="ds-dual-listbox__action"
               aria-label="Move selection down"
               title="Move selection down"
-              disabled={!canLeft}
+              aria-disabled={!canLeft || undefined}
               onClick={() => reorder(1)}
             >
               <Icon name="alt-arrow-down" />
